@@ -1,0 +1,58 @@
+package io.github.brainage04.debughudbackport.mixin;
+
+import io.github.brainage04.debughudbackport.screen.DebugOptionsScreen;
+import net.minecraft.client.KeyboardHandler;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.network.chat.TranslatableComponent;
+import org.lwjgl.glfw.GLFW;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * Adds 26.4's debug key combinations: F3+1 toggles the profiler chart, F3+2 the fps (and tps)
+ * charts, and F3+F6 opens the debug options screen. Shift+F3 and Alt+F3 keep working.
+ */
+@Mixin(KeyboardHandler.class)
+public abstract class KeyboardHandlerMixin {
+    @Shadow
+    @Final
+    private Minecraft minecraft;
+
+    @Inject(method = "handleDebugKeys", at = @At("HEAD"), cancellable = true)
+    private void debughudbackport$handleNewDebugKeys(int key, CallbackInfoReturnable<Boolean> cir) {
+        Options options = minecraft.options;
+        switch (key) {
+            case GLFW.GLFW_KEY_1:
+                options.renderDebugCharts = !options.renderDebug || !options.renderDebugCharts;
+                if (options.renderDebugCharts) {
+                    options.renderDebug = true;
+                }
+                cir.setReturnValue(true);
+                break;
+            case GLFW.GLFW_KEY_2:
+                options.renderFpsChart = !options.renderDebug || !options.renderFpsChart;
+                if (options.renderFpsChart) {
+                    options.renderDebug = true;
+                }
+                cir.setReturnValue(true);
+                break;
+            case GLFW.GLFW_KEY_F6:
+                minecraft.setScreen(new DebugOptionsScreen());
+                cir.setReturnValue(true);
+                break;
+            default:
+                break;
+        }
+    }
+
+    /** Lists F3+F6 in the F3+Q help, before its last line. */
+    @Inject(method = "handleDebugKeys", at = @At(value = "CONSTANT", args = "stringValue=debug.gamemodes.help"))
+    private void debughudbackport$addOptionsHelp(int key, CallbackInfoReturnable<Boolean> cir) {
+        minecraft.gui.getChat().addMessage(new TranslatableComponent("debug.options.help"));
+    }
+}
