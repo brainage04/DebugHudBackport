@@ -1,5 +1,7 @@
 package io.github.brainage04.debughudbackport.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.brainage04.debughudbackport.DebugHudBackport;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntries;
@@ -7,6 +9,7 @@ import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntryList;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntryStatus;
 import io.github.brainage04.debughudbackport.debug.DebugScreenProfile;
+import io.github.brainage04.debughudbackport.mixin.KeyboardHandlerAccessor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -21,6 +24,7 @@ import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -29,6 +33,9 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import org.lwjgl.glfw.GLFW;
+import org.lwjgl.opengl.GL11;
 
 /** F3+F6: choose, per entry, whether it is shown always, only in the overlay, or never. */
 public final class DebugOptionsScreen extends Screen {
@@ -102,6 +109,16 @@ public final class DebugOptionsScreen extends Screen {
     }
 
     @Override
+    public void removed() {
+        // F3 is usually released while this screen is open, and vanilla only clears its
+        // "F3 combination handled" flag on an F3 release with no screen open. Left set, it would
+        // swallow the next plain F3 press. If F3 is still held, the release clears it as usual.
+        if (!InputConstants.isKeyDown(minecraft.getWindow().getWindow(), GLFW.GLFW_KEY_F3)) {
+            ((KeyboardHandlerAccessor) minecraft.keyboardHandler).debughudbackport$setHandledDebugKey(false);
+        }
+    }
+
+    @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         pendingTooltip = null;
         renderBackground(poseStack);
@@ -147,6 +164,31 @@ public final class DebugOptionsScreen extends Screen {
         @Override
         protected int getScrollbarPosition() {
             return width / 2 + ROW_WIDTH / 2 + 10;
+        }
+
+        /**
+         * Like the vanilla list, minus its opaque dirt background, so the world and the debug
+         * overlay stay visible behind the screen as in 26.4. Rows are clipped to the list area.
+         */
+        @Override
+        public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+            Window window = minecraft.getWindow();
+            double scale = window.getGuiScale();
+            GL11.glEnable(GL11.GL_SCISSOR_TEST);
+            GL11.glScissor(0, (int) (window.getHeight() - y1 * scale), window.getWidth(), (int) ((y1 - y0) * scale));
+            renderList(poseStack, getRowLeft(), y0 + 4 - (int) getScrollAmount(), mouseX, mouseY, partialTick);
+            GL11.glDisable(GL11.GL_SCISSOR_TEST);
+
+            int maxScroll = Math.max(0, getMaxPosition() - (y1 - y0 - 4));
+            if (maxScroll > 0) {
+                int left = getScrollbarPosition();
+                int right = left + 6;
+                int thumbHeight = Mth.clamp((y1 - y0) * (y1 - y0) / getMaxPosition(), 32, y1 - y0 - 8);
+                int thumbTop = Math.max(y0, (int) getScrollAmount() * (y1 - y0 - thumbHeight) / maxScroll + y0);
+                GuiComponent.fill(poseStack, left, y0, right, y1, 0xFF000000);
+                GuiComponent.fill(poseStack, left, thumbTop, right, thumbTop + thumbHeight, 0xFF808080);
+                GuiComponent.fill(poseStack, left, thumbTop, right - 1, thumbTop + thumbHeight - 1, 0xFFC0C0C0);
+            }
         }
 
         void refreshEntries() {

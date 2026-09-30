@@ -17,6 +17,7 @@ As in 26.4, you pick what is shown per entry:
 Debug keys:
   - `F3 + 1` toggles the profiler pie chart and `F3 + 2` toggles the fps (and tps) charts, as in 26.4. Vanilla 1.16.1's `Shift + F3` and `Alt + F3` still work.
   - `F3 + F6` is listed in the `F3 + Q` help.
+  - As in 26.4, the profiler pie moves up above the fps/tps charts when both are shown. It keeps 1.16.1's size: it is drawn in window pixels and does not follow the GUI scale.
 
 Entries use 1.16.1's data where 26.4's does not exist:
   - `fps` names the present mode from the VSync setting (`fifo` on, `immediate` off) and shows the monitor refresh rate in whole hertz.

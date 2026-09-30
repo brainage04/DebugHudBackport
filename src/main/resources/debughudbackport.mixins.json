@@ -6,7 +6,9 @@
 	"client": [
 		"DebugScreenOverlayMixin",
 		"GuiMixin",
-		"KeyboardHandlerMixin"
+		"KeyboardHandlerAccessor",
+		"KeyboardHandlerMixin",
+		"MinecraftMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

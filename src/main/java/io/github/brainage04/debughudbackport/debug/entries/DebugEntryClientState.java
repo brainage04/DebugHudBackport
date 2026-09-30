@@ -51,6 +51,9 @@ public final class DebugEntryClientState {
     }
 
     public static final class PostEffects implements DebugScreenEntry {
+        private static final String POST_EFFECT_PREFIX = "shaders/post/";
+        private static final String POST_EFFECT_SUFFIX = ".json";
+
         @Override
         public void display(
                 DebugScreenDisplayer displayer,
@@ -59,9 +62,23 @@ public final class DebugEntryClientState {
                 @Nullable LevelChunk serverChunk) {
             PostChain effect = Minecraft.getInstance().gameRenderer.currentEffect();
             if (effect != null) {
-                String name = effect.getName();
+                String name = effectId(effect.getName());
                 displayer.addFactToGroup(DebugGroups.MISC, "Post Effects", fact -> fact.value(name));
             }
+        }
+
+        /** 1.16.1 names a post chain by its file, {@code ns:shaders/post/<id>.json}; 26.4 shows {@code ns:<id>}. */
+        private static String effectId(String resourcePath) {
+            int colon = resourcePath.indexOf(':');
+            String namespace = colon < 0 ? "minecraft" : resourcePath.substring(0, colon);
+            String path = colon < 0 ? resourcePath : resourcePath.substring(colon + 1);
+            if (path.startsWith(POST_EFFECT_PREFIX)) {
+                path = path.substring(POST_EFFECT_PREFIX.length());
+            }
+            if (path.endsWith(POST_EFFECT_SUFFIX)) {
+                path = path.substring(0, path.length() - POST_EFFECT_SUFFIX.length());
+            }
+            return namespace + ":" + path;
         }
     }
 

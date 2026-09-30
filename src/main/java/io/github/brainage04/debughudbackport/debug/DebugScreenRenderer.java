@@ -34,8 +34,6 @@ public final class DebugScreenRenderer {
     @Nullable
     private ChunkPos lastPos;
     @Nullable
-    private LevelChunk clientChunk;
-    @Nullable
     private CompletableFuture<LevelChunk> serverChunk;
 
     public DebugScreenRenderer(Minecraft minecraft, DebugScreenEntryList entries) {
@@ -195,7 +193,6 @@ public final class DebugScreenRenderer {
         if (minecraft.level != lastLevel || !Objects.equals(lastPos, chunkPos)) {
             lastLevel = minecraft.level;
             lastPos = chunkPos;
-            clientChunk = null;
             serverChunk = null;
         }
     }
@@ -212,15 +209,16 @@ public final class DebugScreenRenderer {
         return serverLevel != null ? serverLevel : minecraft.level;
     }
 
+    /**
+     * Looked up every frame rather than cached: until its packet arrives the client returns an
+     * empty placeholder, and reloading a chunk replaces the object. The lookup is an array read.
+     */
     @Nullable
     private LevelChunk getClientChunk() {
         if (minecraft.level == null || lastPos == null) {
             return null;
         }
-        if (clientChunk == null) {
-            clientChunk = minecraft.level.getChunk(lastPos.x, lastPos.z);
-        }
-        return clientChunk;
+        return minecraft.level.getChunk(lastPos.x, lastPos.z);
     }
 
     @Nullable
@@ -237,6 +235,11 @@ public final class DebugScreenRenderer {
                     .getChunkFuture(lastPos.x, lastPos.z, ChunkStatus.FULL, false)
                     .thenApply(result -> result.map(chunk -> (LevelChunk) chunk, failure -> null));
         }
-        return serverChunk.getNow(null);
+        LevelChunk chunk = serverChunk.getNow(null);
+        if (chunk == null && serverChunk.isDone()) {
+            // The chunk was not loaded to FULL yet (e.g. right after a teleport): ask again next frame.
+            serverChunk = null;
+        }
+        return chunk;
     }
 }
