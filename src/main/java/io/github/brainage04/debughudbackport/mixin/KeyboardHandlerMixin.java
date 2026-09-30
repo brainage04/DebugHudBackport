@@ -1,5 +1,6 @@
 package io.github.brainage04.debughudbackport.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.brainage04.debughudbackport.screen.DebugOptionsScreen;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
@@ -11,6 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -47,6 +49,19 @@ public abstract class KeyboardHandlerMixin {
                 break;
             default:
                 break;
+        }
+    }
+
+    /**
+     * Digit keys walk the profiler pie's tree, but 26.4 ignores them while F3 is held, so that
+     * F3+1 and F3+2 only toggle the charts. 1.16.1 would also descend into slice 1 or 2.
+     */
+    @Redirect(
+            method = "keyPress",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;debugFpsMeterKeyPress(I)V"))
+    private void debughudbackport$navigatePieWithoutF3(Minecraft instance, int digit) {
+        if (!InputConstants.isKeyDown(instance.getWindow().getWindow(), GLFW.GLFW_KEY_F3)) {
+            instance.debugFpsMeterKeyPress(digit);
         }
     }
 

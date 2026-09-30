@@ -3,6 +3,11 @@ accessWidener v1 named
 # FPS counter
 accessible field net/minecraft/client/Minecraft fps I
 
+# Profiler pie chart, drawn by the mod in GUI coordinates
+accessible field net/minecraft/client/Minecraft fpsPieResults Lnet/minecraft/util/profiling/ProfileResults;
+accessible field net/minecraft/client/Minecraft debugPath Ljava/lang/String;
+accessible method net/minecraft/client/Minecraft debugFpsMeterKeyPress (I)V
+
 # Client chunk cache capacity
 accessible class net/minecraft/client/multiplayer/ClientChunkCache$Storage
 accessible field net/minecraft/client/multiplayer/ClientChunkCache storage Lnet/minecraft/client/multiplayer/ClientChunkCache$Storage;
