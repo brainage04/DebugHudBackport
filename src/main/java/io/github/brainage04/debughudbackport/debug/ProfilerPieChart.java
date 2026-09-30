@@ -1,5 +1,6 @@
 package io.github.brainage04.debughudbackport.debug;
 
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -11,6 +12,7 @@ import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.util.Mth;
@@ -67,7 +69,10 @@ public final class ProfilerPieChart {
         int currentNodeNameTop = chartCenterY - CHART_HALF_SIZE_Y - (currentNodeNameLines.size() - 1) * LINE_HEIGHT;
 
         GuiComponent.fill(poseStack, left - MARGIN, currentNodeNameTop - MARGIN, right + MARGIN, bottom + MARGIN, BACKGROUND);
+        // 26.4 renders the pie into a texture covering exactly this region, which clips it.
+        enableScissor(left, chartCenterY - CHART_HALF_SIZE_Y + 10, right, chartCenterY + CHART_HALF_SIZE_Y);
         renderPie(poseStack, list, chartCenterX, chartCenterY);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
         String firstLineText = "";
         if (!"unspecified".equals(currentNodeName) && !"root".equals(currentNodeName)) {
@@ -141,6 +146,18 @@ public final class ProfilerPieChart {
         }
         RenderSystem.enableCull();
         RenderSystem.enableTexture();
+    }
+
+    /** Clips drawing to a GUI-coordinate rectangle (GL scissor works in window pixels, bottom-up). */
+    private static void enableScissor(int x0, int y0, int x1, int y1) {
+        Window window = Minecraft.getInstance().getWindow();
+        double scale = window.getGuiScale();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(
+                (int) Math.round(x0 * scale),
+                (int) Math.round(window.getHeight() - y1 * scale),
+                (int) Math.round((x1 - x0) * scale),
+                (int) Math.round((y1 - y0) * scale));
     }
 
     private static float angle(double startPercentage, double slicePercentage, int step, int steps) {

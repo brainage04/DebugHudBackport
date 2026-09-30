@@ -35,7 +35,8 @@ public final class DebugEntryChunkSourceStats implements DebugScreenEntry {
             ServerLevel serverLevel = (ServerLevel) serverOrClientLevel;
             int loaded = serverLevel.getChunkSource().getLoadedChunksCount();
             int entities = serverLevel.entitiesById.size();
-            displayer.addFactToGroup(DebugGroups.PERFORMANCE_IMPACTORS, "Server Chunks", fact -> fact.value(loaded).text(" loaded"));
+            // 26.4 styles " loaded" as a value too (white), unlike the client line's filler text.
+            displayer.addFactToGroup(DebugGroups.PERFORMANCE_IMPACTORS, "Server Chunks", fact -> fact.value(loaded).value(" loaded"));
             displayer.addFactToGroup(DebugGroups.PERFORMANCE_IMPACTORS, "Server Entities", fact -> fact.value(entities));
         }
     }

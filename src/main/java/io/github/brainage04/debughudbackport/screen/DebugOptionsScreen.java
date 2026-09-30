@@ -43,6 +43,8 @@ public final class DebugOptionsScreen extends Screen {
     private static final int FOOTER_HEIGHT = 33;
     private static final int ROW_WIDTH = 350;
     private static final int WARNING_COLOR = 0xDF5050;
+    /** Top of the header contents: 26.4 centres the 46-pixel title row + warning in the 61-pixel header. */
+    private static final int HEADER_TOP = 8;
     private static final int UNSELECTED_COLOR = 0xBABABA;
     private static final int OVERLAY_COLOR = 0xFFFF55;
     private static final int DISABLED_NAME_COLOR = 0x808080;
@@ -72,14 +74,15 @@ public final class DebugOptionsScreen extends Screen {
         int headerRowWidth = thirdOfRow + 8 + titleWidth + 8 + thirdOfRow;
         int headerRowLeft = width / 2 - headerRowWidth / 2;
         String previousSearch = searchBox == null ? "" : searchBox.getValue();
-        searchBox = new EditBox(font, headerRowLeft + thirdOfRow + 8 + titleWidth + 8, 7, thirdOfRow, 20, SEARCH);
+        searchBox = new SearchBox(font, headerRowLeft + thirdOfRow + 8 + titleWidth + 8, HEADER_TOP, thirdOfRow, 20, SEARCH);
         searchBox.setValue(previousSearch);
 
         optionList = new OptionList(minecraft, width, height, HEADER_HEIGHT, height - FOOTER_HEIGHT);
         optionList.updateSearch(previousSearch);
         searchBox.setResponder(optionList::updateSearch);
-        children.add(optionList);
+        // Tab order as in 26.4: header (search), list, footer.
         addWidget(searchBox);
+        children.add(optionList);
 
         int footerWidth = 120 + 4 + 120 + 4 + 60;
         int x = width / 2 - footerWidth / 2;
@@ -128,12 +131,9 @@ public final class DebugOptionsScreen extends Screen {
         int thirdOfRow = ROW_WIDTH / 3;
         int titleWidth = font.width(TITLE);
         int titleX = width / 2 - (thirdOfRow + 8 + titleWidth + 8 + thirdOfRow) / 2 + thirdOfRow + 8;
-        font.drawShadow(poseStack, TITLE, titleX, 13, 0xFFFFFF);
+        font.drawShadow(poseStack, TITLE, titleX, HEADER_TOP + 6, 0xFFFFFF);
         searchBox.render(poseStack, mouseX, mouseY, partialTick);
-        if (searchBox.getValue().isEmpty()) {
-            font.drawShadow(poseStack, SEARCH, searchBox.x + 4, searchBox.y + 6, 0x808080);
-        }
-        int lineY = 35;
+        int lineY = HEADER_TOP + 20 + 8;
         for (FormattedText line : font.split(WARNING, ROW_WIDTH)) {
             font.drawShadow(poseStack, line, width / 2 - font.width(line) / 2, lineY, WARNING_COLOR);
             lineY += 9;
@@ -148,6 +148,11 @@ public final class DebugOptionsScreen extends Screen {
     private static Component colored(String translationKey, int rgb) {
         MutableComponent component = new TranslatableComponent(translationKey);
         return component.withStyle(Style.EMPTY.withColor(TextColor.fromRgb(rgb)));
+    }
+
+    /** 26.4 lays rows out in the row width minus the list's 2-pixel inset on each side. */
+    private static int contentWidth(int rowWidth) {
+        return rowWidth - 4;
     }
 
     private final class OptionList extends ContainerObjectSelectionList<AbstractOptionEntry> {
@@ -219,13 +224,34 @@ public final class DebugOptionsScreen extends Screen {
         abstract void refreshEntry();
     }
 
+    /** The category heading; like 26.4's FocusableTextWidget it takes keyboard focus. */
     private final class CategoryEntry extends AbstractOptionEntry {
+        private static final int PADDING = 4;
+        private boolean focused;
+
         @Override
         public void render(
                 PoseStack poseStack, int index, int top, int left, int rowWidth, int rowHeight,
                 int mouseX, int mouseY, boolean hovered, float partialTick) {
             Font font = DebugOptionsScreen.this.font;
-            font.draw(poseStack, CATEGORY, left + rowWidth / 2f - font.width(CATEGORY) / 2f, top + rowHeight / 2f - 4, 0xFFFFFF);
+            int width = font.width(CATEGORY) + PADDING * 2;
+            int height = 9 + PADDING * 2;
+            int x = left + contentWidth(rowWidth) / 2 - width / 2;
+            int y = top + rowHeight / 2 - height / 2;
+            if (focused) {
+                GuiComponent.fill(poseStack, x + 1, y, x + width, y + height, 0xFF000000);
+                GuiComponent.fill(poseStack, x, y, x + width, y + 1, 0xFFFFFFFF);
+                GuiComponent.fill(poseStack, x, y + height - 1, x + width, y + height, 0xFFFFFFFF);
+                GuiComponent.fill(poseStack, x, y, x + 1, y + height, 0xFFFFFFFF);
+                GuiComponent.fill(poseStack, x + width - 1, y, x + width, y + height, 0xFFFFFFFF);
+            }
+            font.drawShadow(poseStack, CATEGORY, x + PADDING, y + PADDING, 0xFFFFFF);
+        }
+
+        @Override
+        public boolean changeFocus(boolean forward) {
+            focused = !focused;
+            return focused;
         }
 
         @Override
@@ -291,7 +317,7 @@ public final class DebugOptionsScreen extends Screen {
                 int mouseX, int mouseY, boolean hovered, float partialTick) {
             Font font = DebugOptionsScreen.this.font;
             font.drawShadow(poseStack, name, left, top + 5, allowed ? 0xFFFFFF : DISABLED_NAME_COLOR);
-            int buttonsStartX = left + rowWidth - BUTTON_WIDTH * 3;
+            int buttonsStartX = left + contentWidth(rowWidth) - BUTTON_WIDTH * 3;
             if (!allowed && hovered && mouseX < buttonsStartX) {
                 pendingTooltip = NOT_ALLOWED_TOOLTIP;
             }
