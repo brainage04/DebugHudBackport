@@ -9,7 +9,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -86,9 +87,9 @@ public abstract class DebugEntryLookingAt implements DebugScreenEntry {
             String valueName = Util.getPropertyName((Property) entry.getKey(), value);
             displayer.addFactToGroup(group, entry.getKey().getName(), fact -> {
                 if (Boolean.TRUE.equals(value)) {
-                    fact.text(new TextComponent("true").withStyle(ChatFormatting.GREEN));
+                    fact.text(new TextComponent("true").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x00FF00))));
                 } else if (Boolean.FALSE.equals(value)) {
-                    fact.text(new TextComponent("false").withStyle(ChatFormatting.RED));
+                    fact.text(new TextComponent("false").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xFF0000))));
                 } else {
                     fact.value(valueName);
                 }

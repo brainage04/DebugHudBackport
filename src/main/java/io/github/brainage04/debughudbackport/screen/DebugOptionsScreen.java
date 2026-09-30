@@ -50,7 +50,8 @@ public final class DebugOptionsScreen extends Screen {
     private static final Component WARNING = new TranslatableComponent("debug.options.warning");
     private static final Component SEARCH = new TranslatableComponent("debug.options.search");
     private static final Component NOT_ALLOWED_TOOLTIP = new TranslatableComponent("debug.options.notAllowed.tooltip");
-    private static final Component CATEGORY = new TranslatableComponent("debug.options.category.text");
+    private static final Component CATEGORY = new TranslatableComponent("debug.options.category.text")
+            .withStyle(ChatFormatting.BOLD, ChatFormatting.UNDERLINE);
 
     private final DebugScreenEntryList entries = DebugHudBackport.entries();
     private final List<Button> profileButtons = new ArrayList<>();
@@ -150,7 +151,7 @@ public final class DebugOptionsScreen extends Screen {
     }
 
     private final class OptionList extends ContainerObjectSelectionList<AbstractOptionEntry> {
-        private static final int ITEM_HEIGHT = 22;
+        private static final int ITEM_HEIGHT = 20;
 
         OptionList(Minecraft minecraft, int width, int height, int top, int bottom) {
             super(minecraft, width, height, top, bottom, ITEM_HEIGHT);
@@ -238,6 +239,7 @@ public final class DebugOptionsScreen extends Screen {
 
     private final class OptionEntry extends AbstractOptionEntry {
         private static final int BUTTON_WIDTH = 60;
+        private static final int BUTTON_HEIGHT = 16;
 
         private final ResourceLocation id;
         private final String name;
@@ -251,11 +253,11 @@ public final class DebugOptionsScreen extends Screen {
             this.id = id;
             this.allowed = entry.isAllowed(minecraft.showOnlyReducedInfo());
             this.name = allowed ? id.getPath() : ChatFormatting.ITALIC + id.getPath();
-            this.always = new Button(0, 0, BUTTON_WIDTH, 20, colored("debug.entry.always", UNSELECTED_COLOR),
+            this.always = new CompactButton(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, colored("debug.entry.always", UNSELECTED_COLOR),
                     button -> setStatus(DebugScreenEntryStatus.ALWAYS_ON));
-            this.overlay = new Button(0, 0, BUTTON_WIDTH, 20, colored("debug.entry.overlay", UNSELECTED_COLOR),
+            this.overlay = new CompactButton(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, colored("debug.entry.overlay", UNSELECTED_COLOR),
                     button -> setStatus(DebugScreenEntryStatus.IN_OVERLAY));
-            this.never = new Button(0, 0, BUTTON_WIDTH, 20, colored("options.off", UNSELECTED_COLOR),
+            this.never = new CompactButton(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, colored("options.off", UNSELECTED_COLOR),
                     button -> setStatus(DebugScreenEntryStatus.NEVER));
             this.buttons = Arrays.asList(never, overlay, always);
             refreshEntry();
@@ -288,7 +290,7 @@ public final class DebugOptionsScreen extends Screen {
                 PoseStack poseStack, int index, int top, int left, int rowWidth, int rowHeight,
                 int mouseX, int mouseY, boolean hovered, float partialTick) {
             Font font = DebugOptionsScreen.this.font;
-            font.drawShadow(poseStack, name, left, top + 6, allowed ? 0xFFFFFF : DISABLED_NAME_COLOR);
+            font.drawShadow(poseStack, name, left, top + 5, allowed ? 0xFFFFFF : DISABLED_NAME_COLOR);
             int buttonsStartX = left + rowWidth - BUTTON_WIDTH * 3;
             if (!allowed && hovered && mouseX < buttonsStartX) {
                 pendingTooltip = NOT_ALLOWED_TOOLTIP;

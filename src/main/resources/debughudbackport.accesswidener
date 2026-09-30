@@ -8,6 +8,10 @@ accessible field net/minecraft/client/Minecraft fpsPieResults Lnet/minecraft/uti
 accessible field net/minecraft/client/Minecraft debugPath Ljava/lang/String;
 accessible method net/minecraft/client/Minecraft debugFpsMeterKeyPress (I)V
 
+# Particle counts per render type
+accessible field net/minecraft/client/particle/ParticleEngine particles Ljava/util/Map;
+accessible field net/minecraft/client/particle/ParticleEngine RENDER_ORDER Ljava/util/List;
+
 # Client chunk cache capacity
 accessible class net/minecraft/client/multiplayer/ClientChunkCache$Storage
 accessible field net/minecraft/client/multiplayer/ClientChunkCache storage Lnet/minecraft/client/multiplayer/ClientChunkCache$Storage;
