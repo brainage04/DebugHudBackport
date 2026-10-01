@@ -37,6 +37,12 @@ public final class DebugEntryParticleRenderStats implements DebugScreenEntry {
         displayer.addFactToGroup(DebugGroups.PERFORMANCE_IMPACTORS, "Particles", fact -> fact.value(particles));
     }
 
+    /** Vanilla 1.16.1 keeps the particle count ({@code P:}) when debug info is reduced; 26.4 hides it. */
+    @Override
+    public boolean isAllowed(boolean reducedDebugInfo) {
+        return parity == InfoParity.VANILLA || !reducedDebugInfo;
+    }
+
     private static String countParticles(ParticleEngine engine) {
         StringBuilder builder = new StringBuilder();
         int total = 0;

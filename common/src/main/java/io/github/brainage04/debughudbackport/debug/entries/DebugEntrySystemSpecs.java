@@ -29,7 +29,13 @@ public final class DebugEntrySystemSpecs implements DebugScreenEntry {
         Window window = Minecraft.getInstance().getWindow();
         String vendor = GlUtil.getVendor();
         double pixelDensity = window.getScreenWidth() == 0 ? 1.0 : (double) window.getWidth() / window.getScreenWidth();
-        displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "Java", fact -> fact.value(System.getProperty("java.version")));
+        displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "Java", fact -> {
+            fact.value(System.getProperty("java.version"));
+            if (parity == InfoParity.VANILLA) {
+                // Vanilla: "Java: <version> <64|32>bit".
+                fact.text(" ").value(Minecraft.getInstance().is64Bit() ? "64bit" : "32bit");
+            }
+        });
         displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "CPU", fact -> fact.value(GlUtil.getCpuInfo()));
         displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "Display", fact -> fact.value(window.getWidth())
                 .text("x")

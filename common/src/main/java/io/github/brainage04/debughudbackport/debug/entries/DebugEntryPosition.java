@@ -95,7 +95,8 @@ public final class DebugEntryPosition implements DebugScreenEntry {
                 .text(")"));
         String dimension = minecraft.level.dimension().location().toString();
         displayer.addFactToGroup(DebugGroups.POSITION, "Dimension", fact -> fact.value(dimension));
-        if (forcedChunks > 0) {
+        // Vanilla prints "FC: <n>" always, 0 in multiplayer; 26.4 only lists forced chunks when there are any.
+        if (forcedChunks > 0 || parity == InfoParity.VANILLA) {
             displayer.addFactToGroup(DebugGroups.POSITION, "Forced Chunks", fact -> fact.value(forcedChunks));
         }
     }

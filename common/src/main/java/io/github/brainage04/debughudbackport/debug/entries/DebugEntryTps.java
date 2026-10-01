@@ -41,13 +41,19 @@ public final class DebugEntryTps implements DebugScreenEntry {
         float averageReceivedPackets = connection.getAverageReceivedPackets();
         String serverBrand = minecraft.player.getServerBrand();
         displayer.addFactToGroup(DebugGroups.MISC, "Server", fact -> {
-            if (server != null) {
+            if (server != null && parity == InfoParity.MODERN) {
                 fact.value("Integrated")
                         .text(" @ ")
-                        .formattedValue(parity == InfoParity.MODERN ? "%.1f" : "%.0f", server.getAverageTickTime())
+                        .formattedValue("%.1f", server.getAverageTickTime())
                         .text("/")
                         .value(TARGET_MS_PER_TICK)
                         .text(" ms");
+            } else if (server != null) {
+                // Vanilla: "Integrated server @ <ms> ms ticks", with no target.
+                fact.value("Integrated")
+                        .text(" @ ")
+                        .formattedValue("%.0f", server.getAverageTickTime())
+                        .text(" ms ticks");
             } else {
                 fact.text("\"").value(String.valueOf(serverBrand)).text("\"");
             }

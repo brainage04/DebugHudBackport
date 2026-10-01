@@ -17,9 +17,11 @@ accessible field net/minecraft/client/multiplayer/ClientChunkCache$Storage chunk
 accessible field net/minecraft/client/renderer/LevelRenderer viewArea Lnet/minecraft/client/renderer/ViewArea;
 accessible field net/minecraft/client/renderer/LevelRenderer renderedEntities I
 accessible field net/minecraft/client/renderer/LevelRenderer lastViewDistance I
+accessible field net/minecraft/client/renderer/LevelRenderer culledEntities I
 accessible field net/minecraft/client/renderer/LevelRenderer chunkRenderDispatcher Lnet/minecraft/client/renderer/chunk/ChunkRenderDispatcher;
 accessible method net/minecraft/client/renderer/LevelRenderer countRenderedChunks ()I
 accessible field net/minecraft/client/renderer/chunk/ChunkRenderDispatcher toBatchCount I
+accessible field net/minecraft/client/renderer/chunk/ChunkRenderDispatcher toUpload Ljava/util/Queue;
 accessible field net/minecraft/client/renderer/chunk/ChunkRenderDispatcher freeBufferCount I
 
 # Server entity count

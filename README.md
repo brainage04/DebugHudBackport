@@ -41,6 +41,8 @@ Built to be eligible for speedrun.com's legal-mods review. It is not on the lega
     - `fps` is vanilla's own line (frame limit, VSync, graphics, clouds, biome blend).
     - The version line keeps vanilla's launcher version type; the server tick time is rounded to whole milliseconds; the mood is a whole percentage.
     - `particle_render_stats` is the total only, `chunk_source_stats` has no server entity count (and no server line with reduced debug info), `player_position` has no region file, `looking_at_entity` shows the type only, and `memory` and `system_specs` leave out the allocation rate and window size.
+    - It also shows what vanilla prints and the full edition does not: Server Light, the smart-cull `(s)` marker, pending chunk uploads, culled entities, Java bitness and `Forced Chunks: 0`, and it keeps the particle count with reduced debug info.
+    - It follows vanilla's conditions: "Outside of world..." or "Waiting for chunk..." until the camera's chunk has arrived on the client, Day only where vanilla's Local Difficulty line appears, and in multiplayer Local Difficulty and the server heightmaps read from the client, as vanilla does.
   - `looking_at_entity_tags`, `chunk_generation_stats`, `detailed_memory`, `player_speed` and `simple_performance_impactors` are left out, because vanilla 1.16.1 does not show them.
   - The profiler pie, the fps/tps charts and all debug keys are vanilla's: `Shift + F3` and `Alt + F3` work as in 1.16.1, and `F3 + 1`, `F3 + 2` and `F3 + F6` do nothing extra.
   - The Help box shows vanilla's last two F3 lines.
