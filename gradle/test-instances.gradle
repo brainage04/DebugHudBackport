@@ -67,9 +67,11 @@ def enableCheats = { File levelDat ->
 	new GZIPOutputStream(new FileOutputStream(levelDat)).withStream { it.write(data) }
 }
 
-// Starts <version>'s dedicated server with the test seed, runs the setup commands once spawn is
-// generated (each must report "is now set to"), stops it and keeps its world as the pristine test world.
-def generateWorld = { Task task, String version, int javaVersion, int port, List<String> commands, File out ->
+// Starts <version>'s dedicated server with a superflat test world, runs the setup commands once it is
+// ready, stops it and keeps its world as the pristine test world. Any command error fails the build.
+def commandErrors = ['<--[HERE]', 'Unknown or incomplete command', 'Incorrect argument', 'not loaded',
+		'Could not', 'Unknown block', 'No blocks were filled']
+def generateWorld = { Task task, String version, int javaVersion, int port, String generatorSettings, List<String> commands, File out ->
 	def work = new File(worldsDir, ".servers/${version}")
 	def jar = new File(work, 'server.jar')
 	downloadServer(version, jar)
@@ -78,6 +80,9 @@ def generateWorld = { Task task, String version, int javaVersion, int port, List
 	new File(work, 'server.properties').text = [
 			"level-seed=${testSeed}",
 			'level-name=world',
+			'level-type=flat',
+			"generator-settings=${generatorSettings}",
+			'generate-structures=false',
 			'online-mode=false',
 			'server-ip=127.0.0.1',
 			"server-port=${port}",
@@ -87,23 +92,23 @@ def generateWorld = { Task task, String version, int javaVersion, int port, List
 	def process = new ProcessBuilder(java.path, '-Xmx2G', '-jar', 'server.jar', 'nogui')
 			.directory(work).redirectErrorStream(true).start()
 	def done = false
-	def confirmed = 0
+	def errors = []
 	process.inputStream.newReader().eachLine { line ->
 		task.logger.info(line)
 		if (!done && line.contains('Done (')) {
 			done = true
 			process.outputStream.write((commands + 'stop').collect { it + '\n' }.join().bytes)
 			process.outputStream.flush()
-		} else if (done && line.contains('is now set to')) {
-			confirmed++
+		} else if (done && commandErrors.any { line.contains(it) }) {
+			errors << line
 		}
 	}
 	process.waitFor()
 	if (!done) {
 		throw new GradleException("The ${version} server exited before the world was ready; rerun with --info for its log")
 	}
-	if (confirmed != commands.size()) {
-		throw new GradleException("The ${version} server confirmed ${confirmed} of ${commands} ; rerun with --info for its log")
+	if (!errors.isEmpty()) {
+		throw new GradleException("The ${version} server rejected test world commands:\n" + errors.join('\n'))
 	}
 	project.delete(out)
 	project.copy {
@@ -113,24 +118,45 @@ def generateWorld = { Task task, String version, int javaVersion, int port, List
 		exclude 'session.lock', 'level.dat_old'
 	}
 	enableCheats(new File(out, 'level.dat'))
-	task.logger.lifecycle("Generated the ${version} test world (seed ${testSeed}) in ${out}")
+	task.logger.lifecycle("Generated the ${version} test world in ${out}")
 }
 
-def registerWorldTask = { String name, String version, int javaVersion, int port, List<String> commands, File out ->
+// The shared test area (gradle/test-world-build.mcfunction), without comments and blank lines.
+def buildFile = file('gradle/test-world-build.mcfunction')
+def buildCommands = buildFile.readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') }
+
+def registerWorldTask = { String name, String version, int javaVersion, int port, String generatorSettings, List<String> setup, File out ->
+	def commands = setup + buildCommands
 	tasks.register(name) {
 		group = 'test instances'
-		description = "Generates the ${version} test world from seed ${testSeed} with a dedicated server."
+		description = "Generates the ${version} superflat test world with a dedicated server."
 		inputs.property('seed', testSeed)
 		inputs.property('version', version)
+		inputs.property('generatorSettings', generatorSettings)
 		inputs.property('commands', commands)
 		outputs.dir(out)
-		doLast { generateWorld(it, version, javaVersion, port, commands, out) }
+		doLast { generateWorld(it, version, javaVersion, port, generatorSettings, commands, out) }
 	}
 }
-// A spawn radius of 0 puts every instance's player on the same block (vanilla scatters first joins
-// within 10 blocks). 26.x renamed the gamerule.
-registerWorldTask('generateTestWorld1161', minecraft_version, 8, 25611, ['gamerule spawnRadius 0'], world1161)
-registerWorldTask('generateTestWorldSnapshot', snapshotVersion, 25, 25612, ['gamerule respawn_radius 0'], worldSnapshot)
+
+// Superflat in the void biome (no animals, structures, lakes or features): bedrock at Y 0, two dirt,
+// grass at Y 3, the same in both versions. 26.x worlds start at Y -64, so 64 layers of air first.
+def flatLayers = '{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}'
+def flatOptions = '"lakes":false,"features":false,"biome":"minecraft:the_void"'
+def flat1161 = "{\"structures\":{\"structures\":{}},\"layers\":[${flatLayers}],${flatOptions}}"
+def flatSnapshot = "{\"structure_overrides\":[],\"layers\":[{\"block\":\"minecraft:air\",\"height\":64},${flatLayers}],${flatOptions}}"
+
+// The same world state in both: frozen noon, clear weather, no mob spawning, spawn at (0, 4, 0) with a
+// radius of 0 so every player lands on the same block. 26.x renamed the gamerules.
+def commonSetup = ['time set noon', 'weather clear', 'setworldspawn 0 4 0']
+registerWorldTask('generateTestWorld1161', minecraft_version, 8, 25611, flat1161, commonSetup + [
+		'gamerule doDaylightCycle false', 'gamerule doWeatherCycle false', 'gamerule doMobSpawning false',
+		'gamerule doPatrolSpawning false', 'gamerule doTraderSpawning false', 'gamerule doInsomnia false',
+		'gamerule spawnRadius 0'], world1161)
+registerWorldTask('generateTestWorldSnapshot', snapshotVersion, 25, 25612, flatSnapshot, commonSetup + [
+		'gamerule advance_time false', 'gamerule advance_weather false', 'gamerule spawn_mobs false',
+		'gamerule spawn_patrols false', 'gamerule spawn_wandering_traders false', 'gamerule spawn_phantoms false',
+		'gamerule respawn_radius 0'], worldSnapshot)
 
 def onPath = { String executable ->
 	System.getenv('PATH').split(File.pathSeparator).any { new File(it, executable).canExecute() }
@@ -165,11 +191,15 @@ def prepareInstance = { Task task, File gameDir, File world ->
 		gameDir.mkdirs()
 		options.text = 'tutorialStep:none\nonboardAccessibility:false\nskipMultiplayerWarning:true\n'
 	}
+	// Instances run side by side: an unfocused one must keep running (and accept syncTestInstances'
+	// chat input) instead of opening the pause menu, and with the layout on none may go full screen.
+	def overrides = ['pauseOnLostFocus:false']
 	if (layoutEnabled && kwinAvailable) {
-		// Full screen would cover the other instances.
-		def lines = options.readLines().findAll { !it.startsWith('fullscreen:') }
-		options.text = (lines + 'fullscreen:false').join('\n') + '\n'
+		overrides << 'fullscreen:false'
 	}
+	def overridden = overrides.collect { it.substring(0, it.indexOf(':') + 1) }
+	def lines = options.readLines().findAll { line -> !overridden.any { line.startsWith(it) } }
+	options.text = (lines + overrides).join('\n') + '\n'
 }
 
 // The java process launched with --gameDir <gameDir>; every instance has its own game directory.
@@ -280,6 +310,8 @@ tasks.register('runSnapshotTestInstance', Exec) {
 			'--username', testUsername,
 			'--join-world', testWorldName,
 	])
+	// X11 (XWayland) rather than native Wayland, so syncTestInstances can type into its window.
+	environment('SDL_VIDEODRIVER', 'x11')
 	doFirst {
 		prepareInstance(it, gameDir, worldSnapshot)
 		arrangeWindow(it, gameDir, 'left')
@@ -290,4 +322,132 @@ tasks.register('runTestInstances') {
 	group = 'test instances'
 	description = 'Launches all three test instances (they run in parallel with org.gradle.parallel=true).'
 	dependsOn ':full:runTestInstance', ':speedrun:runTestInstance', 'runSnapshotTestInstance'
+}
+
+// syncTestInstances: puts every running test instance where the reference instance is (same
+// dimension, position and camera angle), so their F3 screens can be compared. The reference is
+// -Pfrom=full|speedrun|snapshot, or else the Minecraft window KWin stacks highest (the one used last).
+// -Pcommand='<command>' instead runs one command in every running instance.
+// It types into the games' chat with xdotool, which reaches unfocused X11 (XWayland) windows; close
+// any open menu first. Positions are read back from the reference instance's own log.
+def instanceDirs = [
+		full    : new File(instancesDir, 'full'),
+		speedrun: new File(instancesDir, 'speedrun'),
+		snapshot: new File(instancesDir, snapshotVersion),
+]
+def fromProperty = providers.gradleProperty('from')
+def commandProperty = providers.gradleProperty('command')
+
+def run = { List<String> command ->
+	def process = command.execute()
+	def output = process.inputStream.text.trim()
+	process.waitFor()
+	output
+}
+
+def windowOf = { String name, long pid ->
+	def window = run(['xdotool', 'search', '--onlyvisible', '--pid', pid.toString()]).readLines().find()
+	if (window == null) {
+		throw new GradleException("The ${name} instance (pid ${pid}) has no visible X11 window to type into")
+	}
+	window
+}
+
+def typeCommand = { String window, String command ->
+	run(['xdotool', 'key', '--window', window, 't'])
+	sleep(400)
+	run(['xdotool', 'type', '--window', window, '--delay', '10', command])
+	run(['xdotool', 'key', '--window', window, 'Return'])
+	sleep(200)
+}
+
+// Runs /data get entity @s <path> in the instance and returns the value from its log.
+def queryEntity = { String name, File gameDir, String window, String path ->
+	def log = new File(gameDir, 'logs/latest.log')
+	def start = log.length()
+	typeCommand(window, "/data get entity @s ${path}")
+	def marker = 'has the following entity data: '
+	for (int attempt = 0; attempt < 50; attempt++) {
+		sleep(100)
+		def file = new RandomAccessFile(log, 'r')
+		try {
+			file.seek(start)
+			String line
+			while ((line = file.readLine()) != null) {
+				if (line.contains(marker)) {
+					return line.substring(line.indexOf(marker) + marker.length()).trim()
+				}
+			}
+		} finally {
+			file.close()
+		}
+	}
+	throw new GradleException("The ${name} instance did not answer /data get entity @s ${path}; is a menu open?")
+}
+
+// "[0.5d, 4.0d, 0.5d]" -> ["0.5", "4.0", "0.5"]
+def numbers = { String nbt ->
+	nbt.replaceAll(/[\[\]]/, '').split(',').collect { it.trim().replaceAll(/[dfDF]$/, '') }
+}
+
+// The running instance whose window KWin stacks highest; stackingOrder lists windows bottom to top.
+def lastUsedInstance = { Map<String, Long> running ->
+	def marker = "DHBSTACK${System.nanoTime()}"
+	def script = new File(instancesDir, '.kwin/stacking.js')
+	script.parentFile.mkdirs()
+	script.text = "workspace.stackingOrder.forEach(function (w) { console.info('${marker} ' + w.pid); });\n"
+	def name = 'debughudbackport-stacking'
+	kwin(['/Scripting', 'org.kde.kwin.Scripting.unloadScript', name])
+	def id = kwin(['/Scripting', 'org.kde.kwin.Scripting.loadScript', script.path, name])
+	kwin(["/Scripting/Script${id}".toString(), 'org.kde.kwin.Script.run'])
+	sleep(500)
+	kwin(['/Scripting', 'org.kde.kwin.Scripting.unloadScript', name])
+	def order = run(['journalctl', '--user', '-n', '2000', '-o', 'cat']).readLines()
+			.findAll { it.contains(marker) }
+			.collect { it.substring(it.indexOf(marker) + marker.length()).trim().toLong() }
+	def top = running.max { order.lastIndexOf(it.value) }
+	top != null && order.contains(top.value) ? top.key : null
+}
+
+tasks.register('syncTestInstances') {
+	group = 'test instances'
+	description = 'Teleports every running test instance to the last-used one (-Pfrom=<instance>), or runs -Pcommand in all.'
+	doLast {
+		if (!onPath('xdotool')) {
+			throw new GradleException('syncTestInstances needs xdotool on PATH')
+		}
+		Map<String, Long> running = instanceDirs.collectEntries { name, dir ->
+			def pid = findGamePid(dir)
+			pid == null ? [:] : [(name): pid]
+		}
+		if (running.isEmpty()) {
+			throw new GradleException('No test instance is running; start them with runTestInstances')
+		}
+		Map<String, String> windows = running.collectEntries { name, pid -> [(name): windowOf(name, pid)] }
+
+		if (commandProperty.isPresent()) {
+			def command = commandProperty.get().startsWith('/') ? commandProperty.get() : '/' + commandProperty.get()
+			windows.each { name, window -> typeCommand(window, command) }
+			logger.lifecycle("Ran ${command} in ${windows.keySet().join(', ')}")
+			return
+		}
+		if (running.size() < 2) {
+			throw new GradleException("Only ${running.keySet().first()} is running; there is nothing to sync")
+		}
+		def from = fromProperty.orNull ?: (kwinAvailable ? lastUsedInstance(running) : null)
+		if (from == null) {
+			throw new GradleException("Say which instance to sync to with -Pfrom=<${running.keySet().join('|')}>")
+		}
+		if (!running.containsKey(from)) {
+			throw new GradleException("The ${from} instance is not running (running: ${running.keySet().join(', ')})")
+		}
+		def gameDir = instanceDirs[from]
+		def position = numbers(queryEntity(from, gameDir, windows[from], 'Pos'))
+		def rotation = numbers(queryEntity(from, gameDir, windows[from], 'Rotation'))
+		def dimension = queryEntity(from, gameDir, windows[from], 'Dimension').replace('"', '')
+		def teleport = "/execute in ${dimension} run tp @s ${position.join(' ')} ${rotation.join(' ')}"
+		def targets = windows.findAll { it.key != from }
+		targets.each { name, window -> typeCommand(window, teleport) }
+		logger.lifecycle("Moved ${targets.keySet().join(' and ')} to ${from}: ${dimension} ${position.join(' ')}, facing ${rotation.join(' ')}")
+	}
 }
