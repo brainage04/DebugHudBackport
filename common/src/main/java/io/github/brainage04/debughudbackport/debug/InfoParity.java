@@ -4,6 +4,9 @@ package io.github.brainage04.debughudbackport.debug;
 public enum InfoParity {
     /** Everything the 26.4 port shows. */
     MODERN,
-    /** Only what vanilla 1.16.1's F3 screen shows, in its precision. */
+    /**
+     * Only what vanilla 1.16.1's F3 screen shows, in its precision. Entries in this mode expect
+     * the renderer's {@link InfoParity#VANILLA} chunk cache (see {@link DebugScreenRenderer}).
+     */
     VANILLA
 }

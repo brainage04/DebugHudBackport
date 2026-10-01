@@ -28,8 +28,8 @@ import net.minecraft.world.level.lighting.LevelLightEngine;
 /**
  * Entries describing the world at the camera entity's feet. In {@link InfoParity#VANILLA} mode
  * they follow vanilla 1.16.1's conditions: nothing until the camera's chunk has arrived on the
- * client (see {@link VanillaF3#showsBlockLines}), and the client chunk standing in for the server
- * chunk in multiplayer.
+ * client (see {@link VanillaF3#showsBlockLines}). Their chunks come from the renderer's vanilla
+ * chunk cache, which hands over the client chunk as the server chunk in multiplayer.
  */
 public final class DebugEntryWorld {
     private DebugEntryWorld() {}
@@ -110,8 +110,7 @@ public final class DebugEntryWorld {
                     .value(block)
                     .text(" block)"));
             if (parity == InfoParity.VANILLA) {
-                LevelChunk server = VanillaF3.serverChunk(clientChunk, serverChunk);
-                if (server != null && serverOrClientLevel != null) {
+                if (serverChunk != null && serverOrClientLevel != null) {
                     LevelLightEngine lightEngine = serverOrClientLevel.getChunkSource().getLightEngine();
                     int serverSky = lightEngine.getLayerListener(LightLayer.SKY).getLightValue(feetPos);
                     int serverBlock = lightEngine.getLayerListener(LightLayer.BLOCK).getLightValue(feetPos);
@@ -130,9 +129,9 @@ public final class DebugEntryWorld {
     }
 
     /**
-     * {@link InfoParity#VANILLA} reads the server heightmaps from the client chunk in multiplayer,
-     * as vanilla does (the ones the client is not sent read -1), and shows {@code ??} for them
-     * until the integrated server's chunk has loaded.
+     * {@link InfoParity#VANILLA} shows {@code ??} for the server-only heightmaps until the server
+     * chunk is known. In multiplayer the renderer's vanilla chunk cache hands over the client chunk
+     * as the server chunk, as vanilla does; the heightmaps the client is not sent then read -1.
      */
     public static final class HeightmapInfo implements DebugScreenEntry {
         private static final Map<Heightmap.Types, String> NAMES = new EnumMap<>(Heightmap.Types.class);
@@ -171,13 +170,12 @@ public final class DebugEntryWorld {
             if (parity == InfoParity.VANILLA && !minecraft.level.hasChunkAt(feetPos)) {
                 return;
             }
-            LevelChunk server = parity == InfoParity.VANILLA ? VanillaF3.serverChunk(clientChunk, serverChunk) : serverChunk;
             for (Heightmap.Types type : Heightmap.Types.values()) {
                 // 1.16.1 chunks only keep the heightmaps they need: clients have the ones sent to
                 // them and full server chunks drop the worldgen-only (WG) ones, so reading any other
                 // type would hit a missing heightmap.
                 boolean onClient = type.sendToClient();
-                boolean onServer = server != null && type.keepAfterWorldgen();
+                boolean onServer = serverChunk != null && type.keepAfterWorldgen();
                 if (!onClient && !onServer) {
                     if (parity == InfoParity.VANILLA && type.keepAfterWorldgen()) {
                         displayer.addFactToGroup(DebugGroups.HEIGHTMAP, NAMES.get(type), fact -> fact.value("??"));
@@ -185,7 +183,7 @@ public final class DebugEntryWorld {
                     continue;
                 }
                 int clientHeight = onClient ? clientChunk.getHeight(type, feetPos.getX(), feetPos.getZ()) : 0;
-                int serverHeight = onServer ? server.getHeight(type, feetPos.getX(), feetPos.getZ()) : 0;
+                int serverHeight = onServer ? serverChunk.getHeight(type, feetPos.getX(), feetPos.getZ()) : 0;
                 displayer.addFactToGroup(DebugGroups.HEIGHTMAP, NAMES.get(type), fact -> {
                     if (onClient && onServer && clientHeight != serverHeight) {
                         fact.value(clientHeight).text(" (client), ").value(serverHeight).text(" (server)");
@@ -227,12 +225,11 @@ public final class DebugEntryWorld {
                 if (minecraft.level == null || !VanillaF3.showsBlockLines(minecraft.level, entity.blockPosition(), clientChunk)) {
                     return;
                 }
-                LevelChunk server = VanillaF3.serverChunk(clientChunk, serverChunk);
                 difficulty = new DifficultyInstance(
                         serverOrClientLevel.getDifficulty(),
                         serverOrClientLevel.getDayTime(),
-                        server == null ? 0L : server.getInhabitedTime(),
-                        server == null ? 0.0F : serverOrClientLevel.getMoonBrightness());
+                        serverChunk == null ? 0L : serverChunk.getInhabitedTime(),
+                        serverChunk == null ? 0.0F : serverOrClientLevel.getMoonBrightness());
             } else {
                 if (serverChunk == null || !(serverOrClientLevel instanceof ServerLevel)) {
                     return;

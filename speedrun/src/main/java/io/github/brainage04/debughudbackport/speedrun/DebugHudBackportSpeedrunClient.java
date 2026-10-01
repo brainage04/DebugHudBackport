@@ -2,6 +2,7 @@ package io.github.brainage04.debughudbackport.speedrun;
 
 import io.github.brainage04.debughudbackport.DebugHudBackport;
 import io.github.brainage04.debughudbackport.debug.DebugScreenRenderer;
+import io.github.brainage04.debughudbackport.debug.InfoParity;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
@@ -15,7 +16,8 @@ public final class DebugHudBackportSpeedrunClient implements ClientModInitialize
     @Override
     public void onInitializeClient() {
         Minecraft minecraft = Minecraft.getInstance();
-        DebugHudBackport.setRenderer(new DebugScreenRenderer(minecraft, new SpeedrunEntries(), () -> helpLines(minecraft)));
+        DebugHudBackport.setRenderer(
+                new DebugScreenRenderer(minecraft, new SpeedrunEntries(), () -> helpLines(minecraft), InfoParity.VANILLA));
         DebugHudBackport.LOGGER.info("Debug screen backport (speedrun edition) initialised.");
     }
 

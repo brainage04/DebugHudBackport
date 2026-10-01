@@ -20,7 +20,8 @@
 		]
 	},
 	"mixins": [
-		"debughudbackport-common.mixins.json"
+		"debughudbackport-common.mixins.json",
+		"debughudbackport-speedrun.mixins.json"
 	],
 	"accessWidener": "debughudbackport.accesswidener",
 	"depends": {

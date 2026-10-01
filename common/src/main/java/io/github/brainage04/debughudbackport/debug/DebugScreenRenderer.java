@@ -27,6 +27,7 @@ public final class DebugScreenRenderer {
     private final Minecraft minecraft;
     private final DebugEntrySelection entries;
     private final Supplier<List<String>> helpLines;
+    private final InfoParity chunkCaching;
     private final DebugColumn leftColumn = new DebugColumn(DebugColumn.Side.LEFT);
     private final DebugColumn rightColumn = new DebugColumn(DebugColumn.Side.RIGHT);
     private long lastEntriesVersion = -1L;
@@ -36,12 +37,24 @@ public final class DebugScreenRenderer {
     private ChunkPos lastPos;
     @Nullable
     private CompletableFuture<LevelChunk> serverChunk;
+    @Nullable
+    private LevelChunk vanillaClientChunk;
 
-    /** @param helpLines the edition's Help group lines for this frame; empty to leave the group out */
-    public DebugScreenRenderer(Minecraft minecraft, DebugEntrySelection entries, Supplier<List<String>> helpLines) {
+    /**
+     * @param helpLines the edition's Help group lines for this frame; empty to leave the group out
+     * @param chunkCaching how the client and server chunks handed to entries are looked up.
+     *     {@link InfoParity#MODERN} looks the client chunk up every frame and retries the server
+     *     chunk until it loads. {@link InfoParity#VANILLA} copies vanilla 1.16.1's cache: both are
+     *     fetched once per chunk position (a dimension change at the same chunk keeps them), only
+     *     while full debug info is shown, the server chunk falls back to the client chunk without
+     *     an integrated server, and {@link #clearChunkCache} empties it when vanilla does.
+     */
+    public DebugScreenRenderer(
+            Minecraft minecraft, DebugEntrySelection entries, Supplier<List<String>> helpLines, InfoParity chunkCaching) {
         this.minecraft = minecraft;
         this.entries = entries;
         this.helpLines = helpLines;
+        this.chunkCaching = chunkCaching;
     }
 
     public void render(PoseStack poseStack) {
@@ -90,8 +103,24 @@ public final class DebugScreenRenderer {
         };
 
         Level level = getLevel();
-        LevelChunk client = getClientChunk();
-        LevelChunk server = getServerChunk();
+        LevelChunk client;
+        LevelChunk server;
+        if (chunkCaching == InfoParity.VANILLA) {
+            // Vanilla fetches the chunks only when about to show the per-block lines; fetching
+            // earlier would cache the empty placeholder of a chunk that has not arrived yet.
+            client = null;
+            server = null;
+            Entity camera = minecraft.getCameraEntity();
+            if (!minecraft.showOnlyReducedInfo() && camera != null && minecraft.level.hasChunkAt(camera.blockPosition())) {
+                client = getVanillaClientChunk();
+                if (client != null && !client.isEmpty()) {
+                    server = getVanillaServerChunk();
+                }
+            }
+        } else {
+            client = getClientChunk();
+            server = getServerChunk();
+        }
         for (ResourceLocation id : visibleEntries) {
             DebugScreenEntry entry = entries.getEntry(id);
             if (entry != null) {
@@ -182,9 +211,23 @@ public final class DebugScreenRenderer {
         rightColumn.clear();
     }
 
+    /** Empties the {@link InfoParity#VANILLA} chunk cache, as vanilla's {@code Gui.clearCache} does. */
+    public void clearChunkCache() {
+        vanillaClientChunk = null;
+        serverChunk = null;
+    }
+
     private void updateChunkCache() {
         Entity camera = minecraft.getCameraEntity();
         ChunkPos chunkPos = camera == null ? null : new ChunkPos(camera.blockPosition());
+        if (chunkCaching == InfoParity.VANILLA) {
+            // Vanilla tracks the position only while showing full info, and ignores level changes.
+            if (!minecraft.showOnlyReducedInfo() && !Objects.equals(lastPos, chunkPos)) {
+                lastPos = chunkPos;
+                clearChunkCache();
+            }
+            return;
+        }
         if (minecraft.level != lastLevel || !Objects.equals(lastPos, chunkPos)) {
             lastLevel = minecraft.level;
             lastPos = chunkPos;
@@ -236,5 +279,27 @@ public final class DebugScreenRenderer {
             serverChunk = null;
         }
         return chunk;
+    }
+
+    @Nullable
+    private LevelChunk getVanillaClientChunk() {
+        if (vanillaClientChunk == null && lastPos != null) {
+            vanillaClientChunk = minecraft.level.getChunk(lastPos.x, lastPos.z);
+        }
+        return vanillaClientChunk;
+    }
+
+    /** Never retried: a chunk that is not loaded to FULL stays unknown until the cache is cleared. */
+    @Nullable
+    private LevelChunk getVanillaServerChunk() {
+        if (serverChunk == null && lastPos != null) {
+            ServerLevel serverLevel = getServerLevel();
+            serverChunk = serverLevel == null
+                    ? CompletableFuture.completedFuture(getVanillaClientChunk())
+                    : serverLevel.getChunkSource()
+                            .getChunkFuture(lastPos.x, lastPos.z, ChunkStatus.FULL, false)
+                            .thenApply(result -> result.map(chunk -> (LevelChunk) chunk, failure -> null));
+        }
+        return serverChunk == null ? null : serverChunk.getNow(null);
     }
 }

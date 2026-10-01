@@ -2,6 +2,7 @@ package io.github.brainage04.debughudbackport;
 
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntryList;
 import io.github.brainage04.debughudbackport.debug.DebugScreenRenderer;
+import io.github.brainage04.debughudbackport.debug.InfoParity;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -19,7 +20,7 @@ public final class DebugHudBackportClient implements ClientModInitializer {
     public void onInitializeClient() {
         entries = new DebugScreenEntryList(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID + ".json"));
         Minecraft minecraft = Minecraft.getInstance();
-        DebugHudBackport.setRenderer(new DebugScreenRenderer(minecraft, entries, () -> helpLines(minecraft)));
+        DebugHudBackport.setRenderer(new DebugScreenRenderer(minecraft, entries, () -> helpLines(minecraft), InfoParity.MODERN));
         DebugHudBackport.LOGGER.info("Debug screen backport initialised.");
     }
 
