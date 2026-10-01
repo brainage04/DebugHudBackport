@@ -132,6 +132,17 @@ def registerWorldTask = { String name, String version, int javaVersion, int port
 registerWorldTask('generateTestWorld1161', minecraft_version, 8, 25611, ['gamerule spawnRadius 0'], world1161)
 registerWorldTask('generateTestWorldSnapshot', snapshotVersion, 25, 25612, ['gamerule respawn_radius 0'], worldSnapshot)
 
+def onPath = { String executable ->
+	System.getenv('PATH').split(File.pathSeparator).any { new File(it, executable).canExecute() }
+}
+
+// Window layout (KDE Plasma only; -PtestInstanceLayout=false turns it off): the instances open
+// windowed and KWin places them: vanilla 26.4 on the left half, the full edition top-right and the
+// speedrun edition bottom-right.
+def layoutEnabled = providers.gradleProperty('testInstanceLayout').map { it != 'false' }.getOrElse(true)
+def kwinAvailable = (System.getenv('XDG_CURRENT_DESKTOP') ?: '').contains('KDE') && onPath('qdbus')
+def windowScript = file('gradle/test-instance-window.js')
+
 // Puts the test world and the shared options file into an instance's game directory.
 def prepareInstance = { Task task, File gameDir, File world ->
 	def save = new File(gameDir, "saves/${testWorldName}")
@@ -154,7 +165,74 @@ def prepareInstance = { Task task, File gameDir, File world ->
 		gameDir.mkdirs()
 		options.text = 'tutorialStep:none\nonboardAccessibility:false\nskipMultiplayerWarning:true\n'
 	}
+	if (layoutEnabled && kwinAvailable) {
+		// Full screen would cover the other instances.
+		def lines = options.readLines().findAll { !it.startsWith('fullscreen:') }
+		options.text = (lines + 'fullscreen:false').join('\n') + '\n'
+	}
 }
+
+// The java process launched with --gameDir <gameDir>; every instance has its own game directory.
+def findGamePid = { File gameDir ->
+	def target = gameDir.canonicalPath
+	new File('/proc').listFiles().findResult { proc ->
+		if (!proc.name.isLong()) {
+			return null
+		}
+		try {
+			def args = new String(new File(proc, 'cmdline').bytes, 'UTF-8').split('\u0000') as List
+			def index = args.indexOf('--gameDir')
+			index >= 0 && index + 1 < args.size() && new File(args[index + 1]).canonicalPath == target ? proc.name.toLong() : null
+		} catch (IOException ignored) {
+			null
+		}
+	}
+}
+
+def kwin = { List<String> args ->
+	def process = (['qdbus', 'org.kde.KWin'] + args).execute()
+	def output = process.inputStream.text.trim()
+	process.waitFor()
+	output
+}
+
+// Waits (in the background) for the instance's game process, then has KWin place its window in
+// <slot> until the game exits.
+def arrangeWindow = { Task task, File gameDir, String slot ->
+	if (!layoutEnabled) {
+		return
+	}
+	if (!kwinAvailable) {
+		task.logger.lifecycle('Test instance window layout needs KDE Plasma (KWin and qdbus); skipped.')
+		return
+	}
+	def name = "debughudbackport-${gameDir.name}"
+	Thread.start(name) {
+		Long pid = null
+		for (int attempt = 0; attempt < 600 && pid == null; attempt++) {
+			pid = findGamePid(gameDir)
+			if (pid == null) {
+				sleep(500)
+			}
+		}
+		if (pid == null) {
+			task.logger.warn("No game process for ${gameDir} appeared; its window was not placed.")
+			return
+		}
+		def script = new File(instancesDir, ".kwin/${gameDir.name}.js")
+		script.parentFile.mkdirs()
+		script.text = windowScript.text.replace('__PID__', pid.toString()).replace('__SLOT__', slot)
+		kwin(['/Scripting', 'org.kde.kwin.Scripting.unloadScript', name])
+		def id = kwin(['/Scripting', 'org.kde.kwin.Scripting.loadScript', script.path, name])
+		kwin(["/Scripting/Script${id}".toString(), 'org.kde.kwin.Script.run'])
+		while (new File("/proc/${pid}").exists()) {
+			sleep(1000)
+		}
+		kwin(['/Scripting', 'org.kde.kwin.Scripting.unloadScript', name])
+	}
+}
+
+def windowSlots = [full: 'top-right', speedrun: 'bottom-right']
 
 configure([project(':full'), project(':speedrun')]) { edition ->
 	def gameDir = new File(instancesDir, edition.name)
@@ -177,18 +255,20 @@ configure([project(':full'), project(':speedrun')]) { edition ->
 		javaLauncher = edition.javaToolchains.launcherFor {
 			languageVersion = JavaLanguageVersion.of(Integer.parseInt(java_version))
 		}
-		doFirst { prepareInstance(it, gameDir, world1161) }
+		doFirst {
+			prepareInstance(it, gameDir, world1161)
+			arrangeWindow(it, gameDir, windowSlots[edition.name])
+		}
 	}
-}
-
-def onPath = { String executable ->
-	System.getenv('PATH').split(File.pathSeparator).any { new File(it, executable).canExecute() }
 }
 
 tasks.register('runSnapshotTestInstance', Exec) {
 	group = 'test instances'
 	description = "Launches vanilla ${snapshotVersion} straight into the test world (needs portablemc or Nix)."
 	dependsOn tasks.named('generateTestWorldSnapshot')
+	// While this task runs it holds the root project, so a root task the 1.16.1 instances need
+	// (their world) must finish first or runTestInstances would start them only after 26.4 exits.
+	mustRunAfter tasks.named('generateTestWorld1161')
 	def gameDir = new File(instancesDir, snapshotVersion)
 	// -Pportablemc='<command>' overrides how portablemc is run.
 	def launcher = providers.gradleProperty('portablemc').map { it.tokenize(' ') }
@@ -200,7 +280,10 @@ tasks.register('runSnapshotTestInstance', Exec) {
 			'--username', testUsername,
 			'--join-world', testWorldName,
 	])
-	doFirst { prepareInstance(it, gameDir, worldSnapshot) }
+	doFirst {
+		prepareInstance(it, gameDir, worldSnapshot)
+		arrangeWindow(it, gameDir, 'left')
+	}
 }
 
 tasks.register('runTestInstances') {
