@@ -1,0 +1,16 @@
+
+# Full edition only (appended to common/debughudbackport.accesswidener by the build).
+
+# Profiler pie chart, drawn by the mod in GUI coordinates
+accessible field net/minecraft/client/Minecraft fpsPieResults Lnet/minecraft/util/profiling/ProfileResults;
+accessible field net/minecraft/client/Minecraft debugPath Ljava/lang/String;
+accessible method net/minecraft/client/Minecraft debugFpsMeterKeyPress (I)V
+
+# Chunk generation
+accessible method net/minecraft/world/level/chunk/ChunkGenerator codec ()Lcom/mojang/serialization/Codec;
+accessible method net/minecraft/world/level/biome/BiomeSource codec ()Lcom/mojang/serialization/Codec;
+accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource temperatureNoise Lnet/minecraft/world/level/levelgen/synth/NormalNoise;
+accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource humidityNoise Lnet/minecraft/world/level/levelgen/synth/NormalNoise;
+accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource altitudeNoise Lnet/minecraft/world/level/levelgen/synth/NormalNoise;
+accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource weirdnessNoise Lnet/minecraft/world/level/levelgen/synth/NormalNoise;
+accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource useY Z

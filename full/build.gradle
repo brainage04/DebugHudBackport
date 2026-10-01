@@ -1,0 +1,7 @@
+// DebugHudBackport: the full 26.4 debug screen. Shared configuration is in the root build.gradle.
+
+dependencies {
+	// Fabric API's resource loader makes Minecraft load this mod's assets (language files).
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}

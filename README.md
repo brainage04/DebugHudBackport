@@ -2,6 +2,10 @@
 
 A client-only Fabric mod for Minecraft 1.16.1 that replaces the debug screen (F3) with the grouped design from Minecraft 26.4 Snapshot 2.
 
+It comes in two editions, built from the same source:
+  - **DebugHudBackport** (`debughudbackport-<version>.jar`): the full port described below. Needs Fabric API.
+  - **DebugHudBackport (Speedrun)** (`debughudbackport-speedrun-<version>.jar`): the same layout showing only what vanilla 1.16.1's F3 shows. See [Speedrun edition](#speedrun-edition).
+
 The layout is ported from the 26.4 Snapshot 2 client:
   - Information is split into titled boxes ("Position", "Performance Impactors", "Memory", "System Specs", ...), each with a coloured accent stripe on the screen edge.
   - Facts are drawn as `Name: value`, with the colons aligned and values in white.
@@ -27,11 +31,34 @@ Entries use 1.16.1's data where 26.4's does not exist:
   - `chunk_source_stats` and `entity_render_stats` show entity totals; 1.16.1 has no entity sections or simulation distance.
   - `gpu_utilization`, `sound_cache` and the debug-renderer toggles are not included, because 1.16.1 has no data for them.
 
+# Speedrun edition
+
+Built to be eligible for speedrun.com's legal-mods review. It is not on the legal-mods list (`legal-builds.csv`) unless that list says so; until then it is not allowed in leaderboard runs.
+
+  - It needs only Fabric Loader. Speedrun rules ban Fabric API (rule A.8.2.c), so its few strings are built in instead of loaded from a language file.
+  - It shows exactly the information vanilla 1.16.1's F3 screen shows, in the 26.4 layout, and only while F3 is open. There is no Debug Options screen, no `Always` mode and no configuration file.
+  - Where the full edition shows more than vanilla, the speedrun edition shows vanilla's version:
+    - `fps` is vanilla's own line (frame limit, VSync, graphics, clouds, biome blend).
+    - The version line keeps vanilla's launcher version type; the server tick time is rounded to whole milliseconds; the mood is a whole percentage.
+    - `particle_render_stats` is the total only, `chunk_source_stats` has no server entity count (and no server line with reduced debug info), `player_position` has no region file, `looking_at_entity` shows the type only, and `memory` and `system_specs` leave out the allocation rate and window size.
+  - `looking_at_entity_tags`, `chunk_generation_stats`, `detailed_memory`, `player_speed` and `simple_performance_impactors` are left out, because vanilla 1.16.1 does not show them.
+  - The profiler pie, the fps/tps charts and all debug keys are vanilla's: `Shift + F3` and `Alt + F3` work as in 1.16.1, and `F3 + 1`, `F3 + 2` and `F3 + F6` do nothing extra.
+  - The Help box shows vanilla's last two F3 lines.
+  - It cannot be installed together with the full edition.
+
 # Development
 
-Minecraft 1.16.1 is obfuscated and has no NeoForge, so this mod does not use the multi-loader conventions plugin from ModernMinecraftModTemplate. It is a plain Fabric Loom project using Mojang mappings. It needs Fabric API (`0.18.0+build.387-1.16.1`), whose resource loader loads the mod's language file.
+Minecraft 1.16.1 is obfuscated and has no NeoForge, so this mod does not use the multi-loader conventions plugin from ModernMinecraftModTemplate. It is a plain Fabric Loom project using Mojang mappings.
 
-  - `./gradlew build` builds the mod JAR (`build/libs/debughudbackport-<version>.jar`), compiled for Java 8.
-  - `./gradlew runClient` launches a development client. It runs on Java 17 because Loom passes the classpath in an argument file that the Java 8 launcher cannot read.
-  - `./gradlew runProductionClient` launches the release JAR the way a launcher does: the obfuscated vanilla client, Fabric Loader and Fabric API, on Java 8. `-PproductionRunDir=<dir>` changes its game directory.
+The two editions are Gradle subprojects that each compile `common/` into their own jar:
+  - `common/`: the layout, groups and entries shared by both, the shared mixin, and the shared access widener lines (`common/debughudbackport.accesswidener`). It is not a project of its own.
+  - `full/`: the full edition: the configurable entry list, Debug Options screen, 26.4 pie and debug keys, the entries only it shows, and its language file. It needs Fabric API (`0.18.0+build.387-1.16.1`), whose resource loader loads that file.
+  - `speedrun/`: the speedrun edition's fixed entry list and entrypoint.
+  - Shared entries take an `InfoParity`: `MODERN` for the full edition, `VANILLA` for the speedrun edition.
+  - An edition's own access widener lines go in `<edition>/debughudbackport.accesswidener`; the build appends them to the shared file.
+
+Commands:
+  - `./gradlew build` builds both JARs (`full/build/libs/debughudbackport-<version>.jar`, `speedrun/build/libs/debughudbackport-speedrun-<version>.jar`), compiled for Java 8. `./gradlew :full:build` or `:speedrun:build` builds one.
+  - `./gradlew :full:runClient` (or `:speedrun:runClient`) launches a development client. It runs on Java 17 because Loom passes the classpath in an argument file that the Java 8 launcher cannot read.
+  - `./gradlew :full:runProductionClient` (or `:speedrun:runProductionClient`) launches the release JAR the way a launcher does: the obfuscated vanilla client and Fabric Loader (plus Fabric API for the full edition), on Java 8. `-PproductionRunDir=<dir>` changes its game directory.
   - Gradle itself needs Java 17 or newer, and Java 8 and 17 must be installed for the toolchains.

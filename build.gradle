@@ -1,101 +1,119 @@
 // Minecraft 1.16.1 is obfuscated and has no NeoForge, so this mod cannot use the
 // multiloader/fabric conventions plugins (both assume unobfuscated 26.x). It is a
 // plain remapping Fabric Loom project with Mojang mappings instead.
+//
+// Two editions are built from one source tree: full/ (DebugHudBackport) and speedrun/
+// (DebugHudBackport (Speedrun)). Each compiles common/ into its own jar, so the editions share
+// code without either jar depending on the other.
 plugins {
-	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 }
 
-version = project.mod_version
-group = project.maven_group
+subprojects {
+	apply plugin: 'net.fabricmc.fabric-loom-remap'
 
-base {
-	archivesName = project.archives_base_name
-}
+	version = project.mod_version
+	group = project.maven_group
 
-repositories {
-	maven { url = 'https://libraries.minecraft.net' }
-}
+	base {
+		archivesName = project.archives_base_name
+	}
 
-dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	// Fabric API's resource loader makes Minecraft load this mod's assets (language files).
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	// javax.annotation.Nullable, as used by Minecraft 1.16.1 itself.
-	compileOnly "com.google.code.findbugs:jsr305:3.0.2"
-}
+	repositories {
+		maven { url = 'https://libraries.minecraft.net' }
+	}
 
-loom {
-	accessWidenerPath = file("src/main/resources/debughudbackport.accesswidener")
-	runs {
-		client {
-			runDir = "run/client"
+	sourceSets.main {
+		java.srcDir rootProject.file('common/src/main/java')
+		resources.srcDir rootProject.file('common/src/main/resources')
+	}
+
+	dependencies {
+		minecraft "com.mojang:minecraft:${project.minecraft_version}"
+		mappings loom.officialMojangMappings()
+		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		// javax.annotation.Nullable, as used by Minecraft 1.16.1 itself.
+		compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+	}
+
+	// A jar has one access widener: the shared entries plus the edition's own. Loom reads it while
+	// configuring, so it is assembled here rather than in a task.
+	def accessWidenerName = 'debughudbackport.accesswidener'
+	def generatedResources = layout.buildDirectory.dir('generated/accesswidener').get().asFile
+	def accessWidener = new File(generatedResources, accessWidenerName)
+	def editionAccessWidener = file(accessWidenerName)
+	generatedResources.mkdirs()
+	accessWidener.text = rootProject.file("common/${accessWidenerName}").text +
+			(editionAccessWidener.exists() ? editionAccessWidener.text : '')
+	sourceSets.main.resources.srcDir generatedResources
+
+	loom {
+		accessWidenerPath = accessWidener
+		runs {
+			client {
+				runDir = "run/client"
+			}
+			// Client-only mod: no dedicated server run.
+			remove server
 		}
-		// Client-only mod: no dedicated server run.
-		remove server
 	}
-}
 
-java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(Integer.parseInt(project.java_version))
+	java {
+		toolchain {
+			languageVersion = JavaLanguageVersion.of(Integer.parseInt(project.java_version))
+		}
+		withSourcesJar()
 	}
-	withSourcesJar()
-}
 
-tasks.withType(JavaCompile).configureEach {
-	options.encoding = "UTF-8"
-}
-
-// Loom passes the run classpath in an @argfile, which the Java 8 launcher cannot read, so the
-// development client runs on Java 17 (Minecraft 1.16.1 supports it); the mod is still compiled
-// for Java 8.
-tasks.named("runClient", JavaExec) {
-	javaLauncher = javaToolchains.launcherFor {
-		languageVersion = JavaLanguageVersion.of(17)
+	tasks.withType(JavaCompile).configureEach {
+		options.encoding = "UTF-8"
 	}
-}
 
-// Launches the remapped release JAR the way a launcher does: the obfuscated vanilla client,
-// Fabric Loader and Fabric API from Maven, on Java 8. (FabricModdingConventions'
-// production-gametests plugin wraps this same Loom task, but it also requires Fabric API's
-// client GameTest module, which does not exist for 1.16.1.)
-// -PproductionRunDir=<dir> gives parallel runs their own game directory.
-dependencies {
-	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-}
-
-tasks.register("runProductionClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-	group = "fabric"
-	description = "Runs the release JAR in a production Fabric client."
-	mods.from(tasks.named("remapJar").flatMap { it.archiveFile })
-	runDir = layout.projectDirectory.dir(providers.gradleProperty("productionRunDir").orElse("run/production-client"))
-	useXVFB = false
-	javaLauncher = javaToolchains.launcherFor {
-		languageVersion = JavaLanguageVersion.of(Integer.parseInt(project.java_version))
+	// Loom passes the run classpath in an @argfile, which the Java 8 launcher cannot read, so the
+	// development client runs on Java 17 (Minecraft 1.16.1 supports it); the mod is still compiled
+	// for Java 8.
+	tasks.named("runClient", JavaExec) {
+		javaLauncher = javaToolchains.launcherFor {
+			languageVersion = JavaLanguageVersion.of(17)
+		}
 	}
-}
 
-def fabricModJsonProperties = [
-		"mod_id"           : project.mod_id,
-		"mod_version"      : project.version,
-		"mod_name"         : project.mod_name,
-		"loader_version"   : project.loader_version,
-		"minecraft_version": project.minecraft_version,
-		"java_version"     : project.java_version,
-]
-
-processResources {
-	inputs.properties fabricModJsonProperties
-	filesMatching("fabric.mod.json") {
-		expand fabricModJsonProperties
+	// Launches the remapped release JAR the way a launcher does: the obfuscated vanilla client and
+	// Fabric Loader from Maven (plus whatever the edition adds to productionRuntimeMods), on Java 8.
+	// (FabricModdingConventions' production-gametests plugin wraps this same Loom task, but it also
+	// requires Fabric API's client GameTest module, which does not exist for 1.16.1.)
+	// -PproductionRunDir=<dir> gives parallel runs their own game directory.
+	tasks.register("runProductionClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+		group = "fabric"
+		description = "Runs the release JAR in a production Fabric client."
+		mods.from(tasks.named("remapJar").flatMap { it.archiveFile })
+		runDir = layout.projectDirectory.dir(providers.gradleProperty("productionRunDir").orElse("run/production-client"))
+		useXVFB = false
+		javaLauncher = javaToolchains.launcherFor {
+			languageVersion = JavaLanguageVersion.of(Integer.parseInt(project.java_version))
+		}
 	}
-}
 
-jar {
-	def archivesName = base.archivesName
-	from("LICENSE") {
-		rename { "${it}_${archivesName.get()}" }
+	def fabricModJsonProperties = [
+			"mod_id"           : project.mod_id,
+			"mod_version"      : project.version,
+			"mod_name"         : project.mod_name,
+			"loader_version"   : project.loader_version,
+			"minecraft_version": project.minecraft_version,
+			"java_version"     : project.java_version,
+	]
+
+	processResources {
+		inputs.properties fabricModJsonProperties
+		filesMatching("fabric.mod.json") {
+			expand fabricModJsonProperties
+		}
+	}
+
+	jar {
+		def archivesName = base.archivesName
+		from(rootProject.file("LICENSE")) {
+			rename { "${it}_${archivesName.get()}" }
+		}
 	}
 }
