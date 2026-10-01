@@ -205,6 +205,8 @@ public final class DebugOptionsScreen extends Screen {
 
         void updateSearch(String value) {
             clearEntries();
+            // The focused row is gone; Tab would otherwise resume on its hidden buttons.
+            setFocused(null);
             boolean categoryAdded = false;
             // Every backported entry is screen text, so there is a single category.
             for (Map.Entry<ResourceLocation, DebugScreenEntry> entry : DebugScreenEntries.allEntries().entrySet()) {
@@ -224,10 +226,16 @@ public final class DebugOptionsScreen extends Screen {
         abstract void refreshEntry();
     }
 
-    /** The category heading; like 26.4's FocusableTextWidget it takes keyboard focus. */
+    /**
+     * The category heading; like 26.4's FocusableTextWidget it takes keyboard focus. Focus is read
+     * from the list and screen, which 1.16.1 updates on clicks without notifying the old child.
+     */
     private final class CategoryEntry extends AbstractOptionEntry {
         private static final int PADDING = 4;
-        private boolean focused;
+
+        private boolean hasKeyboardFocus() {
+            return optionList.getFocused() == this && DebugOptionsScreen.this.getFocused() == optionList;
+        }
 
         @Override
         public void render(
@@ -238,7 +246,7 @@ public final class DebugOptionsScreen extends Screen {
             int height = 9 + PADDING * 2;
             int x = left + contentWidth(rowWidth) / 2 - width / 2;
             int y = top + rowHeight / 2 - height / 2;
-            if (focused) {
+            if (hasKeyboardFocus()) {
                 GuiComponent.fill(poseStack, x + 1, y, x + width, y + height, 0xFF000000);
                 GuiComponent.fill(poseStack, x, y, x + width, y + 1, 0xFFFFFFFF);
                 GuiComponent.fill(poseStack, x, y + height - 1, x + width, y + height, 0xFFFFFFFF);
@@ -250,8 +258,8 @@ public final class DebugOptionsScreen extends Screen {
 
         @Override
         public boolean changeFocus(boolean forward) {
-            focused = !focused;
-            return focused;
+            // Take focus when arriving from elsewhere; pass it on when Tab is pressed on the heading.
+            return !hasKeyboardFocus();
         }
 
         @Override

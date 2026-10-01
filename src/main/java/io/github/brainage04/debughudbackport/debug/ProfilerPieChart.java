@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.math.Matrix4f;
+import java.nio.IntBuffer;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.ResultField;
+import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
 /**
@@ -38,6 +40,8 @@ public final class ProfilerPieChart {
     /** 1.16.1's fps/tps charts: 60 pixels plus the min/avg/max line (26.4's getFullHeight()). */
     public static final int CHART_FULL_HEIGHT = 60 + 9;
     public static final int DEFAULT_BOTTOM_OFFSET = 10;
+    /** The caller's scissor box while the pie is clipped; only touched on the render thread. */
+    private static final IntBuffer SAVED_SCISSOR_BOX = BufferUtils.createIntBuffer(4);
 
     private ProfilerPieChart() {}
 
@@ -70,9 +74,9 @@ public final class ProfilerPieChart {
 
         GuiComponent.fill(poseStack, left - MARGIN, currentNodeNameTop - MARGIN, right + MARGIN, bottom + MARGIN, BACKGROUND);
         // 26.4 renders the pie into a texture covering exactly this region, which clips it.
-        enableScissor(left, chartCenterY - CHART_HALF_SIZE_Y + 10, right, chartCenterY + CHART_HALF_SIZE_Y);
+        boolean scissorWasEnabled = pushScissor(left, chartCenterY - CHART_HALF_SIZE_Y + 10, right, chartCenterY + CHART_HALF_SIZE_Y);
         renderPie(poseStack, list, chartCenterX, chartCenterY);
-        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        popScissor(scissorWasEnabled);
 
         String firstLineText = "";
         if (!"unspecified".equals(currentNodeName) && !"root".equals(currentNodeName)) {
@@ -148,16 +152,38 @@ public final class ProfilerPieChart {
         RenderSystem.enableTexture();
     }
 
-    /** Clips drawing to a GUI-coordinate rectangle (GL scissor works in window pixels, bottom-up). */
-    private static void enableScissor(int x0, int y0, int x1, int y1) {
+    /**
+     * Clips drawing to a GUI-coordinate rectangle (GL scissor works in window pixels, bottom-up),
+     * within any scissor the caller has already set. Returns whether one was set.
+     */
+    private static boolean pushScissor(int x0, int y0, int x1, int y1) {
         Window window = Minecraft.getInstance().getWindow();
         double scale = window.getGuiScale();
-        GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor(
-                (int) Math.round(x0 * scale),
-                (int) Math.round(window.getHeight() - y1 * scale),
-                (int) Math.round((x1 - x0) * scale),
-                (int) Math.round((y1 - y0) * scale));
+        int left = (int) Math.round(x0 * scale);
+        int bottom = (int) Math.round(window.getHeight() - y1 * scale);
+        int right = left + (int) Math.round((x1 - x0) * scale);
+        int top = bottom + (int) Math.round((y1 - y0) * scale);
+        boolean wasEnabled = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
+        if (wasEnabled) {
+            GL11.glGetIntegerv(GL11.GL_SCISSOR_BOX, SAVED_SCISSOR_BOX);
+            left = Math.max(left, SAVED_SCISSOR_BOX.get(0));
+            bottom = Math.max(bottom, SAVED_SCISSOR_BOX.get(1));
+            right = Math.min(right, SAVED_SCISSOR_BOX.get(0) + SAVED_SCISSOR_BOX.get(2));
+            top = Math.min(top, SAVED_SCISSOR_BOX.get(1) + SAVED_SCISSOR_BOX.get(3));
+        } else {
+            GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        }
+        GL11.glScissor(left, bottom, Math.max(0, right - left), Math.max(0, top - bottom));
+        return wasEnabled;
+    }
+
+    /** Restores the scissor state {@link #pushScissor} found. */
+    private static void popScissor(boolean wasEnabled) {
+        if (wasEnabled) {
+            GL11.glScissor(SAVED_SCISSOR_BOX.get(0), SAVED_SCISSOR_BOX.get(1), SAVED_SCISSOR_BOX.get(2), SAVED_SCISSOR_BOX.get(3));
+        } else {
+            GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        }
     }
 
     private static float angle(double startPercentage, double slicePercentage, int step, int steps) {
