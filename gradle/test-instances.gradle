@@ -191,8 +191,8 @@ def prepareInstance = { Task task, File gameDir, File world ->
 		gameDir.mkdirs()
 		options.text = 'tutorialStep:none\nonboardAccessibility:false\nskipMultiplayerWarning:true\n'
 	}
-	// Instances run side by side: an unfocused one must keep running (and accept syncTestInstances'
-	// chat input) instead of opening the pause menu, and with the layout on none may go full screen.
+	// Instances run side by side: an unfocused one must keep running instead of pausing (a paused
+	// integrated server cannot run syncTestInstances' commands), and with the layout on none may go full screen.
 	def overrides = ['pauseOnLostFocus:false']
 	if (layoutEnabled && kwinAvailable) {
 		overrides << 'fullscreen:false'
@@ -262,40 +262,59 @@ def arrangeWindow = { Task task, File gameDir, String slot ->
 	}
 }
 
-def windowSlots = [full: 'top-right', speedrun: 'bottom-right']
+// The 1.16.1 instances: each runs Fabric Loader with its project's jar and testworld (which opens the
+// world). The testworld project on its own is the vanilla 1.16.1 instance, for comparison with the
+// speedrun edition.
+def fabricInstances = [
+		full     : [name: 'full', task: 'runTestInstance', slot: 'top-right',
+		            description: "Launches Fabric ${minecraft_version} with this edition straight into the test world."],
+		speedrun : [name: 'speedrun', task: 'runTestInstance', slot: 'bottom-right',
+		            description: "Launches Fabric ${minecraft_version} with this edition straight into the test world."],
+		testworld: [name: 'vanilla', task: 'runVanillaTestInstance', slot: 'bottom-left',
+		            description: "Launches ${minecraft_version} with no mod but testworld (on Fabric Loader) straight into the test world."],
+]
 
-configure([project(':full'), project(':speedrun')]) { edition ->
-	def gameDir = new File(instancesDir, edition.name)
+configure(fabricInstances.keySet().collect { project(":${it}") }) { instanceProject ->
+	def instance = fabricInstances[instanceProject.name]
+	def gameDir = new File(instancesDir, instance.name)
 	// Scripts applied with `apply from` cannot see plugin classes, so load Loom's task through its plugin.
-	def productionRunTask = edition.plugins.findPlugin('net.fabricmc.fabric-loom-remap').class.classLoader
+	def productionRunTask = instanceProject.plugins.findPlugin('net.fabricmc.fabric-loom-remap').class.classLoader
 			.loadClass('net.fabricmc.loom.task.prod.ClientProductionRunTask')
-	edition.tasks.register('runTestInstance', productionRunTask) {
+	instanceProject.tasks.register(instance.task, productionRunTask) {
 		group = 'test instances'
-		description = "Launches Fabric ${minecraft_version} with this edition straight into the test world."
+		description = instance.description
 		dependsOn rootProject.tasks.named('generateTestWorld1161')
-		// Both editions' downloadAssets write Loom's shared assets directory, which this task reads.
-		dependsOn ':full:downloadAssets', ':speedrun:downloadAssets'
-		// Loom adds the edition's productionRuntimeMods (Fabric API for the full edition) itself.
-		mods.from(edition.tasks.named('remapJar').flatMap { it.archiveFile })
-		mods.from(project(':testworld').tasks.named('remapJar').flatMap { it.archiveFile })
+		// Every instance project's downloadAssets writes Loom's shared assets directory, which this task reads.
+		dependsOn fabricInstances.keySet().collect { ":${it}:downloadAssets" }
+		// Loom adds the project's productionRuntimeMods (Fabric API for the full edition) itself.
+		mods.from(instanceProject.tasks.named('remapJar').flatMap { it.archiveFile })
+		if (instanceProject.name != 'testworld') {
+			mods.from(project(':testworld').tasks.named('remapJar').flatMap { it.archiveFile })
+		}
 		runDir = gameDir
 		jvmArgs.add("-Ddhb.testworld=${testWorldName}")
 		programArgs.addAll('--username', testUsername)
 		useXVFB = false
-		javaLauncher = edition.javaToolchains.launcherFor {
+		javaLauncher = instanceProject.javaToolchains.launcherFor {
 			languageVersion = JavaLanguageVersion.of(Integer.parseInt(java_version))
 		}
 		doFirst {
 			prepareInstance(it, gameDir, world1161)
-			arrangeWindow(it, gameDir, windowSlots[edition.name])
+			arrangeWindow(it, gameDir, instance.slot)
 		}
 	}
+}
+
+tasks.register('runVanillaTestInstance') {
+	group = 'test instances'
+	description = fabricInstances.testworld.description
+	dependsOn ':testworld:runVanillaTestInstance'
 }
 
 tasks.register('runSnapshotTestInstance', Exec) {
 	group = 'test instances'
 	description = "Launches vanilla ${snapshotVersion} straight into the test world (needs portablemc or Nix)."
-	dependsOn tasks.named('generateTestWorldSnapshot')
+	dependsOn tasks.named('generateTestWorldSnapshot'), ':testworld:jar'
 	// While this task runs it holds the root project, so a root task the 1.16.1 instances need
 	// (their world) must finish first or runTestInstances would start them only after 26.4 exits.
 	mustRunAfter tasks.named('generateTestWorld1161')
@@ -310,29 +329,31 @@ tasks.register('runSnapshotTestInstance', Exec) {
 			'--username', testUsername,
 			'--join-world', testWorldName,
 	])
-	// X11 (XWayland) rather than native Wayland, so syncTestInstances can type into its window.
-	environment('SDL_VIDEODRIVER', 'x11')
+	// The testworld jar is also a Java agent: it runs the command bridge syncTestInstances talks to.
+	def agentJar = project(':testworld').tasks.named('jar').flatMap { it.archiveFile }
 	doFirst {
+		args("--jvm-arg=-javaagent:${agentJar.get().asFile.path}=${gameDir.path}")
 		prepareInstance(it, gameDir, worldSnapshot)
-		arrangeWindow(it, gameDir, 'left')
+		arrangeWindow(it, gameDir, 'top-left')
 	}
 }
 
 tasks.register('runTestInstances') {
 	group = 'test instances'
-	description = 'Launches all three test instances (they run in parallel with org.gradle.parallel=true).'
-	dependsOn ':full:runTestInstance', ':speedrun:runTestInstance', 'runSnapshotTestInstance'
+	description = 'Launches all four test instances (they run in parallel with org.gradle.parallel=true).'
+	dependsOn ':full:runTestInstance', ':speedrun:runTestInstance', ':testworld:runVanillaTestInstance', 'runSnapshotTestInstance'
 }
 
 // syncTestInstances: puts every running test instance where the reference instance is (same
 // dimension, position and camera angle), so their F3 screens can be compared. The reference is
-// -Pfrom=full|speedrun|snapshot, or else the Minecraft window KWin stacks highest (the one used last).
+// -Pfrom=full|speedrun|vanilla|snapshot, or else the Minecraft window KWin stacks highest (the one used last).
 // -Pcommand='<command>' instead runs one command in every running instance.
-// It types into the games' chat with xdotool, which reaches unfocused X11 (XWayland) windows; close
-// any open menu first. Positions are read back from the reference instance's own log.
+// It talks to each game's command bridge (testworld's TestInstanceBridge: the testworld mod in the
+// 1.16.1 instances, a Java agent in 26.4), so it works on unfocused windows and on Wayland.
 def instanceDirs = [
 		full    : new File(instancesDir, 'full'),
 		speedrun: new File(instancesDir, 'speedrun'),
+		vanilla : new File(instancesDir, 'vanilla'),
 		snapshot: new File(instancesDir, snapshotVersion),
 ]
 def fromProperty = providers.gradleProperty('from')
@@ -345,49 +366,30 @@ def run = { List<String> command ->
 	output
 }
 
-def windowOf = { String name, long pid ->
-	def window = run(['xdotool', 'search', '--onlyvisible', '--pid', pid.toString()]).readLines().find()
-	if (window == null) {
-		throw new GradleException("The ${name} instance (pid ${pid}) has no visible X11 window to type into")
+// Sends one request to the instance's command bridge and returns the text after "ok".
+def bridge = { String name, File gameDir, String request ->
+	def portFile = new File(gameDir, 'test-instance-bridge.port')
+	if (!portFile.isFile()) {
+		throw new GradleException("The ${name} instance has no command bridge (no ${portFile.name}); restart it with runTestInstances")
 	}
-	window
-}
-
-def typeCommand = { String window, String command ->
-	run(['xdotool', 'key', '--window', window, 't'])
-	sleep(400)
-	run(['xdotool', 'type', '--window', window, '--delay', '10', command])
-	run(['xdotool', 'key', '--window', window, 'Return'])
-	sleep(200)
-}
-
-// Runs /data get entity @s <path> in the instance and returns the value from its log.
-def queryEntity = { String name, File gameDir, String window, String path ->
-	def log = new File(gameDir, 'logs/latest.log')
-	def start = log.length()
-	typeCommand(window, "/data get entity @s ${path}")
-	def marker = 'has the following entity data: '
-	for (int attempt = 0; attempt < 50; attempt++) {
-		sleep(100)
-		def file = new RandomAccessFile(log, 'r')
-		try {
-			file.seek(start)
-			String line
-			while ((line = file.readLine()) != null) {
-				if (line.contains(marker)) {
-					return line.substring(line.indexOf(marker) + marker.length()).trim()
-				}
-			}
-		} finally {
-			file.close()
+	def socket
+	try {
+		socket = new Socket(InetAddress.loopbackAddress, portFile.text.trim().toInteger())
+	} catch (ConnectException e) {
+		throw new GradleException("The ${name} instance's command bridge is not answering; restart it with runTestInstances", e)
+	}
+	try {
+		socket.soTimeout = 15000
+		socket.outputStream.write((request + '\n').getBytes('UTF-8'))
+		socket.outputStream.flush()
+		def response = socket.inputStream.newReader('UTF-8').readLine()
+		if (response == null || !response.startsWith('ok')) {
+			throw new GradleException("The ${name} instance could not do '${request}': ${response?.replaceFirst(/^error /, '') ?: 'no answer'}")
 		}
+		response.substring(2).trim()
+	} finally {
+		socket.close()
 	}
-	throw new GradleException("The ${name} instance did not answer /data get entity @s ${path}; is a menu open?")
-}
-
-// "[0.5d, 4.0d, 0.5d]" -> ["0.5", "4.0", "0.5"]
-def numbers = { String nbt ->
-	nbt.replaceAll(/[\[\]]/, '').split(',').collect { it.trim().replaceAll(/[dfDF]$/, '') }
 }
 
 // The running instance whose window KWin stacks highest; stackingOrder lists windows bottom to top.
@@ -413,9 +415,6 @@ tasks.register('syncTestInstances') {
 	group = 'test instances'
 	description = 'Teleports every running test instance to the last-used one (-Pfrom=<instance>), or runs -Pcommand in all.'
 	doLast {
-		if (!onPath('xdotool')) {
-			throw new GradleException('syncTestInstances needs xdotool on PATH')
-		}
 		Map<String, Long> running = instanceDirs.collectEntries { name, dir ->
 			def pid = findGamePid(dir)
 			pid == null ? [:] : [(name): pid]
@@ -423,12 +422,11 @@ tasks.register('syncTestInstances') {
 		if (running.isEmpty()) {
 			throw new GradleException('No test instance is running; start them with runTestInstances')
 		}
-		Map<String, String> windows = running.collectEntries { name, pid -> [(name): windowOf(name, pid)] }
 
 		if (commandProperty.isPresent()) {
 			def command = commandProperty.get().startsWith('/') ? commandProperty.get() : '/' + commandProperty.get()
-			windows.each { name, window -> typeCommand(window, command) }
-			logger.lifecycle("Ran ${command} in ${windows.keySet().join(', ')}")
+			running.keySet().each { name -> bridge(name, instanceDirs[name], "run ${command}") }
+			logger.lifecycle("Ran ${command} in ${running.keySet().join(', ')}")
 			return
 		}
 		if (running.size() < 2) {
@@ -441,13 +439,11 @@ tasks.register('syncTestInstances') {
 		if (!running.containsKey(from)) {
 			throw new GradleException("The ${from} instance is not running (running: ${running.keySet().join(', ')})")
 		}
-		def gameDir = instanceDirs[from]
-		def position = numbers(queryEntity(from, gameDir, windows[from], 'Pos'))
-		def rotation = numbers(queryEntity(from, gameDir, windows[from], 'Rotation'))
-		def dimension = queryEntity(from, gameDir, windows[from], 'Dimension').replace('"', '')
-		def teleport = "/execute in ${dimension} run tp @s ${position.join(' ')} ${rotation.join(' ')}"
-		def targets = windows.findAll { it.key != from }
-		targets.each { name, window -> typeCommand(window, teleport) }
-		logger.lifecycle("Moved ${targets.keySet().join(' and ')} to ${from}: ${dimension} ${position.join(' ')}, facing ${rotation.join(' ')}")
+		// "<dimension> <x> <y> <z> <yRot> <xRot>"
+		def (dimension, x, y, z, yRot, xRot) = bridge(from, instanceDirs[from], 'where').split(' ') as List
+		def teleport = "/execute in ${dimension} run tp @s ${x} ${y} ${z} ${yRot} ${xRot}"
+		def targets = running.keySet().findAll { it != from }
+		targets.each { name -> bridge(name, instanceDirs[name], "run ${teleport}") }
+		logger.lifecycle("Moved ${targets.join(' and ')} to ${from}: ${dimension} ${x} ${y} ${z}, facing ${yRot} ${xRot}")
 	}
 }

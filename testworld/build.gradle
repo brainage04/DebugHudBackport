@@ -1,6 +1,8 @@
 // Test-only helper for the 1.16.1 test instances (see gradle/test-instances.gradle): opens the
 // world named by the dhb.testworld system property from the title screen, because 1.16.1 has no
-// --quickPlaySingleplayer. Never published; neither edition depends on it.
+// --quickPlaySingleplayer, and runs the command bridge syncTestInstances talks to. The same jar is
+// the vanilla 26.4 instance's Java agent, which runs that bridge there. Never published; neither
+// edition depends on it.
 apply plugin: 'net.fabricmc.fabric-loom-remap'
 
 version = project.mod_version
@@ -29,6 +31,12 @@ java {
 
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = "UTF-8"
+}
+
+jar {
+	manifest {
+		attributes 'Premain-Class': 'io.github.brainage04.debughudbackport.testworld.TestInstanceAgent'
+	}
 }
 
 processResources {

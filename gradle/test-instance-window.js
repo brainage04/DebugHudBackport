@@ -1,6 +1,6 @@
 // KWin script loaded by gradle/test-instances.gradle for one test instance. Gradle replaces
 // __PID__ and __SLOT__ before loading it. It takes the instance's window out of full screen and
-// places it in its slot of the screen's work area (left half, top-right or bottom-right quarter),
+// places it in its quarter of the screen's work area (top-left, bottom-left, top-right or bottom-right),
 // now if the window exists and otherwise as soon as it opens. Gradle unloads it when the game exits.
 const pid = __PID__;
 const slot = "__SLOT__";
@@ -12,13 +12,14 @@ function target(window) {
     const area = workspace.clientArea(KWin.MaximizeArea, window);
     const halfWidth = Math.floor(area.width / 2);
     const halfHeight = Math.floor(area.height / 2);
-    if (slot === "left") {
-        return { x: area.x, y: area.y, width: halfWidth, height: area.height };
-    }
-    if (slot === "top-right") {
-        return { x: area.x + halfWidth, y: area.y, width: area.width - halfWidth, height: halfHeight };
-    }
-    return { x: area.x + halfWidth, y: area.y + halfHeight, width: area.width - halfWidth, height: area.height - halfHeight };
+    const left = slot.endsWith("left");
+    const top = slot.startsWith("top");
+    return {
+        x: left ? area.x : area.x + halfWidth,
+        y: top ? area.y : area.y + halfHeight,
+        width: left ? halfWidth : area.width - halfWidth,
+        height: top ? halfHeight : area.height - halfHeight,
+    };
 }
 
 function place(window) {
