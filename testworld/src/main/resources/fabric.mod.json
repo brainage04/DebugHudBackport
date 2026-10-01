@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "debughudbackport-testworld",
+	"version": "${version}",
+	"name": "DebugHudBackport test world loader",
+	"description": "Test-only: opens the singleplayer world named by -Ddhb.testworld once the title screen is ready. Used by the repository's test instances; not published.",
+	"license": "MIT",
+	"environment": "client",
+	"mixins": [
+		"debughudbackport-testworld.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "${minecraft_version}"
+	}
+}

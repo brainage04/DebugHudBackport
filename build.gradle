@@ -4,12 +4,13 @@
 //
 // Two editions are built from one source tree: full/ (DebugHudBackport) and speedrun/
 // (DebugHudBackport (Speedrun)). Each compiles common/ into its own jar, so the editions share
-// code without either jar depending on the other.
+// code without either jar depending on the other. testworld/ is a test-only helper for the
+// test instances (gradle/test-instances.gradle) and is never published.
 plugins {
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 }
 
-subprojects {
+configure([project(':full'), project(':speedrun')]) {
 	apply plugin: 'net.fabricmc.fabric-loom-remap'
 
 	version = project.mod_version
@@ -121,3 +122,5 @@ subprojects {
 		}
 	}
 }
+
+apply from: 'gradle/test-instances.gradle'
