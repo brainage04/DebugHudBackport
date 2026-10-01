@@ -65,4 +65,4 @@ Commands:
   - `./gradlew build` builds both JARs (`full/build/libs/debughudbackport-<version>.jar`, `speedrun/build/libs/debughudbackport-speedrun-<version>.jar`), compiled for Java 8. `./gradlew :full:build` or `:speedrun:build` builds one.
   - `./gradlew :full:runClient` (or `:speedrun:runClient`) launches a development client. It runs on Java 17 because Loom passes the classpath in an argument file that the Java 8 launcher cannot read.
   - `./gradlew :full:runProductionClient` (or `:speedrun:runProductionClient`) launches the release JAR the way a launcher does: the obfuscated vanilla client and Fabric Loader (plus Fabric API for the full edition), on Java 8. `-PproductionRunDir=<dir>` changes its game directory.
-  - Gradle itself needs Java 17 or newer, and Java 8 and 17 must be installed for the toolchains.
+  - Gradle itself needs Java 21 or newer (Loom 1.16.3 is built for Java 21), and Java 8 and 17 must be installed for the toolchains.

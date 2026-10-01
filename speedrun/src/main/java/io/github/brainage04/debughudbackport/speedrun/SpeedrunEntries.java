@@ -59,7 +59,7 @@ final class SpeedrunEntries implements DebugEntrySelection {
         register("biome", new DebugEntryWorld.Biome(InfoParity.VANILLA));
         register("local_difficulty", new DebugEntryWorld.LocalDifficulty(InfoParity.VANILLA));
         register("day_count", new DebugEntryWorld.DayCount(InfoParity.VANILLA));
-        register("entity_spawn_counts", new DebugEntryWorld.SpawnCounts());
+        register("entity_spawn_counts", new DebugEntryWorld.SpawnCounts(InfoParity.VANILLA));
         register("sound_mood", new DebugEntryClientState.SoundMood(InfoParity.VANILLA));
         register("post_effects", new DebugEntryClientState.PostEffects());
     }

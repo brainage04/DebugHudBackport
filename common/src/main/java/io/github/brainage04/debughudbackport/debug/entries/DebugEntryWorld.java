@@ -129,9 +129,9 @@ public final class DebugEntryWorld {
     }
 
     /**
-     * {@link InfoParity#VANILLA} shows {@code ??} for the server-only heightmaps until the server
-     * chunk is known. In multiplayer the renderer's vanilla chunk cache hands over the client chunk
-     * as the server chunk, as vanilla does; the heightmaps the client is not sent then read -1.
+     * {@link InfoParity#VANILLA} shows {@code ??} for every server heightmap until the server chunk
+     * is known, as vanilla's SH line does. In multiplayer the renderer's vanilla chunk cache hands
+     * over the client chunk as the server chunk; the heightmaps the client is not sent then read -1.
      */
     public static final class HeightmapInfo implements DebugScreenEntry {
         private static final Map<Heightmap.Types, String> NAMES = new EnumMap<>(Heightmap.Types.class);
@@ -184,8 +184,12 @@ public final class DebugEntryWorld {
                 }
                 int clientHeight = onClient ? clientChunk.getHeight(type, feetPos.getX(), feetPos.getZ()) : 0;
                 int serverHeight = onServer ? serverChunk.getHeight(type, feetPos.getX(), feetPos.getZ()) : 0;
+                // Vanilla's SH line prints ?? for every server heightmap while the server chunk is unknown.
+                boolean serverUnknown = parity == InfoParity.VANILLA && type.keepAfterWorldgen() && serverChunk == null;
                 displayer.addFactToGroup(DebugGroups.HEIGHTMAP, NAMES.get(type), fact -> {
-                    if (onClient && onServer && clientHeight != serverHeight) {
+                    if (serverUnknown) {
+                        fact.value(clientHeight).text(" (client), ").value("??").text(" (server)");
+                    } else if (onClient && onServer && clientHeight != serverHeight) {
                         fact.value(clientHeight).text(" (client), ").value(serverHeight).text(" (server)");
                     } else if (onClient) {
                         fact.value(clientHeight);
@@ -281,6 +285,7 @@ public final class DebugEntryWorld {
         }
     }
 
+    /** {@link InfoParity#VANILLA} shows vanilla's {@code SC: N/A} while the server has no spawn state yet. */
     public static final class SpawnCounts implements DebugScreenEntry {
         private static final Map<MobCategory, String> NAMES = new EnumMap<>(MobCategory.class);
 
@@ -291,6 +296,12 @@ public final class DebugEntryWorld {
             NAMES.put(MobCategory.WATER_CREATURE, "Water Creatures");
             NAMES.put(MobCategory.WATER_AMBIENT, "Water Ambients");
             NAMES.put(MobCategory.MISC, "Misc");
+        }
+
+        private final InfoParity parity;
+
+        public SpawnCounts(InfoParity parity) {
+            this.parity = parity;
         }
 
         @Override
@@ -304,6 +315,9 @@ public final class DebugEntryWorld {
             }
             NaturalSpawner.SpawnState spawnState = ((ServerLevel) serverOrClientLevel).getChunkSource().getLastSpawnState();
             if (spawnState == null) {
+                if (parity == InfoParity.VANILLA) {
+                    displayer.addFactToGroup(DebugGroups.SPAWN_COUNTS, "Chunks", fact -> fact.value("N/A"));
+                }
                 return;
             }
             Object2IntMap<MobCategory> counts = spawnState.getMobCategoryCounts();

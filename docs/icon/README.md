@@ -34,6 +34,8 @@ An in-game capture of the full edition, not a mock-up or a re-drawing.
   placed 16 px from the left edge, vertically centred. The copy is `provenance/assets/clock_00.png`
   (SHA-256 `1b3584e5aebe038af9f7274aa4edd93bcb93729b0510fe952288d612e48e9386`, identical to the jar
   member). It is a timing cue only; it does not claim speedrun.com or MCSR Ranked approval.
+  The texture is Mojang's, used under Mojang's usage guidelines, and is not covered by this
+  repository's MIT license (see `LICENSE`).
 * The values on screen are real: the capture machine's CPU, Mesa's llvmpipe software renderer under
   Xvfb, and the 512 x 512 window.
 

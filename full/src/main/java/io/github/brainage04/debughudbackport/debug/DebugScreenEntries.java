@@ -59,7 +59,7 @@ public final class DebugScreenEntries {
     public static final ResourceLocation BIOME = register("biome", new DebugEntryWorld.Biome(InfoParity.MODERN));
     public static final ResourceLocation LOCAL_DIFFICULTY = register("local_difficulty", new DebugEntryWorld.LocalDifficulty(InfoParity.MODERN));
     public static final ResourceLocation DAY_COUNT = register("day_count", new DebugEntryWorld.DayCount(InfoParity.MODERN));
-    public static final ResourceLocation ENTITY_SPAWN_COUNTS = register("entity_spawn_counts", new DebugEntryWorld.SpawnCounts());
+    public static final ResourceLocation ENTITY_SPAWN_COUNTS = register("entity_spawn_counts", new DebugEntryWorld.SpawnCounts(InfoParity.MODERN));
     public static final ResourceLocation SOUND_MOOD = register("sound_mood", new DebugEntryClientState.SoundMood(InfoParity.MODERN));
     public static final ResourceLocation POST_EFFECTS = register("post_effects", new DebugEntryClientState.PostEffects());
     public static final ResourceLocation SIMPLE_PERFORMANCE_IMPACTORS =

@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Skips 1.16.1's profiler pie, which is drawn in window pixels after the GUI. The mod draws
- * 26.4's version with the debug overlay instead ({@link DebugScreenOverlayMixin}).
+ * 26.4's version with the debug overlay instead ({@link DebugScreenOverlayPieMixin}).
  */
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
