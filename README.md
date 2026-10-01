@@ -59,6 +59,7 @@ The two editions are Gradle subprojects that each compile `common/` into their o
   - `speedrun/`: the speedrun edition's fixed entry list and entrypoint.
   - Shared entries take an `InfoParity`: `MODERN` for the full edition, `VANILLA` for the speedrun edition.
   - An edition's own access widener lines go in `<edition>/debughudbackport.accesswidener`; the build appends them to the shared file.
+  - Each edition ships its own icon (`<edition>/src/main/resources/assets/debughudbackport/icon.png`); `docs/icon/` describes how both were made and regenerates them.
 
 Commands:
   - `./gradlew build` builds both JARs (`full/build/libs/debughudbackport-<version>.jar`, `speedrun/build/libs/debughudbackport-speedrun-<version>.jar`), compiled for Java 8. `./gradlew :full:build` or `:speedrun:build` builds one.
