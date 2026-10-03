@@ -7,6 +7,7 @@
 // code without either jar depending on the other. testworld/ is a test-only helper for the
 // test instances (gradle/test-instances.gradle) and is never published.
 plugins {
+	id 'base'
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 }
 
@@ -21,7 +22,12 @@ configure([project(':full'), project(':speedrun')]) {
 	}
 
 	repositories {
-		maven { url = 'https://libraries.minecraft.net' }
+		maven {
+			url = 'https://libraries.minecraft.net'
+			content {
+				includeGroup 'com.mojang'
+			}
+		}
 	}
 
 	sourceSets.main {
@@ -121,6 +127,18 @@ configure([project(':full'), project(':speedrun')]) {
 			rename { "${it}_${archivesName.get()}" }
 		}
 	}
+}
+
+// FMC's reusable build/release workflows read build/libs. Collect only the two installable
+// remapped editions; neither source JARs nor the testworld helper belong in a release.
+tasks.register('collectReleaseArtifacts', Sync) {
+	from project(':full').tasks.named('remapJar').flatMap { it.archiveFile }
+	from project(':speedrun').tasks.named('remapJar').flatMap { it.archiveFile }
+	into layout.buildDirectory.dir('libs')
+}
+
+tasks.named('build') {
+	dependsOn tasks.named('collectReleaseArtifacts')
 }
 
 apply from: 'gradle/test-instances.gradle'

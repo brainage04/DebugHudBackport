@@ -9,5 +9,10 @@ pluginManagement {
 	}
 }
 
+// The CI host runs Gradle on Java 25; provision Java 8/17 for compilation and client runs.
+plugins {
+	id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 rootProject.name = 'DebugHudBackport'
 include 'full', 'speedrun', 'testworld'

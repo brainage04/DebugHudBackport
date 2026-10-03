@@ -1,0 +1,11 @@
+{
+  "categories": [
+    "utility"
+  ],
+  "additional_categories": [],
+  "dependency_overrides": {
+    "fabric-resource-loader-v0": {
+      "project_slug": "fabric-api"
+    }
+  }
+}

@@ -62,10 +62,10 @@ The two editions are Gradle subprojects that each compile `common/` into their o
   - Each edition ships its own icon (`<edition>/src/main/resources/assets/debughudbackport/icon.png`); `docs/icon/` describes how both were made and regenerates them.
 
 Commands:
-  - `./gradlew build` builds both JARs (`full/build/libs/debughudbackport-<version>.jar`, `speedrun/build/libs/debughudbackport-speedrun-<version>.jar`), compiled for Java 8. `./gradlew :full:build` or `:speedrun:build` builds one.
+  - `./gradlew --no-daemon build` builds both JARs (`full/build/libs/debughudbackport-<version>.jar`, `speedrun/build/libs/debughudbackport-speedrun-<version>.jar`), compiled for Java 8, and collects only their remapped release JARs in root `build/libs`. `./gradlew --no-daemon :full:build` or `:speedrun:build` builds one.
   - `./gradlew :full:runClient` (or `:speedrun:runClient`) launches a development client. It runs on Java 17 because Loom passes the classpath in an argument file that the Java 8 launcher cannot read.
   - `./gradlew :full:runProductionClient` (or `:speedrun:runProductionClient`) launches the release JAR the way a launcher does: the obfuscated vanilla client and Fabric Loader (plus Fabric API for the full edition), on Java 8. `-PproductionRunDir=<dir>` changes its game directory.
-  - Gradle itself needs Java 21 or newer (Loom 1.16.3 is built for Java 21), and Java 8 and 17 must be installed for the toolchains.
+  - Gradle itself needs Java 21 or newer (Loom 1.16.3 is built for Java 21); `.java-version` selects Java 25, matching CI. Foojay downloads missing Java 8 and 17 toolchains for compilation/production and development clients respectively.
 
 Test instances (`gradle/test-instances.gradle`) launch four clients straight into the same pre-generated world, so each edition can be compared with the version it imitates side by side (full with vanilla 26.4, speedrun with vanilla 1.16.1):
   - `./gradlew :full:runTestInstance`: Fabric 1.16.1 with Fabric API and the full edition.
@@ -80,3 +80,5 @@ Test instances (`gradle/test-instances.gradle`) launch four clients straight int
   - On KDE Plasma the instances open windowed and KWin tiles them in quarters: vanilla 26.4 top-left, the full edition top-right, vanilla 1.16.1 bottom-left and the speedrun edition bottom-right (`gradle/test-instance-window.js`, loaded over D-Bus with `qdbus` while each game runs). `-PtestInstanceLayout=false` turns this off and keeps the options file's full-screen setting.
   - `testworld/` is a test-only mod that is never published. 1.16.1 has no `--quickPlaySingleplayer`, so in the 1.16.1 instances it opens the world from the title screen, and it runs their command bridge. The same jar is a Java agent for vanilla 26.4, where it runs the bridge only: 26.x is not obfuscated, so it calls the game by name and transforms nothing.
   - Instances live in `run/instances/<name>`, worlds in `run/test-worlds/<version>`; both are git-ignored.
+
+CI and releases reuse FabricModdingConventions' generic build, release preparation and two-artifact GitHub publisher, not its incompatible modern Minecraft build plugins. The testworld helper and source JARs are excluded from root release artifacts. See [release procedure and workflow compatibility](docs/RELEASE.md) and [listing description](docs/MODRINTH.md).
