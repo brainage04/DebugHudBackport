@@ -21,7 +21,7 @@ The release workflow builds **both edition JARs** for Minecraft 1.16.1:
 
 The root `collectReleaseArtifacts` task copies only these remapped JARs to `build/libs`; `build` runs it automatically. Source JARs and the `testworld` test helper are never collected for publication. The primary archive name lives in root `gradle.properties`, and each edition keeps its own identity in its properties file.
 
-`build.yml` calls FMC's reusable build workflow. `release.yml` calls reusable release preparation with bootstrap tag notes, followed by reusable GitHub bootstrap publication, which supports two artifacts. All reusable jobs are pinned to FMC **2.4.19** (the live template version) and use the private repository's `["self-hosted","minecraft"]` runner. Configure the `RELEASE_TOKEN` secret with access to this repository and permission to write releases.
+`build.yml` calls FMC's reusable build workflow. `release.yml` calls reusable release preparation with bootstrap tag notes, followed by reusable GitHub bootstrap publication, which supports two artifacts. All reusable jobs are pinned to FMC **2.4.19** and run on the workflows' default GitHub-hosted runner (`ubuntu-24.04`), as the fleet's public repositories do; self-hosted runners must not run a public repository's pull requests. Release jobs use the workflow's `GITHUB_TOKEN` with `contents: write`; no extra secret is needed.
 
 The runtime Java version is 25 (`.java-version`), while Minecraft compilation/production clients use Java 8 and development clients use Java 17. Foojay provisions missing toolchains. `org.gradle.daemon=false` keeps reusable release invocations non-persistent even where the shared workflow omits `--no-daemon`.
 

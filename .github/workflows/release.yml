@@ -14,11 +14,10 @@ jobs:
       contents: write
     uses: brainage04/FabricModdingConventions/.github/workflows/reusable-release-prepare.yml@v2.4.19
     with:
-      runner: '["self-hosted","minecraft"]'
       resolve_release_notes_with_gradle: false
       additional_artifact_pattern: 'debughudbackport-speedrun-[0-9]*.jar'
     secrets:
-      release_token: ${{ secrets.RELEASE_TOKEN }}
+      release_token: ${{ secrets.GITHUB_TOKEN }}
 
   github:
     needs: prepare
@@ -26,10 +25,9 @@ jobs:
       contents: write
     uses: brainage04/FabricModdingConventions/.github/workflows/reusable-publish-github.yml@v2.4.19
     with:
-      runner: '["self-hosted","minecraft"]'
       artifact_file: ${{ needs.prepare.outputs.artifact_file }}
       additional_artifact_file: ${{ needs.prepare.outputs.additional_artifact_file }}
       release_body: ${{ needs.prepare.outputs.release_body }}
       publish_with_gradle: false
     secrets:
-      release_token: ${{ secrets.RELEASE_TOKEN }}
+      release_token: ${{ secrets.GITHUB_TOKEN }}

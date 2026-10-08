@@ -8,5 +8,3 @@ permissions:
 jobs:
   build:
     uses: brainage04/FabricModdingConventions/.github/workflows/reusable-mod-build.yml@v2.4.19
-    with:
-      runner: '["self-hosted","minecraft"]'
