@@ -284,17 +284,18 @@ def registerFabricRun = { Project instanceProject, String taskName, String taskD
 	// Scripts applied with `apply from` cannot see plugin classes, so load Loom's task through its plugin.
 	def productionRunTask = instanceProject.plugins.findPlugin('net.fabricmc.fabric-loom-remap').class.classLoader
 			.loadClass('net.fabricmc.loom.task.prod.ClientProductionRunTask')
+	// Every instance project's downloadAssets writes Loom's shared assets directory; on a host
+	// without the assets yet, parallel downloads race on the same .part files.
+	def previous = fabricInstances.keySet().toList().takeWhile { it != instanceProject.name }
+	instanceProject.tasks.matching { it.name == 'downloadAssets' }.configureEach {
+		mustRunAfter previous.collect { ":${it}:downloadAssets" }
+	}
 	instanceProject.tasks.register(taskName, productionRunTask) {
 		group = 'test instances'
 		description = taskDescription
 		dependsOn rootProject.tasks.named('generateTestWorld1161')
 		// Every instance project's downloadAssets writes Loom's shared assets directory, which this task reads.
 		dependsOn fabricInstances.keySet().collect { ":${it}:downloadAssets" }
-		// On a host without the assets yet, parallel downloads race on the same .part files.
-		def previous = fabricInstances.keySet().toList().takeWhile { it != instanceProject.name }
-		instanceProject.tasks.named('downloadAssets') {
-			mustRunAfter previous.collect { ":${it}:downloadAssets" }
-		}
 		// Loom adds the project's productionRuntimeMods (Fabric API for the full edition) itself.
 		mods.from(instanceProject.tasks.named('remapJar').flatMap { it.archiveFile })
 		if (instanceProject.name != 'testworld') {
