@@ -21,19 +21,42 @@ import java.util.concurrent.TimeoutException;
  * port, written to {@value #PORT_FILE} in the game directory, for one request line per connection:
  * <ul>
  * <li>{@code where}: answers {@code ok <dimension> <x> <y> <z> <yRot> <xRot>} for the player;</li>
- * <li>{@code run <command>}: runs the command as the player and answers {@code ok}.</li>
+ * <li>{@code run <command>}: runs the command as the player and answers {@code ok};</li>
+ * <li>{@code debug set <id> <alwaysOn|inOverlay|never>}, {@code debug none} (every debug screen entry to
+ * never) and {@code debug profile <default|performance>}: change which debug screen entries show (the
+ * full edition in 1.16.1, vanilla 26.4; other instances answer {@code error});</li>
+ * <li>{@code overlay <on|off>}: shows or hides the F3 overlay;</li>
+ * <li>{@code screenshot <absolute path.png>}: writes the next completed frame of the main framebuffer
+ * (the game's own image, GUI included) to the file and answers {@code ok} once it exists.</li>
  * </ul>
  * Failures answer {@code error <message>}. Plain Java 8, shared by the 1.16.1 mod and the 26.4 agent.
  */
 public final class TestInstanceBridge {
     public static final String PORT_FILE = "test-instance-bridge.port";
     private static final long SERVER_TIMEOUT_SECONDS = 5;
+    private static final long SCREENSHOT_TIMEOUT_SECONDS = 30;
 
-    /** The game side. Both methods hand their work to the integrated server thread. */
+    /**
+     * The game side. {@code where} and {@code run} hand their work to the integrated server thread, the
+     * rest to the client (render) thread. A future's String result follows {@code ok} in the answer.
+     */
     public interface Game {
         CompletableFuture<String> where() throws Exception;
 
         CompletableFuture<?> run(String command) throws Exception;
+
+        /** {@code status} is {@code alwaysOn}, {@code inOverlay} or {@code never}. */
+        CompletableFuture<?> debugSet(String id, String status) throws Exception;
+
+        CompletableFuture<?> debugNone() throws Exception;
+
+        /** {@code profile} is {@code default} or {@code performance}. */
+        CompletableFuture<?> debugProfile(String profile) throws Exception;
+
+        CompletableFuture<?> overlay(boolean visible) throws Exception;
+
+        /** Completes once the PNG at {@code path} is written. */
+        CompletableFuture<?> screenshot(String path) throws Exception;
     }
 
     private TestInstanceBridge() {
@@ -70,15 +93,29 @@ public final class TestInstanceBridge {
         String response;
         try {
             if ("where".equals(request)) {
-                response = "ok " + await(game.where());
+                response = "ok " + await(game.where(), SERVER_TIMEOUT_SECONDS);
             } else if (request != null && request.startsWith("run ")) {
-                await(game.run(request.substring("run ".length())));
+                await(game.run(request.substring("run ".length())), SERVER_TIMEOUT_SECONDS);
                 response = "ok";
+            } else if (request != null && request.startsWith("debug set ")) {
+                String[] parts = request.substring("debug set ".length()).trim().split("\\s+");
+                if (parts.length != 2) {
+                    throw new IllegalArgumentException("usage: debug set <id> <alwaysOn|inOverlay|never>");
+                }
+                response = ok(await(game.debugSet(parts[0], parts[1]), SERVER_TIMEOUT_SECONDS));
+            } else if ("debug none".equals(request)) {
+                response = ok(await(game.debugNone(), SERVER_TIMEOUT_SECONDS));
+            } else if (request != null && request.startsWith("debug profile ")) {
+                response = ok(await(game.debugProfile(request.substring("debug profile ".length()).trim()), SERVER_TIMEOUT_SECONDS));
+            } else if ("overlay on".equals(request) || "overlay off".equals(request)) {
+                response = ok(await(game.overlay("overlay on".equals(request)), SERVER_TIMEOUT_SECONDS));
+            } else if (request != null && request.startsWith("screenshot ")) {
+                response = ok(await(game.screenshot(request.substring("screenshot ".length()).trim()), SCREENSHOT_TIMEOUT_SECONDS));
             } else {
                 response = "error unknown request: " + request;
             }
         } catch (TimeoutException e) {
-            response = "error the integrated server did not respond; is the game paused?";
+            response = "error the game did not respond in time; is it paused?";
         } catch (ExecutionException e) {
             response = "error " + e.getCause();
         } catch (Exception e) {
@@ -88,7 +125,11 @@ public final class TestInstanceBridge {
         out.flush();
     }
 
-    private static <T> T await(CompletableFuture<T> future) throws Exception {
-        return future.get(SERVER_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+    private static String ok(Object result) {
+        return result instanceof String && !((String) result).isEmpty() ? "ok " + result : "ok";
+    }
+
+    private static <T> T await(CompletableFuture<T> future, long seconds) throws Exception {
+        return future.get(seconds, TimeUnit.SECONDS);
     }
 }

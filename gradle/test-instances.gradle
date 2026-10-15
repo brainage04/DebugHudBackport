@@ -169,8 +169,8 @@ def layoutEnabled = providers.gradleProperty('testInstanceLayout').map { it != '
 def kwinAvailable = (System.getenv('XDG_CURRENT_DESKTOP') ?: '').contains('KDE') && onPath('qdbus')
 def windowScript = file('gradle/test-instance-window.js')
 
-// Puts the test world and the shared options file into an instance's game directory.
-def prepareInstance = { Task task, File gameDir, File world ->
+// Puts a fresh copy of the pristine test world into an instance's game directory.
+def copyWorld = { File gameDir, File world ->
 	def save = new File(gameDir, "saves/${testWorldName}")
 	if (!keepWorld || !save.exists()) {
 		project.delete(save)
@@ -179,6 +179,11 @@ def prepareInstance = { Task task, File gameDir, File world ->
 			into save
 		}
 	}
+}
+
+// Puts the test world and the shared options file into an instance's game directory.
+def prepareInstance = { Task task, File gameDir, File world ->
+	copyWorld(gameDir, world)
 	def options = new File(gameDir, 'options.txt')
 	if (devClientOptions.isPresent() && new File(devClientOptions.get()).isFile()) {
 		project.copy {
@@ -274,15 +279,14 @@ def fabricInstances = [
 		            description: "Launches ${minecraft_version} with no mod but testworld (on Fabric Loader) straight into the test world."],
 ]
 
-configure(fabricInstances.keySet().collect { project(":${it}") }) { instanceProject ->
-	def instance = fabricInstances[instanceProject.name]
-	def gameDir = new File(instancesDir, instance.name)
+// Registers <taskName> in a 1.16.1 instance project: a production client in <gameDir> that opens the test world.
+def registerFabricRun = { Project instanceProject, String taskName, String taskDescription, File gameDir, Closure beforeRun ->
 	// Scripts applied with `apply from` cannot see plugin classes, so load Loom's task through its plugin.
 	def productionRunTask = instanceProject.plugins.findPlugin('net.fabricmc.fabric-loom-remap').class.classLoader
 			.loadClass('net.fabricmc.loom.task.prod.ClientProductionRunTask')
-	instanceProject.tasks.register(instance.task, productionRunTask) {
+	instanceProject.tasks.register(taskName, productionRunTask) {
 		group = 'test instances'
-		description = instance.description
+		description = taskDescription
 		dependsOn rootProject.tasks.named('generateTestWorld1161')
 		// Every instance project's downloadAssets writes Loom's shared assets directory, which this task reads.
 		dependsOn fabricInstances.keySet().collect { ":${it}:downloadAssets" }
@@ -299,9 +303,17 @@ configure(fabricInstances.keySet().collect { project(":${it}") }) { instanceProj
 			languageVersion = JavaLanguageVersion.of(Integer.parseInt(java_version))
 		}
 		doFirst {
-			prepareInstance(it, gameDir, world1161)
-			arrangeWindow(it, gameDir, instance.slot)
+			beforeRun(it)
 		}
+	}
+}
+
+configure(fabricInstances.keySet().collect { project(":${it}") }) { instanceProject ->
+	def instance = fabricInstances[instanceProject.name]
+	def gameDir = new File(instancesDir, instance.name)
+	registerFabricRun(instanceProject, instance.task, instance.description, gameDir) { task ->
+		prepareInstance(task, gameDir, world1161)
+		arrangeWindow(task, gameDir, instance.slot)
 	}
 }
 
@@ -311,6 +323,10 @@ tasks.register('runVanillaTestInstance') {
 	dependsOn ':testworld:runVanillaTestInstance'
 }
 
+// -Pportablemc='<command>' overrides how portablemc is run.
+def portablemcCommand = providers.gradleProperty('portablemc').map { it.tokenize(' ') }
+		.orElse(onPath('portablemc') ? ['portablemc'] : ['nix', 'run', 'nixpkgs#portablemc', '--']).get()
+
 tasks.register('runSnapshotTestInstance', Exec) {
 	group = 'test instances'
 	description = "Launches vanilla ${snapshotVersion} straight into the test world (needs portablemc or Nix)."
@@ -319,10 +335,7 @@ tasks.register('runSnapshotTestInstance', Exec) {
 	// (their world) must finish first or runTestInstances would start them only after 26.4 exits.
 	mustRunAfter tasks.named('generateTestWorld1161')
 	def gameDir = new File(instancesDir, snapshotVersion)
-	// -Pportablemc='<command>' overrides how portablemc is run.
-	def launcher = providers.gradleProperty('portablemc').map { it.tokenize(' ') }
-			.orElse(onPath('portablemc') ? ['portablemc'] : ['nix', 'run', 'nixpkgs#portablemc', '--']).get()
-	commandLine(launcher + [
+	commandLine(portablemcCommand + [
 			'start', snapshotVersion,
 			'--main-dir', new File(instancesDir, '.portablemc').path,
 			'--mc-dir', gameDir.path,
@@ -367,7 +380,7 @@ def run = { List<String> command ->
 }
 
 // Sends one request to the instance's command bridge and returns the text after "ok".
-def bridge = { String name, File gameDir, String request ->
+def bridge = { String name, File gameDir, String request, int timeoutMillis = 15000 ->
 	def portFile = new File(gameDir, 'test-instance-bridge.port')
 	if (!portFile.isFile()) {
 		throw new GradleException("The ${name} instance has no command bridge (no ${portFile.name}); restart it with runTestInstances")
@@ -379,7 +392,7 @@ def bridge = { String name, File gameDir, String request ->
 		throw new GradleException("The ${name} instance's command bridge is not answering; restart it with runTestInstances", e)
 	}
 	try {
-		socket.soTimeout = 15000
+		socket.soTimeout = timeoutMillis
 		socket.outputStream.write((request + '\n').getBytes('UTF-8'))
 		socket.outputStream.flush()
 		def response = socket.inputStream.newReader('UTF-8').readLine()
@@ -447,3 +460,12 @@ tasks.register('syncTestInstances') {
 		logger.lifecycle("Moved ${targets.join(' and ')} to ${from}: ${dimension} ${x} ${y} ${z}, facing ${yRot} ${xRot}")
 	}
 }
+
+// compareWithSnapshot (gradle/compare.gradle) reuses these.
+ext.testInstances = [
+		testWorldName: testWorldName, testUsername: testUsername, snapshotVersion: snapshotVersion,
+		world1161: world1161, worldSnapshot: worldSnapshot, instancesDir: instancesDir, toolchains: toolchains,
+		onPath: onPath, bridge: bridge, findGamePid: findGamePid, copyWorld: copyWorld,
+		registerFabricRun: registerFabricRun, portablemcCommand: portablemcCommand,
+]
+apply from: 'gradle/compare.gradle'

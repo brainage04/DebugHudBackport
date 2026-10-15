@@ -1,15 +1,27 @@
 package io.github.brainage04.debughudbackport.testworld;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import java.io.File;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Starts the {@link TestInstanceBridge} in the 1.16.1 test instances. */
 public final class TestWorldClient implements ClientModInitializer {
+    private static final String FULL_PACKAGE = "io.github.brainage04.debughudbackport.";
+
     @Override
     public void onInitializeClient() {
         if (System.getProperty("dhb.testworld") == null) {
@@ -31,7 +43,127 @@ public final class TestWorldClient implements ClientModInitializer {
                 IntegratedServer server = server();
                 return server.submit(() -> server.getCommands().performCommand(player(server).createCommandSourceStack(), command));
             }
+
+            @Override
+            public CompletableFuture<?> debugSet(String id, String status) {
+                return onClient(() -> {
+                    ResourceLocation location = new ResourceLocation(id);
+                    if (!entryIds().contains(location)) {
+                        // Entries the edition does not have yet (it simply has nothing to show for them).
+                        return "unregistered";
+                    }
+                    setStatus(location, status);
+                    return "";
+                });
+            }
+
+            @Override
+            public CompletableFuture<?> debugNone() {
+                return onClient(() -> {
+                    for (ResourceLocation id : entryIds()) {
+                        setStatus(id, "never");
+                    }
+                    return "";
+                });
+            }
+
+            @Override
+            public CompletableFuture<?> debugProfile(String profile) {
+                return onClient(() -> {
+                    Object list = entryList();
+                    Class<?> profileClass = Class.forName(FULL_PACKAGE + "debug.DebugScreenProfile");
+                    Object value = profileClass.getMethod("bySerializedName", String.class).invoke(null, profile);
+                    if (value == null) {
+                        throw new IllegalArgumentException("unknown debug profile " + profile);
+                    }
+                    list.getClass().getMethod("loadProfile", profileClass).invoke(list, value);
+                    list.getClass().getMethod("save").invoke(list);
+                    return "";
+                });
+            }
+
+            @Override
+            public CompletableFuture<?> overlay(boolean visible) {
+                return onClient(() -> {
+                    Minecraft.getInstance().options.renderDebug = visible;
+                    return "";
+                });
+            }
+
+            @Override
+            public CompletableFuture<?> screenshot(String path) {
+                CompletableFuture<String> done = new CompletableFuture<>();
+                // Render calls run after a frame is drawn and before it is swapped: the finished frame.
+                RenderSystem.recordRenderCall(() -> {
+                    try {
+                        RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
+                        NativeImage image = Screenshot.takeScreenshot(target.width, target.height, target);
+                        try {
+                            File file = new File(path);
+                            File parent = file.getAbsoluteFile().getParentFile();
+                            if (!parent.isDirectory() && !parent.mkdirs()) {
+                                throw new IllegalStateException("cannot create " + parent);
+                            }
+                            image.writeToFile(file);
+                        } finally {
+                            image.close();
+                        }
+                        done.complete("");
+                    } catch (Throwable throwable) {
+                        done.completeExceptionally(throwable);
+                    }
+                });
+                return done;
+            }
         });
+    }
+
+    /** Runs the task on the client (render) thread at the next opportunity. */
+    private static <T> CompletableFuture<T> onClient(Callable<T> task) {
+        CompletableFuture<T> future = new CompletableFuture<>();
+        Minecraft.getInstance().execute(() -> {
+            try {
+                future.complete(task.call());
+            } catch (Throwable throwable) {
+                future.completeExceptionally(throwable instanceof InvocationTargetException && throwable.getCause() != null
+                        ? throwable.getCause() : throwable);
+            }
+        });
+        return future;
+    }
+
+    // The full edition's debug entry list is reached by reflection: the testworld mod also runs in
+    // instances that do not have it (speedrun, vanilla), where these requests fail.
+    private static Object entryList() throws Exception {
+        Class<?> client;
+        try {
+            client = Class.forName(FULL_PACKAGE + "DebugHudBackportClient");
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException("the full edition is not installed in this instance");
+        }
+        Object list = client.getMethod("entries").invoke(null);
+        if (list == null) {
+            throw new IllegalStateException("the full edition's debug entry list is not initialised");
+        }
+        return list;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static java.util.Set<ResourceLocation> entryIds() throws Exception {
+        entryList();
+        Class<?> entries = Class.forName(FULL_PACKAGE + "debug.DebugScreenEntries");
+        return ((Map<ResourceLocation, ?>) entries.getMethod("allEntries").invoke(null)).keySet();
+    }
+
+    private static void setStatus(ResourceLocation id, String status) throws Exception {
+        Object list = entryList();
+        Class<?> statusClass = Class.forName(FULL_PACKAGE + "debug.DebugScreenEntryStatus");
+        Object value = statusClass.getMethod("bySerializedName", String.class).invoke(null, status);
+        if (value == null) {
+            throw new IllegalArgumentException("unknown status " + status + "; use alwaysOn, inOverlay or never");
+        }
+        Method method = list.getClass().getMethod("setStatus", ResourceLocation.class, statusClass);
+        method.invoke(list, id, value);
     }
 
     private static IntegratedServer server() {
