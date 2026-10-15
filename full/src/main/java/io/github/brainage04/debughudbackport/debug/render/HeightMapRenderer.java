@@ -17,13 +17,20 @@ import net.minecraft.world.phys.AABB;
  * 26.4's {@code HeightMapRenderer}: the client's heightmaps in the 5x5 chunks around the camera.
  * 26.4 sends MOTION_BLOCKING_NO_LEAVES to the client and 1.16.1 does not: its client chunks hold
  * that heightmap unfilled, so it is computed from the client's blocks once per chunk instead.
- * Block changes keep it up to date afterwards, as they do every heightmap of a client chunk.
+ * Single block changes keep it up to date afterwards, as they do every heightmap of a client
+ * chunk; a chunk packet replaces the blocks without touching it, so the chunk is primed again
+ * ({@link #chunkReplaced}).
  */
-final class HeightMapRenderer implements DebugRenderer {
+public final class HeightMapRenderer implements DebugRenderer {
     private static final float BOX_HEIGHT = 0.09375F;
     private static final Set<Heightmap.Types> CLIENT_ONLY_IN_26_4 = EnumSet.of(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES);
 
-    private final Set<ChunkAccess> primedChunks = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<ChunkAccess> primedChunks = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** Called after a chunk packet replaced a client chunk's blocks in place. */
+    public static void chunkReplaced(ChunkAccess chunk) {
+        primedChunks.remove(chunk);
+    }
 
     @Override
     public void emitGizmos(double camX, double camY, double camZ, DebugFrustum frustum, float partialTicks) {

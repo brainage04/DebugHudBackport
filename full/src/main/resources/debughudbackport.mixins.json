@@ -9,6 +9,7 @@
 		"GuiMixin",
 		"KeyboardHandlerAccessor",
 		"KeyboardHandlerMixin",
+		"LevelChunkMixin",
 		"LevelRendererMixin",
 		"MinecraftMixin",
 		"OptionsMixin",
