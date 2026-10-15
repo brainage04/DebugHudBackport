@@ -351,6 +351,11 @@ tasks.register('runSnapshotTestInstance', Exec) {
 	// The testworld jar is also a Java agent: it runs the command bridge syncTestInstances talks to.
 	def agentJar = project(':testworld').tasks.named('jar').flatMap { it.archiveFile }
 	doFirst {
+		// 26.4's SDL finds the session's Wayland socket even with WAYLAND_DISPLAY unset, so a
+		// launch meant for an X display (e.g. a private Xvfb) would open on the desktop instead.
+		if (!System.getenv('WAYLAND_DISPLAY')) {
+			environment('SDL_VIDEODRIVER', 'x11')
+		}
 		args("--jvm-arg=-javaagent:${agentJar.get().asFile.path}=${gameDir.path}")
 		prepareInstance(it, gameDir, worldSnapshot)
 		arrangeWindow(it, gameDir, 'top-left')
