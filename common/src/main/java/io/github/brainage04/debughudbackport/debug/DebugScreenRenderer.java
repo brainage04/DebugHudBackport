@@ -1,5 +1,6 @@
 package io.github.brainage04.debughudbackport.debug;
 
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collection;
 import java.util.Iterator;
@@ -28,6 +29,8 @@ public final class DebugScreenRenderer {
     private final DebugEntrySelection entries;
     private final Supplier<List<String>> helpLines;
     private final InfoParity chunkCaching;
+    /** Space kept between the two columns when fitting the {@link InfoParity#VANILLA} layout. */
+    private static final int COLUMN_GAP = 4;
     private final DebugColumn leftColumn = new DebugColumn(DebugColumn.Side.LEFT);
     private final DebugColumn rightColumn = new DebugColumn(DebugColumn.Side.RIGHT);
     private long lastEntriesVersion = -1L;
@@ -48,6 +51,8 @@ public final class DebugScreenRenderer {
      *     fetched once per chunk position (a dimension change at the same chunk keeps them), only
      *     while full debug info is shown, the server chunk falls back to the client chunk without
      *     an integrated server, and {@link #clearChunkCache} empties it when vanilla does.
+     *     {@link InfoParity#VANILLA} also shrinks the layout when it would not fit on screen
+     *     ({@link #vanillaFittingScale}).
      */
     public DebugScreenRenderer(
             Minecraft minecraft, DebugEntrySelection entries, Supplier<List<String>> helpLines, InfoParity chunkCaching) {
@@ -139,53 +144,100 @@ public final class DebugScreenRenderer {
             displayer.addToGroup(DebugGroups.HELP, help);
         }
 
-        DebugOverlayScale.push();
-        int screenWidth = DebugOverlayScale.width();
-        int screenHeight = DebugOverlayScale.height();
+        groups.values().removeIf(DebugGroupContents::isEmpty);
         leftColumn.newFrame();
         rightColumn.newFrame();
-        if (!leftPriority.lines().isEmpty()) {
-            leftColumn.add(leftPriority, poseStack, minecraft.font, screenWidth);
-        }
-        if (!rightPriority.lines().isEmpty()) {
-            rightColumn.add(rightPriority, poseStack, minecraft.font, screenWidth);
-        }
-
-        groups.values().removeIf(DebugGroupContents::isEmpty);
-
-        // Keep groups in the column they were in last frame.
-        placePrevious(leftColumn, groups, poseStack, screenWidth, screenHeight);
-        placePrevious(rightColumn, groups, poseStack, screenWidth, screenHeight);
-
-        Iterator<DebugGroupContents> iterator = groups.values().iterator();
-        while (iterator.hasNext()) {
-            DebugGroupContents contents = iterator.next();
-            DebugColumn.Side preferred = contents.group().preferredColumn();
-            if (preferred == DebugColumn.Side.LEFT && !leftColumn.isFull(screenHeight)) {
-                leftColumn.add(contents, poseStack, minecraft.font, screenWidth);
-                iterator.remove();
-            } else if (preferred == DebugColumn.Side.RIGHT && !rightColumn.isFull(screenHeight)) {
-                rightColumn.add(contents, poseStack, minecraft.font, screenWidth);
-                iterator.remove();
-            }
-        }
-
-        for (DebugGroupContents contents : groups.values()) {
-            if (leftColumn.getHeightSoFar() < rightColumn.getHeightSoFar() && !leftColumn.isFull(screenHeight)) {
-                leftColumn.add(contents, poseStack, minecraft.font, screenWidth);
-            } else if (!rightColumn.isFull(screenHeight)) {
-                rightColumn.add(contents, poseStack, minecraft.font, screenWidth);
-            }
-        }
+        DebugOverlayScale.push(chunkCaching == InfoParity.VANILLA
+                ? vanillaFittingScale(leftPriority, rightPriority, groups)
+                : Integer.MAX_VALUE);
+        layout(leftColumn, rightColumn, leftPriority, rightPriority, groups, poseStack,
+                DebugOverlayScale.width(), DebugOverlayScale.height());
         DebugOverlayScale.pop();
 
         minecraft.getProfiler().pop();
     }
 
+    /**
+     * Vanilla 1.16.1 shows all of its F3 information at any window size its GUI scale allows, and
+     * the titled groups take more room than its plain lines. So that nothing vanilla shows is
+     * left out, the {@link InfoParity#VANILLA} layout steps the GUI scale down until every group
+     * fits on screen without the columns overlapping (or the scale is 1).
+     */
+    private int vanillaFittingScale(
+            DebugGroupContents leftPriority, DebugGroupContents rightPriority, Map<DebugGroup, DebugGroupContents> groups) {
+        Window window = minecraft.getWindow();
+        int scale = (int) window.getGuiScale();
+        for (; scale > 1; scale--) {
+            int width = window.getWidth() / scale;
+            int height = window.getHeight() / scale;
+            DebugColumn left = DebugColumn.measuring(leftColumn);
+            DebugColumn right = DebugColumn.measuring(rightColumn);
+            boolean placedAll = layout(left, right, leftPriority, rightPriority, groups, null, width, height);
+            if (placedAll
+                    && left.getBottom() <= height
+                    && right.getBottom() <= height
+                    && left.getWidest() + right.getWidest() + COLUMN_GAP <= width) {
+                break;
+            }
+        }
+        return scale;
+    }
+
+    /**
+     * Places the groups in the two columns as 26.4 does, drawing them unless {@code poseStack} is
+     * null; returns whether every group found room. {@code groups} is left unchanged.
+     */
+    private boolean layout(
+            DebugColumn left,
+            DebugColumn right,
+            DebugGroupContents leftPriority,
+            DebugGroupContents rightPriority,
+            Map<DebugGroup, DebugGroupContents> allGroups,
+            @Nullable PoseStack poseStack,
+            int screenWidth,
+            int screenHeight) {
+        Map<DebugGroup, DebugGroupContents> groups = new LinkedHashMap<>(allGroups);
+        if (!leftPriority.lines().isEmpty()) {
+            left.add(leftPriority, poseStack, minecraft.font, screenWidth);
+        }
+        if (!rightPriority.lines().isEmpty()) {
+            right.add(rightPriority, poseStack, minecraft.font, screenWidth);
+        }
+
+        // Keep groups in the column they were in last frame.
+        placePrevious(left, groups, poseStack, screenWidth, screenHeight);
+        placePrevious(right, groups, poseStack, screenWidth, screenHeight);
+
+        Iterator<DebugGroupContents> iterator = groups.values().iterator();
+        while (iterator.hasNext()) {
+            DebugGroupContents contents = iterator.next();
+            DebugColumn.Side preferred = contents.group().preferredColumn();
+            if (preferred == DebugColumn.Side.LEFT && !left.isFull(screenHeight)) {
+                left.add(contents, poseStack, minecraft.font, screenWidth);
+                iterator.remove();
+            } else if (preferred == DebugColumn.Side.RIGHT && !right.isFull(screenHeight)) {
+                right.add(contents, poseStack, minecraft.font, screenWidth);
+                iterator.remove();
+            }
+        }
+
+        boolean placedAll = true;
+        for (DebugGroupContents contents : groups.values()) {
+            if (left.getHeightSoFar() < right.getHeightSoFar() && !left.isFull(screenHeight)) {
+                left.add(contents, poseStack, minecraft.font, screenWidth);
+            } else if (!right.isFull(screenHeight)) {
+                right.add(contents, poseStack, minecraft.font, screenWidth);
+            } else {
+                placedAll = false;
+            }
+        }
+        return placedAll;
+    }
+
     private void placePrevious(
             DebugColumn column,
             Map<DebugGroup, DebugGroupContents> groups,
-            PoseStack poseStack,
+            @Nullable PoseStack poseStack,
             int screenWidth,
             int screenHeight) {
         for (DebugGroup group : column.getPreviousGroups()) {

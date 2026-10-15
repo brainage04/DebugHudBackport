@@ -3,12 +3,14 @@ package io.github.brainage04.debughudbackport.mixin;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.brainage04.debughudbackport.DebugHudBackportClient;
+import io.github.brainage04.debughudbackport.debug.DebugCharts;
 import io.github.brainage04.debughudbackport.debug.DebugOverlayScale;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntries;
 import io.github.brainage04.debughudbackport.debug.ProfilerPieChart;
 import io.github.brainage04.debughudbackport.debug.render.ChunkLoadStatusMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
+import net.minecraft.util.FrameTimer;
 import net.minecraft.util.profiling.ProfileResults;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -48,6 +50,24 @@ public abstract class DebugScreenOverlayPieMixin {
             require = 1)
     private int debughudbackport$overlayHeight(Window window) {
         return DebugOverlayScale.height();
+    }
+
+    /** 26.4's charts instead of 1.16.1's: fps on the left, tps on the right, each at most 242 wide. */
+    @Redirect(
+            method = "render",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;drawChart(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/util/FrameTimer;IIZ)V"),
+            require = 2)
+    private void debughudbackport$drawChart(
+            DebugScreenOverlay overlay, PoseStack poseStack, FrameTimer timer, int x, int maxWidth, boolean fps) {
+        int screenWidth = DebugOverlayScale.width();
+        int width = DebugCharts.width(screenWidth / 2);
+        if (fps) {
+            DebugCharts.renderFps(poseStack, minecraft.font, timer, 0, width, DebugOverlayScale.height());
+        } else {
+            DebugCharts.renderTps(poseStack, minecraft.font, timer, screenWidth - width, width, DebugOverlayScale.height());
+        }
     }
 
     @Inject(method = "render", at = @At("TAIL"))

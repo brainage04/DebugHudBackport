@@ -11,5 +11,6 @@
   "debug.options.title": "Debug Options",
   "debug.options.warning": "These options are for testing purposes only. They may slow down your computer, crash the game, or eat your pet rock.",
   "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
-  "options.debugGuiScale.unchanged": "Unchanged"
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
 }

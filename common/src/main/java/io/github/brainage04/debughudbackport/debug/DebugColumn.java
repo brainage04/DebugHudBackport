@@ -3,6 +3,7 @@ package io.github.brainage04.debughudbackport.debug;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.client.gui.Font;
 
 /**
@@ -17,6 +18,7 @@ public final class DebugColumn {
     private List<DebugGroup> previousGroups = new ArrayList<>();
     private List<DebugGroup> currentGroups = new ArrayList<>();
     private int heightSoFar;
+    private int widest;
 
     public DebugColumn(Side side) {
         this.side = side;
@@ -31,16 +33,42 @@ public final class DebugColumn {
         previousGroups = currentGroups;
         currentGroups = new ArrayList<>();
         heightSoFar = MARGIN_TOP;
+        widest = 0;
     }
 
     public boolean isFull(int maxHeight) {
         return heightSoFar >= maxHeight;
     }
 
-    public void add(DebugGroupContents contents, PoseStack poseStack, Font font, int scaledScreenWidth) {
-        int height = contents.render(poseStack, heightSoFar, font, side, scaledScreenWidth);
+    /** Draws the group below the previous ones; with a null {@code poseStack} only measures it. */
+    public void add(DebugGroupContents contents, @Nullable PoseStack poseStack, Font font, int scaledScreenWidth) {
+        int height = poseStack == null
+                ? contents.height(font)
+                : contents.render(poseStack, heightSoFar, font, side, scaledScreenWidth);
+        widest = Math.max(widest, contents.width(font));
         heightSoFar += height + GROUP_SPACING;
         currentGroups.add(contents.group());
+    }
+
+    /**
+     * A column to measure a layout with: the same side and last frame's groups as {@code source},
+     * which must already have started this frame.
+     */
+    public static DebugColumn measuring(DebugColumn source) {
+        DebugColumn column = new DebugColumn(source.side);
+        column.previousGroups = source.previousGroups;
+        column.heightSoFar = MARGIN_TOP;
+        return column;
+    }
+
+    /** The bottom edge of the last group placed this frame. */
+    public int getBottom() {
+        return heightSoFar - GROUP_SPACING;
+    }
+
+    /** The widest group placed this frame. */
+    public int getWidest() {
+        return widest;
     }
 
     public List<DebugGroup> getPreviousGroups() {

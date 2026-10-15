@@ -1,0 +1,131 @@
+package io.github.brainage04.debughudbackport.debug;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.brainage04.debughudbackport.debug.render.Argb;
+import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.util.FrameTimer;
+import net.minecraft.util.Mth;
+
+/**
+ * 26.4's fps and tps charts ({@code AbstractDebugChart}, {@code FpsDebugChart},
+ * {@code TpsDebugChart}), drawn from 1.16.1's frame timers.
+ *
+ * <p>26.4 logs each server tick's whole slot (tick method, scheduled tasks, other work and idle
+ * time) and stacks those parts; 1.16.1 only logs the tick method's duration. A tick's slot is
+ * therefore taken as that duration or the 50 ms tick interval, whichever is longer, and only the
+ * tick method part is stacked on it.
+ */
+public final class DebugCharts {
+    private static final int CHART_HEIGHT = 60;
+    /** 26.4's sample storages and 1.16.1's frame timers both hold 240 samples. */
+    private static final int CAPACITY = 240;
+    private static final int BACKGROUND = 0x90505050;
+    private static final int TEXT_COLOR = 0xFFE0E0E0;
+    private static final int WHITE = 0xFFFFFFFF;
+    private static final double FPS_CHART_TOP_MS = 1000.0 / 30.0;
+    private static final float MS_PER_TICK = 50.0F;
+    private static final int TICK_METHOD_COLOR = 0xFF991111;
+
+    private DebugCharts() {}
+
+    /** The width 26.4 gives a chart when it may use at most {@code maxWidth}. */
+    public static int width(int maxWidth) {
+        return Math.min(CAPACITY + 2, maxWidth);
+    }
+
+    public static void renderFps(PoseStack poseStack, Font font, FrameTimer timer, int left, int width, int bottom) {
+        render(poseStack, font, timer, left, width, bottom, false);
+        shadedString(poseStack, font, "30 fps", left + 1, bottom - CHART_HEIGHT + 1);
+        shadedString(poseStack, font, "60 fps", left + 1, bottom - 30 + 1);
+        horizontalLine(poseStack, left, left + width - 1, bottom - 30, WHITE);
+        int framerateLimit = Minecraft.getInstance().options.framerateLimit;
+        if (framerateLimit > 0 && framerateLimit <= 250) {
+            horizontalLine(poseStack, left, left + width - 1,
+                    bottom - sampleHeight(1.0E9 / framerateLimit, false) - 1, 0xFF00FFFF);
+        }
+    }
+
+    public static void renderTps(PoseStack poseStack, Font font, FrameTimer timer, int left, int width, int bottom) {
+        render(poseStack, font, timer, left, width, bottom, true);
+        shadedString(poseStack, font, String.format(Locale.ROOT, "%.1f tps", 1000.0F / MS_PER_TICK),
+                left + 1, bottom - CHART_HEIGHT + 1);
+    }
+
+    private static void render(
+            PoseStack poseStack, Font font, FrameTimer timer, int left, int width, int bottom, boolean ticks) {
+        GuiComponent.fill(poseStack, left, bottom - CHART_HEIGHT, left + width, bottom, BACKGROUND);
+        long[] log = timer.getLog();
+        int size = Math.floorMod(timer.getLogEnd() - timer.getLogStart(), CAPACITY);
+        int startIndex = Math.max(0, CAPACITY - (width - 2));
+        int sampleCount = size - startIndex;
+        long avg = 0L;
+        long min = Integer.MAX_VALUE;
+        long max = Integer.MIN_VALUE;
+        for (int i = 0; i < sampleCount; i++) {
+            int x = left + i + 1;
+            long value = log[timer.wrapIndex(timer.getLogStart() + startIndex + i)];
+            min = Math.min(min, value);
+            max = Math.max(max, value);
+            avg += value;
+            if (ticks) {
+                long slot = Math.max(value, (long) (MS_PER_TICK * 1_000_000L));
+                GuiComponent.fill(poseStack, x, bottom - sampleHeight(slot, true), x + 1, bottom, sampleColor(slot, true));
+                GuiComponent.fill(poseStack, x, bottom - sampleHeight(value, true), x + 1, bottom, TICK_METHOD_COLOR);
+            } else {
+                GuiComponent.fill(poseStack, x, bottom - sampleHeight(value, false), x + 1, bottom, sampleColor(value, false));
+            }
+        }
+        horizontalLine(poseStack, left, left + width - 1, bottom - CHART_HEIGHT, WHITE);
+        horizontalLine(poseStack, left, left + width - 1, bottom - 1, WHITE);
+        verticalLine(poseStack, left, bottom - CHART_HEIGHT, bottom, WHITE);
+        verticalLine(poseStack, left + width - 1, bottom - CHART_HEIGHT, bottom, WHITE);
+        if (sampleCount > 0) {
+            String minText = displayString(min) + " min";
+            String avgText = displayString((double) avg / sampleCount) + " avg";
+            String maxText = displayString(max) + " max";
+            int y = bottom - CHART_HEIGHT - 9;
+            font.drawShadow(poseStack, minText, left + 2, y, TEXT_COLOR);
+            font.drawShadow(poseStack, avgText, left + width / 2 - font.width(avgText) / 2, y, TEXT_COLOR);
+            font.drawShadow(poseStack, maxText, left + width - font.width(maxText) - 2, y, TEXT_COLOR);
+        }
+    }
+
+    private static String displayString(double nanos) {
+        return String.format(Locale.ROOT, "%d ms", (int) Math.round(nanos / 1_000_000.0));
+    }
+
+    private static int sampleHeight(double nanos, boolean ticks) {
+        double top = ticks ? MS_PER_TICK : FPS_CHART_TOP_MS;
+        return (int) Math.round(nanos / 1_000_000.0 * CHART_HEIGHT / top);
+    }
+
+    private static int sampleColor(long nanos, boolean ticks) {
+        double ms = nanos / 1_000_000.0;
+        return ticks
+                ? sampleColor(ms, MS_PER_TICK, 0xFF00FF00, MS_PER_TICK * 1.125, 0xFFFFFF00, MS_PER_TICK * 1.25, 0xFFFF0000)
+                : sampleColor(ms, 0.0, 0xFF00FF00, 28.0, 0xFFFFFF00, 56.0, 0xFFFF0000);
+    }
+
+    private static int sampleColor(double sample, double min, int minColor, double mid, int midColor, double max, int maxColor) {
+        sample = Mth.clamp(sample, min, max);
+        return sample < mid
+                ? Argb.srgbLerp((float) ((sample - min) / (mid - min)), minColor, midColor)
+                : Argb.srgbLerp((float) ((sample - mid) / (max - mid)), midColor, maxColor);
+    }
+
+    private static void shadedString(PoseStack poseStack, Font font, String text, int x, int y) {
+        GuiComponent.fill(poseStack, x, y, x + font.width(text) + 1, y + 9, BACKGROUND);
+        font.draw(poseStack, text, x + 1, y + 1, TEXT_COLOR);
+    }
+
+    private static void horizontalLine(PoseStack poseStack, int x0, int x1, int y, int color) {
+        GuiComponent.fill(poseStack, Math.min(x0, x1), y, Math.max(x0, x1) + 1, y + 1, color);
+    }
+
+    private static void verticalLine(PoseStack poseStack, int x, int y0, int y1, int color) {
+        GuiComponent.fill(poseStack, x, Math.min(y0, y1) + 1, x + 1, Math.max(y0, y1), color);
+    }
+}

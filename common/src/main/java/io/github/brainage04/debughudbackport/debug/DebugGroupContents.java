@@ -46,27 +46,43 @@ public final class DebugGroupContents {
         return lines.isEmpty() && factNames.isEmpty();
     }
 
-    /** Draws the group with its top edge at {@code top} and returns the height it occupies. */
-    public int render(PoseStack poseStack, int top, Font font, DebugColumn.Side side, int scaledScreenWidth) {
+    /** The group's width, from its title, lines and facts. */
+    public int width(Font font) {
         int fullWidth = 0;
         for (String line : lines) {
             fullWidth = Math.max(fullWidth, font.width(line));
         }
-        int titleWidth = font.width(group.title());
-        fullWidth = Math.max(fullWidth, titleWidth + TITLE_LEFT_PADDING);
+        fullWidth = Math.max(fullWidth, font.width(group.title()) + TITLE_LEFT_PADDING);
+        int factNameWidth = factNameWidth(font);
+        for (Component value : factValues) {
+            fullWidth = Math.max(fullWidth, factNameWidth + FACT_NAME_VALUE_PADDING + font.width(value));
+        }
+        return fullWidth;
+    }
 
+    /** The height the group occupies, title included. */
+    public int height(Font font) {
         int fullHeight = (lines.size() + factNames.size()) * LINE_HEIGHT;
-        if (titleWidth > 0) {
+        if (font.width(group.title()) > 0) {
             fullHeight += LINE_HEIGHT;
         }
+        return fullHeight;
+    }
 
+    private int factNameWidth(Font font) {
         int factNameWidth = 0;
         for (String name : factNames) {
             factNameWidth = Math.max(factNameWidth, font.width(name));
         }
-        for (Component value : factValues) {
-            fullWidth = Math.max(fullWidth, factNameWidth + FACT_NAME_VALUE_PADDING + font.width(value));
-        }
+        return factNameWidth;
+    }
+
+    /** Draws the group with its top edge at {@code top} and returns the height it occupies. */
+    public int render(PoseStack poseStack, int top, Font font, DebugColumn.Side side, int scaledScreenWidth) {
+        int fullWidth = width(font);
+        int fullHeight = height(font);
+        int titleWidth = font.width(group.title());
+        int factNameWidth = factNameWidth(font);
 
         int left = side == DebugColumn.Side.LEFT ? MARGIN : scaledScreenWidth - MARGIN - fullWidth;
         int y = top;
