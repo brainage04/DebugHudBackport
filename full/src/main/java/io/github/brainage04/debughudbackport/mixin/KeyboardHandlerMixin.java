@@ -1,6 +1,8 @@
 package io.github.brainage04.debughudbackport.mixin;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.brainage04.debughudbackport.DebugHudBackportClient;
+import io.github.brainage04.debughudbackport.debug.DebugScreenEntries;
 import io.github.brainage04.debughudbackport.screen.DebugOptionsScreen;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
@@ -17,13 +19,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Adds 26.4's debug key combinations: F3+1 toggles the profiler chart, F3+2 the fps (and tps)
- * charts, and F3+F6 opens the debug options screen. Shift+F3 and Alt+F3 keep working.
+ * charts, and F3+F6 opens the debug options screen. F3+B and F3+G switch the entity_hitboxes and
+ * chunk_borders entries, as in 26.4, instead of 1.16.1's own hitboxes and chunk borders. Shift+F3
+ * and Alt+F3 keep working.
  */
 @Mixin(KeyboardHandler.class)
 public abstract class KeyboardHandlerMixin {
     @Shadow
     @Final
     private Minecraft minecraft;
+
+    @Shadow
+    protected abstract void debugFeedbackTranslated(String key, Object... args);
 
     @Inject(method = "handleDebugKeys", at = @At("HEAD"), cancellable = true)
     private void debughudbackport$handleNewDebugKeys(int key, CallbackInfoReturnable<Boolean> cir) {
@@ -42,6 +49,24 @@ public abstract class KeyboardHandlerMixin {
                     options.renderDebug = true;
                 }
                 cir.setReturnValue(true);
+                break;
+            case GLFW.GLFW_KEY_B:
+                if (minecraft.player != null && !minecraft.player.isReducedDebugInfo()) {
+                    boolean shown = DebugHudBackportClient.entries().toggleStatus(DebugScreenEntries.ENTITY_HITBOXES);
+                    debugFeedbackTranslated(shown ? "debug.show_hitboxes.on" : "debug.show_hitboxes.off");
+                    cir.setReturnValue(true);
+                } else {
+                    cir.setReturnValue(false);
+                }
+                break;
+            case GLFW.GLFW_KEY_G:
+                if (minecraft.player != null && !minecraft.player.isReducedDebugInfo()) {
+                    boolean shown = DebugHudBackportClient.entries().toggleStatus(DebugScreenEntries.CHUNK_BORDERS);
+                    debugFeedbackTranslated(shown ? "debug.chunk_boundaries.on" : "debug.chunk_boundaries.off");
+                    cir.setReturnValue(true);
+                } else {
+                    cir.setReturnValue(false);
+                }
                 break;
             case GLFW.GLFW_KEY_F6:
                 minecraft.setScreen(new DebugOptionsScreen());

@@ -5,10 +5,14 @@
 	"compatibilityLevel": "JAVA_8",
 	"client": [
 		"DebugScreenOverlayPieMixin",
+		"GameRendererMixin",
 		"GuiMixin",
 		"KeyboardHandlerAccessor",
 		"KeyboardHandlerMixin",
-		"MinecraftMixin"
+		"LevelRendererMixin",
+		"MinecraftMixin",
+		"OptionsMixin",
+		"SoundBufferMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

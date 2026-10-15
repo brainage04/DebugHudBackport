@@ -14,3 +14,16 @@ accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource humidityN
 accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource altitudeNoise Lnet/minecraft/world/level/levelgen/synth/NormalNoise;
 accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource weirdnessNoise Lnet/minecraft/world/level/levelgen/synth/NormalNoise;
 accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource useY Z
+
+# Sound cache entry
+accessible field net/minecraft/client/sounds/SoundEngine soundBuffers Lnet/minecraft/client/sounds/SoundBufferLibrary;
+accessible field net/minecraft/client/sounds/SoundBufferLibrary cache Ljava/util/Map;
+
+# Debug renderers: 1.16.1's render section graph, server chunk holders, loading screen colours
+accessible field net/minecraft/client/renderer/LevelRenderer renderChunks Lit/unimi/dsi/fastutil/objects/ObjectList;
+accessible class net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo
+accessible field net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo chunk Lnet/minecraft/client/renderer/chunk/ChunkRenderDispatcher$RenderChunk;
+accessible field net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo sourceDirection Lnet/minecraft/core/Direction;
+accessible field net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo step I
+accessible method net/minecraft/server/level/ChunkMap getVisibleChunkIfPresent (J)Lnet/minecraft/server/level/ChunkHolder;
+accessible field net/minecraft/client/gui/screens/LevelLoadingScreen COLORS Lit/unimi/dsi/fastutil/objects/Object2IntMap;

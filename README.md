@@ -13,15 +13,26 @@ The layout is ported from the 26.4 Snapshot 2 client:
   - The fps and version lines sit at the top of the left and right columns.
 
 As in 26.4, you pick what is shown per entry:
-  - `F3 + F6` opens the Debug Options screen, where each entry can be set to `Always`, `In Overlay` (only while F3 is open) or `Off`.
+  - `F3 + F6` opens the Debug Options screen, where each entry can be set to `Always`, `In Overlay` (only while F3 is open) or `Off`. Entries are listed in two sections, Debug Screen Text and Debug Renderers.
   - The `Default profile` and `Performance profile` buttons restore 26.4's built-in presets. The Performance profile keeps the fps line visible with F3 closed.
-  - The choice is saved to `config/debughudbackport.json` in 26.4's `debug-profile.json` format.
+  - The `GUI Scale` button sets 26.4's separate GUI scale for the debug overlay (text, charts and pie): `Auto` (the default, half the largest scale that fits the window), a fixed scale, or `Unchanged`. It only ever makes the overlay smaller than the rest of the GUI, and is saved as `debugGuiScale` in `options.txt`, as in 26.4.
+  - The choice of entries is saved to `config/debughudbackport.json` in 26.4's `debug-profile.json` format.
   - Entries that 26.4 hides when debug info is reduced are hidden here too, and shown in italics in the options screen.
 
 Debug keys:
   - `F3 + 1` toggles the profiler pie chart and `F3 + 2` toggles the fps (and tps) charts, as in 26.4. Vanilla 1.16.1's `Shift + F3` and `Alt + F3` still work.
+  - `F3 + B` and `F3 + G` switch the `entity_hitboxes` and `chunk_borders` renderers, as in 26.4: with F3 open between `In Overlay` and `Off`, with it closed between `Always` and `Off`. Unlike 1.16.1's versions, the choice is saved.
   - `F3 + F6` is listed in the `F3 + Q` help.
-  - The profiler pie is 26.4's: drawn with the debug screen at the GUI scale, with dotted node paths wrapped over several lines, and moved up above the fps/tps charts when both are shown. As in 26.4, digit keys only walk the pie's tree while F3 is not held, so `F3 + 1` and `F3 + 2` no longer also open slice 1 or 2.
+  - The profiler pie is 26.4's: drawn with the debug screen at the debug overlay's scale, with dotted node paths wrapped over several lines, and moved up above the fps/tps charts when both are shown. As in 26.4, digit keys only walk the pie's tree while F3 is not held, so `F3 + 1` and `F3 + 2` no longer also open slice 1 or 2.
+
+All 15 of 26.4's debug renderers are ported, drawn the way 26.4 draws them (lines a fixed number of pixels wide, translucent fills, camera-facing labels):
+  - `3d_crosshair` (in the default profile, so it shows with F3 open, as in 1.16.1), `chunk_borders`, `entity_hitboxes`, `visualize_water_levels`, `visualize_collision_boxes`, `visualize_block_light_levels`, `visualize_sky_light_levels`, `visualize_sky_light_sections` and `visualize_chunks_on_server` (with 26.4's chunk status map in the middle of the screen, F3 open or not) work as in 26.4.
+  - `visualize_heightmap` shows the client's heightmaps. 1.16.1 does not send `MOTION_BLOCKING_NO_LEAVES` to the client, so it is computed from the client's blocks the first time a chunk is drawn.
+  - `visualize_solid_faces` works as in 26.4, but glass hides its red faces: 26.4 draws glass after the debug fills, 1.16.1 before.
+  - `chunk_section_paths` and `chunk_section_visibility` draw 1.16.1's own section graph, which records one source direction per section where 26.4 records several. As in 26.4, sections without blocks are left out.
+  - `chunk_section_octree` draws 26.4's octree built from the sections with blocks that 1.16.1 renders that frame; 1.16.1 itself has no octree.
+  - `visualize_entity_supporting_blocks` works out the block each entity stands on with 26.4's rule, because 1.16.1 entities do not track it.
+  - `visualize_chunks_on_server` labels chunks with 1.16.1's own server chunk debug text (ticket level and status).
 
 Entries use 1.16.1's data where 26.4's does not exist:
   - `fps` names the present mode from the VSync setting (`fifo` on, `immediate` off) and shows the monitor refresh rate in whole hertz.
@@ -29,7 +40,9 @@ Entries use 1.16.1's data where 26.4's does not exist:
   - `chunk_generation_stats` shows the chunk generator, biome source and sea level. It also shows the four climate noise values when the biome source is multi-noise (the Nether in 1.16.1). 1.16.1 has no density functions to list.
   - `heightmap` shows the worldgen (WG) heightmaps only when a chunk still has them, because 1.16.1 discards them once a chunk is generated.
   - `chunk_source_stats` and `entity_render_stats` show entity totals; 1.16.1 has no entity sections or simulation distance.
-  - `gpu_utilization`, `sound_cache` and the debug-renderer toggles are not included, because 1.16.1 has no data for them.
+  - `gpu_utilization` times each frame on the GPU with OpenGL timestamp queries, as 26.4 does. It needs OpenGL 3.3 or `ARB_timer_query` and shows 0% without them.
+  - `sound_cache` counts 1.16.1's cache of decoded sounds. Their size is recorded when a sound is decoded, because 1.16.1 drops the data once it is handed to OpenAL.
+  - The Help box leaves out 26.4's `F3 + 3` (ping chart) and `F3 + 4` (lightmap) line; neither chart exists here.
 
 # Speedrun edition
 
@@ -37,6 +50,8 @@ Built to be eligible for speedrun.com's legal-mods review. It is not on the lega
 
   - It needs only Fabric Loader. Speedrun rules ban Fabric API (rule A.8.2.c), so its few strings are built in instead of loaded from a language file.
   - It shows exactly the information vanilla 1.16.1's F3 screen shows, in the 26.4 layout, and only while F3 is open. There is no Debug Options screen, no `Always` mode and no configuration file.
+    - There is no Debug Options screen on purpose. Choosing entries would let a run keep a small F3 with just, say, the coordinates open while playing, which vanilla 1.16.1's full-screen F3 does not allow; legal-mods reviewers treat that kind of information display as an advantage. The same goes for the debug overlay GUI scale, so the overlay stays at the game's GUI scale.
+    - The debug renderers are vanilla's: `F3 + B` hitboxes, `F3 + G` chunk borders and the 3D crosshair with F3 open look and behave as in 1.16.1. The other renderers show information vanilla does not, so they are left out, as are `gpu_utilization` and `sound_cache`.
   - Where the full edition shows more than vanilla, the speedrun edition shows vanilla's version:
     - `fps` is vanilla's own line (frame limit, VSync, graphics, clouds, biome blend).
     - The version line keeps vanilla's launcher version type; the server tick time is rounded to whole milliseconds; the mood is a whole percentage.

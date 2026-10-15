@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.brainage04.debughudbackport.DebugHudBackportClient;
+import io.github.brainage04.debughudbackport.debug.DebugEntryCategory;
+import io.github.brainage04.debughudbackport.debug.DebugGuiScaleOption;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntries;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntryList;
@@ -52,11 +54,13 @@ public final class DebugOptionsScreen extends Screen {
     private static final Component WARNING = new TranslatableComponent("debug.options.warning");
     private static final Component SEARCH = new TranslatableComponent("debug.options.search");
     private static final Component NOT_ALLOWED_TOOLTIP = new TranslatableComponent("debug.options.notAllowed.tooltip");
-    private static final Component CATEGORY = new TranslatableComponent("debug.options.category.text")
-            .withStyle(ChatFormatting.BOLD, ChatFormatting.UNDERLINE);
+    private static final Component GUI_SCALE = new TranslatableComponent("options.guiScale");
+    private static final Component GUI_SCALE_TOOLTIP = new TranslatableComponent("options.debugGuiScale.tooltip");
+    private static final int GUI_SCALE_TOOLTIP_WIDTH = 200;
 
     private final DebugScreenEntryList entries = DebugHudBackportClient.entries();
     private final List<Button> profileButtons = new ArrayList<>();
+    private Button guiScaleButton;
     private OptionList optionList;
     private EditBox searchBox;
     @Nullable
@@ -84,12 +88,17 @@ public final class DebugOptionsScreen extends Screen {
         addWidget(searchBox);
         children.add(optionList);
 
-        int footerWidth = 120 + 4 + 120 + 4 + 60;
+        int footerWidth = 120 + 4 + 120 + 4 + 110 + 4 + 60;
         int x = width / 2 - footerWidth / 2;
         int y = height - FOOTER_HEIGHT + 7;
         addProfileButton(DebugScreenProfile.DEFAULT, x, y);
         addProfileButton(DebugScreenProfile.PERFORMANCE, x + 124, y);
-        addButton(new Button(x + 248, y, 60, 20, CommonComponents.GUI_DONE, button -> onClose()));
+        guiScaleButton = addButton(new Button(x + 248, y, 110, 20, guiScaleMessage(), button -> {
+            DebugGuiScaleOption.set(DebugGuiScaleOption.cycle(Screen.hasShiftDown()));
+            minecraft.options.save();
+            button.setMessage(guiScaleMessage());
+        }));
+        addButton(new Button(x + 362, y, 60, 20, CommonComponents.GUI_DONE, button -> onClose()));
         setInitialFocus(searchBox);
     }
 
@@ -142,7 +151,14 @@ public final class DebugOptionsScreen extends Screen {
         super.render(poseStack, mouseX, mouseY, partialTick);
         if (pendingTooltip != null) {
             renderTooltip(poseStack, pendingTooltip, mouseX, mouseY);
+        } else if (guiScaleButton.isHovered()) {
+            renderTooltip(poseStack, font.split(GUI_SCALE_TOOLTIP, GUI_SCALE_TOOLTIP_WIDTH), mouseX, mouseY);
         }
+    }
+
+    /** 26.4's debug GUI scale cycle button caption, e.g. "GUI Scale: Auto". */
+    private static Component guiScaleMessage() {
+        return new TranslatableComponent("options.generic_value", GUI_SCALE, DebugGuiScaleOption.caption(DebugGuiScaleOption.get()));
     }
 
     private static Component colored(String translationKey, int rgb) {
@@ -207,15 +223,17 @@ public final class DebugOptionsScreen extends Screen {
             clearEntries();
             // The focused row is gone; Tab would otherwise resume on its hidden buttons.
             setFocused(null);
-            boolean categoryAdded = false;
-            // Every backported entry is screen text, so there is a single category.
-            for (Map.Entry<ResourceLocation, DebugScreenEntry> entry : DebugScreenEntries.allEntries().entrySet()) {
-                if (entry.getKey().getPath().contains(value)) {
-                    if (!categoryAdded) {
-                        addEntry(new CategoryEntry());
-                        categoryAdded = true;
+            // As 26.4: by category (screen text, then renderers), then by id, each heading once.
+            DebugEntryCategory currentCategory = null;
+            for (DebugEntryCategory category : DebugEntryCategory.values()) {
+                for (Map.Entry<ResourceLocation, DebugScreenEntry> entry : DebugScreenEntries.allEntries().entrySet()) {
+                    if (entry.getValue().category() == category && entry.getKey().getPath().contains(value)) {
+                        if (category != currentCategory) {
+                            addEntry(new CategoryEntry(category));
+                            currentCategory = category;
+                        }
+                        addEntry(new OptionEntry(entry.getKey(), entry.getValue()));
                     }
-                    addEntry(new OptionEntry(entry.getKey(), entry.getValue()));
                 }
             }
             setScrollAmount(getScrollAmount());
@@ -233,6 +251,12 @@ public final class DebugOptionsScreen extends Screen {
     private final class CategoryEntry extends AbstractOptionEntry {
         private static final int PADDING = 4;
 
+        private final Component label;
+
+        CategoryEntry(DebugEntryCategory category) {
+            label = new TranslatableComponent(category.translationKey()).withStyle(ChatFormatting.BOLD, ChatFormatting.UNDERLINE);
+        }
+
         private boolean hasKeyboardFocus() {
             return optionList.getFocused() == this && DebugOptionsScreen.this.getFocused() == optionList;
         }
@@ -242,7 +266,7 @@ public final class DebugOptionsScreen extends Screen {
                 PoseStack poseStack, int index, int top, int left, int rowWidth, int rowHeight,
                 int mouseX, int mouseY, boolean hovered, float partialTick) {
             Font font = DebugOptionsScreen.this.font;
-            int width = font.width(CATEGORY) + PADDING * 2;
+            int width = font.width(label) + PADDING * 2;
             int height = 9 + PADDING * 2;
             int x = left + contentWidth(rowWidth) / 2 - width / 2;
             int y = top + rowHeight / 2 - height / 2;
@@ -253,7 +277,7 @@ public final class DebugOptionsScreen extends Screen {
                 GuiComponent.fill(poseStack, x, y, x + 1, y + height, 0xFFFFFFFF);
                 GuiComponent.fill(poseStack, x + width - 1, y, x + width, y + height, 0xFFFFFFFF);
             }
-            font.drawShadow(poseStack, CATEGORY, x + PADDING, y + PADDING, 0xFFFFFF);
+            font.drawShadow(poseStack, label, x + PADDING, y + PADDING, 0xFFFFFF);
         }
 
         @Override

@@ -1,0 +1,89 @@
+package io.github.brainage04.debughudbackport.debug.render;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.concurrent.CompletableFuture;
+import javax.annotation.Nullable;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkStatus;
+
+/**
+ * The chunk status map 26.4 draws in the middle of the debug overlay while
+ * visualize_chunks_on_server is on: the integrated server's chunks around the player, coloured
+ * like the world loading screen, with the player's chunk marked in red.
+ */
+public final class ChunkLoadStatusMap {
+    /**
+     * 26.4 shows 16 chunks plus the full-chunk generation radius around the player; that radius is
+     * 11 in both versions (1.16.1's {@code ChunkStatus.maxDistance()}).
+     */
+    private static final int RADIUS = 16 + ChunkStatus.maxDistance();
+    private static final int SIZE = 4;
+    private static final int MARGIN = 1;
+
+    @Nullable
+    private static CompletableFuture<ChunkStatus[][]> pending;
+    @Nullable
+    private static ChunkStatus[][] statuses;
+
+    private ChunkLoadStatusMap() {}
+
+    public static void render(PoseStack poseStack, int xCenter, int yCenter) {
+        Minecraft minecraft = Minecraft.getInstance();
+        IntegratedServer server = minecraft.getSingleplayerServer();
+        if (server == null || minecraft.player == null) {
+            return;
+        }
+        if (pending == null || pending.isDone()) {
+            if (pending != null) {
+                statuses = pending.getNow(null);
+            }
+            ResourceKey<Level> dimension = minecraft.player.level.dimension();
+            ChunkPos center = new ChunkPos(minecraft.player.blockPosition());
+            pending = server.submit(() -> collect(server, dimension, center));
+        }
+        if (statuses == null) {
+            return;
+        }
+        int width = SIZE + MARGIN;
+        int diameter = RADIUS * 2 + 1;
+        int totalWidth = diameter * width - MARGIN;
+        int xStart = xCenter - totalWidth / 2;
+        int yStart = yCenter - totalWidth / 2;
+        int centerWidth = width / 2 + 1;
+        GuiComponent.fill(poseStack, xCenter - centerWidth, yCenter - centerWidth, xCenter + centerWidth, yCenter + centerWidth, 0xFFFF0000);
+        for (int x = 0; x < diameter; x++) {
+            for (int z = 0; z < diameter; z++) {
+                ChunkStatus status = statuses[x][z];
+                int xCellStart = xStart + x * width;
+                int yCellStart = yStart + z * width;
+                GuiComponent.fill(poseStack, xCellStart, yCellStart, xCellStart + SIZE, yCellStart + SIZE,
+                        LevelLoadingScreen.COLORS.getInt(status) | 0xFF000000);
+            }
+        }
+    }
+
+    private static ChunkStatus[][] collect(IntegratedServer server, ResourceKey<Level> dimension, ChunkPos center) {
+        int diameter = RADIUS * 2 + 1;
+        ChunkStatus[][] result = new ChunkStatus[diameter][diameter];
+        ServerLevel level = server.getLevel(dimension);
+        if (level == null) {
+            return result;
+        }
+        for (int x = 0; x < diameter; x++) {
+            for (int z = 0; z < diameter; z++) {
+                long pos = ChunkPos.asLong(center.x + x - RADIUS, center.z + z - RADIUS);
+                ChunkHolder holder = level.getChunkSource().chunkMap.getVisibleChunkIfPresent(pos);
+                result[x][z] = holder == null ? null : holder.getLastAvailableStatus();
+            }
+        }
+        return result;
+    }
+}

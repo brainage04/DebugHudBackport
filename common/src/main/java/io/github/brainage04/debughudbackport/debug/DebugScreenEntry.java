@@ -20,4 +20,8 @@ public interface DebugScreenEntry {
     default boolean isAllowed(boolean reducedDebugInfo) {
         return !reducedDebugInfo;
     }
+
+    default DebugEntryCategory category() {
+        return DebugEntryCategory.SCREEN_TEXT;
+    }
 }

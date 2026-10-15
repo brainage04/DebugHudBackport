@@ -139,8 +139,9 @@ public final class DebugScreenRenderer {
             displayer.addToGroup(DebugGroups.HELP, help);
         }
 
-        int screenWidth = minecraft.getWindow().getGuiScaledWidth();
-        int screenHeight = minecraft.getWindow().getGuiScaledHeight();
+        DebugOverlayScale.push();
+        int screenWidth = DebugOverlayScale.width();
+        int screenHeight = DebugOverlayScale.height();
         leftColumn.newFrame();
         rightColumn.newFrame();
         if (!leftPriority.lines().isEmpty()) {
@@ -176,6 +177,7 @@ public final class DebugScreenRenderer {
                 rightColumn.add(contents, poseStack, minecraft.font, screenWidth);
             }
         }
+        DebugOverlayScale.pop();
 
         minecraft.getProfiler().pop();
     }

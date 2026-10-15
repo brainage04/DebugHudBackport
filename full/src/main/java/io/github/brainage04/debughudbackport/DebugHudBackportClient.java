@@ -1,5 +1,7 @@
 package io.github.brainage04.debughudbackport;
 
+import io.github.brainage04.debughudbackport.debug.DebugGuiScaleOption;
+import io.github.brainage04.debughudbackport.debug.DebugOverlayScale;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntryList;
 import io.github.brainage04.debughudbackport.debug.DebugScreenRenderer;
 import io.github.brainage04.debughudbackport.debug.InfoParity;
@@ -10,7 +12,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 
-/** The full edition: configurable entries, Always mode, 26.4's pie and debug keys. */
+/** The full edition: configurable entries and renderers, Always mode, 26.4's pie and debug keys. */
 public final class DebugHudBackportClient implements ClientModInitializer {
     public static final String MOD_ID = "debughudbackport";
 
@@ -20,6 +22,7 @@ public final class DebugHudBackportClient implements ClientModInitializer {
     public void onInitializeClient() {
         entries = new DebugScreenEntryList(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID + ".json"));
         Minecraft minecraft = Minecraft.getInstance();
+        DebugOverlayScale.setSetting(DebugGuiScaleOption::get);
         DebugHudBackport.setRenderer(new DebugScreenRenderer(minecraft, entries, () -> helpLines(minecraft), InfoParity.MODERN));
         DebugHudBackport.LOGGER.info("Debug screen backport initialised.");
     }

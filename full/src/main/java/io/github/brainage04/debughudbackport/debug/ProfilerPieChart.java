@@ -158,7 +158,7 @@ public final class ProfilerPieChart {
      */
     private static boolean pushScissor(int x0, int y0, int x1, int y1) {
         Window window = Minecraft.getInstance().getWindow();
-        double scale = window.getGuiScale();
+        double scale = DebugOverlayScale.scale();
         int left = (int) Math.round(x0 * scale);
         int bottom = (int) Math.round(window.getHeight() - y1 * scale);
         int right = left + (int) Math.round((x1 - x0) * scale);

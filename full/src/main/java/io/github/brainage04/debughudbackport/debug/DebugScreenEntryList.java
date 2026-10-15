@@ -126,6 +126,25 @@ public final class DebugScreenEntryList implements DebugEntrySelection {
         save();
     }
 
+    /**
+     * 26.4's key toggle (F3+B, F3+G): with the overlay open an entry goes between In Overlay and
+     * Off, with it closed between Always and Off. Returns whether the entry is now shown.
+     */
+    public boolean toggleStatus(ResourceLocation id) {
+        DebugScreenEntryStatus status = allStatuses.get(id);
+        boolean overlay = isOverlayVisible();
+        if (status == DebugScreenEntryStatus.ALWAYS_ON || status == DebugScreenEntryStatus.IN_OVERLAY && overlay) {
+            setStatus(id, DebugScreenEntryStatus.NEVER);
+            return false;
+        }
+        if (status == DebugScreenEntryStatus.NEVER && overlay) {
+            setStatus(id, DebugScreenEntryStatus.IN_OVERLAY);
+        } else {
+            setStatus(id, DebugScreenEntryStatus.ALWAYS_ON);
+        }
+        return true;
+    }
+
     /** Whether the debug overlay (F3) is open. 1.16.1 keeps this in {@code Options.renderDebug}. */
     public boolean isOverlayVisible() {
         return Minecraft.getInstance().options.renderDebug;

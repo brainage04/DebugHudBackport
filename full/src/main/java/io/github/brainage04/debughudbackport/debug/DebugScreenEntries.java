@@ -7,14 +7,17 @@ import io.github.brainage04.debughudbackport.debug.entries.DebugEntryClientState
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryDetailedMemory;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryEntityRenderStats;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryFps;
+import io.github.brainage04.debughudbackport.debug.entries.DebugEntryGpuUtilization;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryLookingAt;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryLookingAtEntity;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryLookingAtEntityTags;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryMemory;
+import io.github.brainage04.debughudbackport.debug.entries.DebugEntryNoop;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryParticleRenderStats;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryPlayerSpeed;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryPosition;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntrySimplePerformanceImpactors;
+import io.github.brainage04.debughudbackport.debug.entries.DebugEntrySoundCache;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntrySystemSpecs;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryTps;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryVersion;
@@ -28,8 +31,8 @@ import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Every debug screen entry, keyed by the same ids 26.4 uses, and the built-in profiles. Entries
- * whose data 1.16.1 lacks (GPU utilization, sound cache, the debug renderers) are left out.
+ * Every debug screen entry, keyed by the same ids 26.4 uses, and the built-in profiles: the screen
+ * text entries and, as {@link DebugEntryNoop}s, the debug renderers they switch on.
  */
 public final class DebugScreenEntries {
     private static final Map<ResourceLocation, DebugScreenEntry> ENTRIES_BY_ID = new TreeMap<>();
@@ -61,15 +64,34 @@ public final class DebugScreenEntries {
     public static final ResourceLocation DAY_COUNT = register("day_count", new DebugEntryWorld.DayCount(InfoParity.MODERN));
     public static final ResourceLocation ENTITY_SPAWN_COUNTS = register("entity_spawn_counts", new DebugEntryWorld.SpawnCounts(InfoParity.MODERN));
     public static final ResourceLocation SOUND_MOOD = register("sound_mood", new DebugEntryClientState.SoundMood(InfoParity.MODERN));
+    public static final ResourceLocation SOUND_CACHE = register("sound_cache", new DebugEntrySoundCache());
     public static final ResourceLocation POST_EFFECTS = register("post_effects", new DebugEntryClientState.PostEffects());
+    public static final ResourceLocation ENTITY_HITBOXES = register("entity_hitboxes", new DebugEntryNoop());
+    public static final ResourceLocation CHUNK_BORDERS = register("chunk_borders", new DebugEntryNoop());
+    public static final ResourceLocation THREE_DIMENSIONAL_CROSSHAIR = register("3d_crosshair", new DebugEntryNoop());
+    public static final ResourceLocation CHUNK_SECTION_PATHS = register("chunk_section_paths", new DebugEntryNoop());
+    public static final ResourceLocation GPU_UTILIZATION = register("gpu_utilization", new DebugEntryGpuUtilization());
     public static final ResourceLocation SIMPLE_PERFORMANCE_IMPACTORS =
             register("simple_performance_impactors", new DebugEntrySimplePerformanceImpactors());
+    public static final ResourceLocation CHUNK_SECTION_OCTREE = register("chunk_section_octree", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_WATER_LEVELS = register("visualize_water_levels", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_HEIGHTMAP = register("visualize_heightmap", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_COLLISION_BOXES = register("visualize_collision_boxes", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_ENTITY_SUPPORTING_BLOCKS =
+            register("visualize_entity_supporting_blocks", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_BLOCK_LIGHT_LEVELS = register("visualize_block_light_levels", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_SKY_LIGHT_LEVELS = register("visualize_sky_light_levels", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_SOLID_FACES = register("visualize_solid_faces", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_CHUNKS_ON_SERVER = register("visualize_chunks_on_server", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_SKY_LIGHT_SECTIONS = register("visualize_sky_light_sections", new DebugEntryNoop());
+    public static final ResourceLocation CHUNK_SECTION_VISIBILITY = register("chunk_section_visibility", new DebugEntryNoop());
 
     private static final Map<DebugScreenProfile, Map<ResourceLocation, DebugScreenEntryStatus>> PROFILES =
             new EnumMap<>(DebugScreenProfile.class);
 
     static {
         Map<ResourceLocation, DebugScreenEntryStatus> defaultProfile = new LinkedHashMap<>();
+        defaultProfile.put(THREE_DIMENSIONAL_CROSSHAIR, DebugScreenEntryStatus.IN_OVERLAY);
         defaultProfile.put(GAME_VERSION, DebugScreenEntryStatus.IN_OVERLAY);
         defaultProfile.put(TPS, DebugScreenEntryStatus.IN_OVERLAY);
         defaultProfile.put(FPS, DebugScreenEntryStatus.IN_OVERLAY);
@@ -83,6 +105,7 @@ public final class DebugScreenEntries {
         Map<ResourceLocation, DebugScreenEntryStatus> performance = new LinkedHashMap<>();
         performance.put(TPS, DebugScreenEntryStatus.IN_OVERLAY);
         performance.put(FPS, DebugScreenEntryStatus.ALWAYS_ON);
+        performance.put(GPU_UTILIZATION, DebugScreenEntryStatus.IN_OVERLAY);
         performance.put(MEMORY, DebugScreenEntryStatus.IN_OVERLAY);
         performance.put(SIMPLE_PERFORMANCE_IMPACTORS, DebugScreenEntryStatus.IN_OVERLAY);
         PROFILES.put(DebugScreenProfile.PERFORMANCE, Collections.unmodifiableMap(performance));
