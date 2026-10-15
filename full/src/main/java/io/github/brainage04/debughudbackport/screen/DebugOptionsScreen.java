@@ -93,13 +93,27 @@ public final class DebugOptionsScreen extends Screen {
         int y = height - FOOTER_HEIGHT + 7;
         addProfileButton(DebugScreenProfile.DEFAULT, x, y);
         addProfileButton(DebugScreenProfile.PERFORMANCE, x + 124, y);
-        guiScaleButton = addButton(new Button(x + 248, y, 110, 20, guiScaleMessage(), button -> {
-            DebugGuiScaleOption.set(DebugGuiScaleOption.cycle(Screen.hasShiftDown()));
-            minecraft.options.save();
-            button.setMessage(guiScaleMessage());
-        }));
+        guiScaleButton = addButton(new Button(x + 248, y, 110, 20, guiScaleMessage(),
+                button -> cycleGuiScale(Screen.hasShiftDown())) {
+            /** Like 26.4's cycle buttons: scrolling up goes back, scrolling down forwards. */
+            @Override
+            public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+                if (delta > 0.0) {
+                    cycleGuiScale(true);
+                } else if (delta < 0.0) {
+                    cycleGuiScale(false);
+                }
+                return true;
+            }
+        });
         addButton(new Button(x + 362, y, 60, 20, CommonComponents.GUI_DONE, button -> onClose()));
         setInitialFocus(searchBox);
+    }
+
+    private void cycleGuiScale(boolean backwards) {
+        DebugGuiScaleOption.set(DebugGuiScaleOption.cycle(backwards));
+        minecraft.options.save();
+        guiScaleButton.setMessage(guiScaleMessage());
     }
 
     private void addProfileButton(DebugScreenProfile profile, int x, int y) {
