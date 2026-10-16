@@ -46,8 +46,12 @@ public final class DebugOptionsScreen extends Screen {
     private static final int FOOTER_HEIGHT = 33;
     private static final int ROW_WIDTH = 350;
     private static final int WARNING_COLOR = 0xDF5050;
-    /** Top of the header contents: 26.4 centres the 46-pixel title row + warning in the 61-pixel header. */
-    private static final int HEADER_TOP = 8;
+    private static final int TITLE_ROW_HEIGHT = 20;
+    private static final int HEADER_SPACING = 8;
+    private static final int LINE_HEIGHT = 9;
+    /** The list separators' two rows (26.4's {@code header_separator} and {@code footer_separator} textures). */
+    private static final int SEPARATOR_LIGHT = 0x33FFFFFF;
+    private static final int SEPARATOR_DARK = 0xBF000000;
     private static final int UNSELECTED_COLOR = 0xBABABA;
     private static final int OVERLAY_COLOR = 0xFFFF55;
     private static final int DISABLED_NAME_COLOR = 0x808080;
@@ -64,6 +68,12 @@ public final class DebugOptionsScreen extends Screen {
     private Button guiScaleButton;
     private OptionList optionList;
     private EditBox searchBox;
+    /** The header as 26.4's layouts place it, in GUI pixels; see {@link #arrangeHeader()}. */
+    private int headerTop;
+    private int titleX;
+    private int searchX;
+    private int warningMidX;
+    private List<FormattedText> warningLines = Collections.emptyList();
     @Nullable
     private Component pendingTooltip;
 
@@ -74,12 +84,9 @@ public final class DebugOptionsScreen extends Screen {
     @Override
     protected void init() {
         profileButtons.clear();
-        int thirdOfRow = ROW_WIDTH / 3;
-        int titleWidth = font.width(TITLE);
-        int headerRowWidth = thirdOfRow + 8 + titleWidth + 8 + thirdOfRow;
-        int headerRowLeft = width / 2 - headerRowWidth / 2;
+        arrangeHeader();
         String previousSearch = searchBox == null ? "" : searchBox.getValue();
-        searchBox = new SearchBox(font, headerRowLeft + thirdOfRow + 8 + titleWidth + 8, HEADER_TOP, thirdOfRow, 20, SEARCH);
+        searchBox = new SearchBox(font, searchX, headerTop, ROW_WIDTH / 3, TITLE_ROW_HEIGHT, SEARCH);
         searchBox.setValue(previousSearch);
 
         optionList = new OptionList(minecraft, width, height, HEADER_HEIGHT, height - FOOTER_HEIGHT);
@@ -109,6 +116,33 @@ public final class DebugOptionsScreen extends Screen {
         });
         addButton(new Button(x + 362, y, 60, 20, CommonComponents.GUI_DONE, button -> onClose()));
         setInitialFocus(searchBox);
+    }
+
+    /**
+     * Places the header the way 26.4's {@code HeaderAndFooterLayout} does. The title row (a third
+     * of the list's row width of nothing, the title, the search box a third wide, 8 pixels apart)
+     * and the warning are two rows of a column, 8 pixels apart, each centred in it; the column is
+     * centred in the header frame. Horizontal offsets truncate, vertical ones round half up, so
+     * this is not {@code width / 2 - size / 2}.
+     */
+    private void arrangeHeader() {
+        int thirdOfRow = ROW_WIDTH / 3;
+        int titleWidth = font.width(TITLE);
+        warningLines = font.split(WARNING, ROW_WIDTH);
+        int warningWidth = 0;
+        for (FormattedText line : warningLines) {
+            warningWidth = Math.max(warningWidth, font.width(line));
+        }
+        warningWidth = Math.min(ROW_WIDTH, warningWidth);
+        int titleRowWidth = thirdOfRow + HEADER_SPACING + titleWidth + HEADER_SPACING + thirdOfRow;
+        int columnWidth = Math.max(titleRowWidth, warningWidth);
+        int columnHeight = TITLE_ROW_HEIGHT + HEADER_SPACING + warningLines.size() * LINE_HEIGHT;
+        int columnLeft = (int) (0.5F * (Math.max(width, columnWidth) - columnWidth));
+        headerTop = Math.round(0.5F * (Math.max(HEADER_HEIGHT, columnHeight) - columnHeight));
+        int titleRowLeft = columnLeft + (int) (0.5F * (columnWidth - titleRowWidth));
+        titleX = titleRowLeft + thirdOfRow + HEADER_SPACING;
+        searchX = titleX + titleWidth + HEADER_SPACING;
+        warningMidX = columnLeft + (int) (0.5F * (columnWidth - warningWidth)) + warningWidth / 2;
     }
 
     private void cycleGuiScale(boolean backwards) {
@@ -155,15 +189,13 @@ public final class DebugOptionsScreen extends Screen {
         renderBackground(poseStack);
         optionList.render(poseStack, mouseX, mouseY, partialTick);
 
-        int thirdOfRow = ROW_WIDTH / 3;
-        int titleWidth = font.width(TITLE);
-        int titleX = width / 2 - (thirdOfRow + 8 + titleWidth + 8 + thirdOfRow) / 2 + thirdOfRow + 8;
-        font.drawShadow(poseStack, TITLE, titleX, HEADER_TOP + 6, 0xFFFFFF);
+        // The title is a 9-pixel-high string centred (rounded up) in the 20-pixel title row.
+        font.drawShadow(poseStack, TITLE, titleX, headerTop + Math.round(0.5F * (TITLE_ROW_HEIGHT - LINE_HEIGHT)), 0xFFFFFF);
         searchBox.render(poseStack, mouseX, mouseY, partialTick);
-        int lineY = HEADER_TOP + 20 + 8;
-        for (FormattedText line : font.split(WARNING, ROW_WIDTH)) {
-            font.drawShadow(poseStack, line, width / 2 - font.width(line) / 2, lineY, WARNING_COLOR);
-            lineY += 9;
+        int lineY = headerTop + TITLE_ROW_HEIGHT + HEADER_SPACING;
+        for (FormattedText line : warningLines) {
+            font.drawShadow(poseStack, line, warningMidX - font.width(line) / 2, lineY, WARNING_COLOR);
+            lineY += LINE_HEIGHT;
         }
 
         super.render(poseStack, mouseX, mouseY, partialTick);
@@ -191,6 +223,7 @@ public final class DebugOptionsScreen extends Screen {
 
     private final class OptionList extends ContainerObjectSelectionList<AbstractOptionEntry> {
         private static final int ITEM_HEIGHT = 20;
+        private static final int SCROLLBAR_WIDTH = 6;
 
         OptionList(Minecraft minecraft, int width, int height, int top, int bottom) {
             super(minecraft, width, height, top, bottom, ITEM_HEIGHT);
@@ -203,7 +236,8 @@ public final class DebugOptionsScreen extends Screen {
 
         @Override
         protected int getScrollbarPosition() {
-            return width / 2 + ROW_WIDTH / 2 + 10;
+            // 26.4: the row's right edge, the 6-pixel scrollbar's width and 2 pixels.
+            return width / 2 - ROW_WIDTH / 2 + ROW_WIDTH + SCROLLBAR_WIDTH + 2;
         }
 
         /**
@@ -219,11 +253,17 @@ public final class DebugOptionsScreen extends Screen {
             renderList(poseStack, getRowLeft(), y0 + 4 - (int) getScrollAmount(), mouseX, mouseY, partialTick);
             GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
+            // 26.4's header and footer separators, outside the list: a light row, then a dark one.
+            GuiComponent.fill(poseStack, 0, y0 - 2, width, y0 - 1, SEPARATOR_LIGHT);
+            GuiComponent.fill(poseStack, 0, y0 - 1, width, y0, SEPARATOR_DARK);
+            GuiComponent.fill(poseStack, 0, y1, width, y1 + 1, SEPARATOR_DARK);
+            GuiComponent.fill(poseStack, 0, y1 + 1, width, y1 + 2, SEPARATOR_LIGHT);
+
             int maxScroll = Math.max(0, getMaxPosition() - (y1 - y0 - 4));
             if (maxScroll > 0) {
                 int left = getScrollbarPosition();
                 int right = left + 6;
-                int thumbHeight = Mth.clamp((y1 - y0) * (y1 - y0) / getMaxPosition(), 32, y1 - y0 - 8);
+                int thumbHeight = Mth.clamp((y1 - y0) * (y1 - y0) / (getMaxPosition() + 4), 32, y1 - y0 - 8);
                 int thumbTop = Math.max(y0, (int) getScrollAmount() * (y1 - y0 - thumbHeight) / maxScroll + y0);
                 GuiComponent.fill(poseStack, left, y0, right, y1, 0xFF000000);
                 GuiComponent.fill(poseStack, left, thumbTop, right, thumbTop + thumbHeight, 0xFF808080);
