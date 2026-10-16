@@ -17,6 +17,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.FrameTimer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -240,16 +241,35 @@ public final class DebugScreenRenderer {
             }
         }
         if (minecraft.options.renderFpsChart) {
-            // 1.16.1's charts: 60 high plus their min/avg/max line, fps left, tps right with a server.
+            // 1.16.1's charts: fps left, tps right with a server, each at most 240 wide. The panel is
+            // 60 high plus its min/avg/max line, but a bar is as tall as its frame time demands, so a
+            // slow frame reaches far above the panel.
             int chartWidth = Math.min(width / 2, 240);
-            if (column.overlaps(0, height - 69, chartWidth, height)) {
+            int fpsTop = height - Math.max(69, tallestBar(minecraft.getFrameTimer(), chartWidth, 30, 60) - 1);
+            if (column.overlaps(0, fpsTop, chartWidth, height)) {
                 return true;
             }
-            if (minecraft.getSingleplayerServer() != null && column.overlaps(width - chartWidth, height - 69, width, height)) {
-                return true;
+            IntegratedServer server = minecraft.getSingleplayerServer();
+            if (server != null) {
+                int tpsTop = height - Math.max(69, tallestBar(server.getFrameTimer(), chartWidth, 60, 20) - 1);
+                if (column.overlaps(width - chartWidth, tpsTop, width, height)) {
+                    return true;
+                }
             }
         }
         return false;
+    }
+
+    /** The tallest bar {@code DebugScreenOverlay.drawChart} draws for the newest {@code samples} frames. */
+    private static int tallestBar(FrameTimer frameTimer, int samples, int scale, int ticksPerSecond) {
+        long[] log = frameTimer.getLog();
+        int skipped = Math.max(0, log.length - samples);
+        int tallest = 0;
+        for (int index = frameTimer.wrapIndex(frameTimer.getLogStart() + skipped); index != frameTimer.getLogEnd();
+                index = frameTimer.wrapIndex(index + 1)) {
+            tallest = Math.max(tallest, frameTimer.scaleSampleTo(log[index], scale, ticksPerSecond));
+        }
+        return tallest;
     }
 
     /**
