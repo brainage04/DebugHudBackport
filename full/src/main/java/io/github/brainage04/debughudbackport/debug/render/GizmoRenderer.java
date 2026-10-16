@@ -22,9 +22,6 @@ import org.lwjgl.opengl.GL11;
 public final class GizmoRenderer {
     /** 26.4's line shader pulls lines 1/256 towards the camera so they win against faces they lie on. */
     private static final float VIEW_SHRINK = 1.0F - 1.0F / 256.0F;
-    /** A fogged line is cut into pieces this long, at most {@link #MAX_FOG_PIECES} of them. */
-    private static final float FOG_PIECE_LENGTH = 4.0F;
-    private static final int MAX_FOG_PIECES = 128;
     private static final float NEAR_CLIP = -0.05F;
     private static final int FULL_BRIGHT = 0xF000F0;
 
@@ -123,7 +120,9 @@ public final class GizmoRenderer {
             return;
         }
         colorState(onTop, group.opaque);
-        projector.beginScreenSpace();
+        // LevelRenderer leaves flat shading on, which would give each quad its last vertex's colour.
+        RenderSystem.shadeModel(GL11.GL_SMOOTH);
+        projector.beginLineSpace();
         BufferBuilder builder = Tesselator.getInstance().getBuilder();
         builder.begin(GL11.GL_QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (Primitives.Line line : group.lines) {
@@ -131,6 +130,7 @@ public final class GizmoRenderer {
         }
         Tesselator.getInstance().end();
         projector.endScreenSpace();
+        RenderSystem.shadeModel(GL11.GL_FLAT);
     }
 
     private static void drawPoints(Primitives.Group group, Projector projector, boolean onTop) {
@@ -190,6 +190,9 @@ public final class GizmoRenderer {
         private final float screenWidth;
         private final float screenHeight;
         final GizmoFog fog;
+        /** The projection's x and y scales: view-space offsets to clip-space offsets. */
+        private final float projectionX;
+        private final float projectionY;
 
         Projector(Matrix4f modelView, Matrix4f projection, Vec3 camera, float screenWidth, float screenHeight, GizmoFog fog) {
             this.modelView = modelView;
@@ -198,12 +201,33 @@ public final class GizmoRenderer {
             this.screenWidth = screenWidth;
             this.screenHeight = screenHeight;
             this.fog = fog;
+            Vector4f xAxis = new Vector4f(1.0F, 0.0F, 0.0F, 0.0F);
+            xAxis.transform(projection);
+            Vector4f yAxis = new Vector4f(0.0F, 1.0F, 0.0F, 0.0F);
+            yAxis.transform(projection);
+            this.projectionX = xAxis.x();
+            this.projectionY = yAxis.y();
         }
 
         void beginScreenSpace() {
             RenderSystem.matrixMode(GL11.GL_PROJECTION);
             RenderSystem.pushMatrix();
             RenderSystem.loadIdentity();
+            RenderSystem.matrixMode(GL11.GL_MODELVIEW);
+            RenderSystem.pushMatrix();
+            RenderSystem.loadIdentity();
+        }
+
+        /**
+         * Lines are drawn in view space with the world projection, so the hardware interpolates
+         * their colours (the fog) perspective-correct along them, as it does 26.4's distance
+         * varyings. Points are flat and use {@link #beginScreenSpace()}.
+         */
+        void beginLineSpace() {
+            RenderSystem.matrixMode(GL11.GL_PROJECTION);
+            RenderSystem.pushMatrix();
+            RenderSystem.loadIdentity();
+            RenderSystem.multMatrix(projection);
             RenderSystem.matrixMode(GL11.GL_MODELVIEW);
             RenderSystem.pushMatrix();
             RenderSystem.loadIdentity();
@@ -232,10 +256,11 @@ public final class GizmoRenderer {
 
         /**
          * Draws a line as 26.4's line shader does, but with the fog of its fragments worked out
-         * here. The shader fogs by the two distances of each vertex interpolated along the line, so
-         * a chunk border guide whose clipped ends are both far away is fogged along its whole
-         * length, even where it passes the camera. A line whose fog changes along it is cut into
-         * pieces short enough for the colours at their ends to follow the fog ramps.
+         * here. The shader fogs by the two distances of each vertex, interpolated along the line
+         * perspective-correct, so a chunk border guide whose clipped ends are both far away is
+         * fogged along its whole length, even where it passes the camera. The line is cut where
+         * the fog ramps start, end or cross, so that the colours at the cuts (interpolated by
+         * the hardware, perspective-correct, in view space) give the same fog everywhere.
          */
         void line(BufferBuilder builder, Vec3 start, Vec3 end, int color, float width) {
             float startX = (float) (start.x - camera.x);
@@ -281,19 +306,12 @@ public final class GizmoRenderer {
             float startCylindrical = GizmoFog.cylindricalDistance(startX, startY, startZ);
             float endSpherical = GizmoFog.sphericalDistance(endX, endY, endZ);
             float endCylindrical = GizmoFog.cylindricalDistance(endX, endY, endZ);
-            int pieces = 1;
-            if (!fog.isConstantBetween(startSpherical, startCylindrical, endSpherical, endCylindrical)) {
-                float dx = endX - startX;
-                float dy = endY - startY;
-                float dz = endZ - startZ;
-                float length = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-                pieces = Math.max(1, Math.min(MAX_FOG_PIECES, (int) Math.ceil(length / FOG_PIECE_LENGTH)));
-            }
+            float[] splits = fog.splitPoints(startSpherical, startCylindrical, endSpherical, endCylindrical);
             Vector4f previousView = startView;
             int previousColor = fog.apply(color, fog.value(startSpherical, startCylindrical));
-            for (int piece = 1; piece <= pieces; piece++) {
-                float t = (float) piece / pieces;
-                Vector4f nextView = piece == pieces
+            for (int split = 1; split < splits.length; split++) {
+                float t = splits[split];
+                Vector4f nextView = split == splits.length - 1
                         ? endView
                         : new Vector4f(
                                 startView.x() + (endView.x() - startView.x()) * t,
@@ -311,17 +329,26 @@ public final class GizmoRenderer {
             }
         }
 
-        /** One quad of a line, {@code width} window pixels wide, from view-space {@code startView} to {@code endView}. */
+        /**
+         * One quad of a line, {@code width} window pixels wide, from view-space {@code startView} to
+         * {@code endView}. The corners are the ends moved sideways in the view plane by the clip-space
+         * offset 26.4's shader applies (a screen-space offset times w), so they keep the ends' depth
+         * and w and the hardware interpolates perspective-correct.
+         */
         private void lineSegment(
                 BufferBuilder builder, Vector4f startView, Vector4f endView, int startColor, int endColor, float width) {
+            float startX = startView.x() * VIEW_SHRINK;
+            float startY = startView.y() * VIEW_SHRINK;
+            float startZ = startView.z() * VIEW_SHRINK;
+            float endX = endView.x() * VIEW_SHRINK;
+            float endY = endView.y() * VIEW_SHRINK;
+            float endZ = endView.z() * VIEW_SHRINK;
             Vector4f startClip = toClip(startView, true);
             Vector4f endClip = toClip(endView, true);
             float x0 = startClip.x() / startClip.w();
             float y0 = startClip.y() / startClip.w();
-            float z0 = startClip.z() / startClip.w();
             float x1 = endClip.x() / endClip.w();
             float y1 = endClip.y() / endClip.w();
-            float z1 = endClip.z() / endClip.w();
             float dx = (x1 - x0) * screenWidth;
             float dy = (y1 - y0) * screenHeight;
             float length = (float) Math.sqrt(dx * dx + dy * dy);
@@ -334,10 +361,20 @@ public final class GizmoRenderer {
                 offsetX = -offsetX;
                 offsetY = -offsetY;
             }
-            ndcVertex(builder, x0 + offsetX, y0 + offsetY, z0, startColor);
-            ndcVertex(builder, x0 - offsetX, y0 - offsetY, z0, startColor);
-            ndcVertex(builder, x1 - offsetX, y1 - offsetY, z1, endColor);
-            ndcVertex(builder, x1 + offsetX, y1 + offsetY, z1, endColor);
+            float startOffsetX = offsetX * startClip.w() / projectionX;
+            float startOffsetY = offsetY * startClip.w() / projectionY;
+            float endOffsetX = offsetX * endClip.w() / projectionX;
+            float endOffsetY = offsetY * endClip.w() / projectionY;
+            viewVertex(builder, startX + startOffsetX, startY + startOffsetY, startZ, startColor);
+            viewVertex(builder, startX - startOffsetX, startY - startOffsetY, startZ, startColor);
+            viewVertex(builder, endX - endOffsetX, endY - endOffsetY, endZ, endColor);
+            viewVertex(builder, endX + endOffsetX, endY + endOffsetY, endZ, endColor);
+        }
+
+        private static void viewVertex(BufferBuilder builder, float x, float y, float z, int color) {
+            builder.vertex(x, y, z)
+                    .color(Argb.red(color), Argb.green(color), Argb.blue(color), Argb.alpha(color))
+                    .endVertex();
         }
 
         void point(BufferBuilder builder, Vec3 pos, int color, float size) {

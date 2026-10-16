@@ -50,6 +50,49 @@
       "alwaysOn": ["minecraft:chunk_borders"]
     },
     {
+      "name": "chunk_borders_blindness_y64",
+      "pose": [0.5, 64.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"],
+      "commands": ["effect give @s blindness 60 0 true"],
+      "cleanup": ["effect clear @s"]
+    },
+    {
+      "name": "chunk_borders_blindness_y128",
+      "pose": [0.5, 128.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"],
+      "commands": ["effect give @s blindness 60 0 true"],
+      "cleanup": ["effect clear @s"]
+    },
+    {
+      "name": "chunk_borders_water",
+      "pose": [0.5, 80.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"],
+      "commands": ["fill -6 74 -6 6 90 6 minecraft:water"],
+      "cleanup": ["fill -6 74 -6 6 90 6 minecraft:air"]
+    },
+    {
+      "name": "chunk_borders_lava",
+      "pose": [0.5, 80.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"],
+      "commands": ["fill -6 74 -6 6 90 6 minecraft:lava"],
+      "cleanup": ["fill -6 74 -6 6 90 6 minecraft:air"]
+    },
+    {
+      "name": "chunk_borders_rain",
+      "pose": [0.5, 128.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"],
+      "settle": 8,
+      "commands": ["weather rain 1000"],
+      "cleanup": ["weather clear 1000"]
+    },
+    {
+      "name": "chunk_borders_nether",
+      "dimension": "minecraft:the_nether",
+      "pose": [0.5, 64.0, 0.5, 45.0, 10.0],
+      "settle": 8,
+      "alwaysOn": ["minecraft:chunk_borders"]
+    },
+    {
       "name": "chunk_section_octree",
       "pose": [0.5, 9.5, -7.0, 0.0, 20.0],
       "alwaysOn": ["minecraft:chunk_section_octree"]

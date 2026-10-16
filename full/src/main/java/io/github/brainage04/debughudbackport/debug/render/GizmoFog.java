@@ -1,5 +1,6 @@
 package io.github.brainage04.debughudbackport.debug.render;
 
+import java.util.Arrays;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -147,16 +148,56 @@ final class GizmoFog {
                 linear(cylindricalDistance, renderDistanceStart, renderDistanceEnd));
     }
 
-    /** Whether the fog is the same at every point of a line whose ends have these distances (both ramps fully off or fully on). */
-    boolean isConstantBetween(float sphericalStart, float cylindricalStart, float sphericalEnd, float cylindricalEnd) {
-        return isRampConstant(linear(sphericalStart, environmentalStart, environmentalEnd), linear(sphericalEnd, environmentalStart, environmentalEnd))
-                && isRampConstant(
-                        linear(cylindricalStart, renderDistanceStart, renderDistanceEnd),
-                        linear(cylindricalEnd, renderDistanceStart, renderDistanceEnd));
+    /**
+     * Where along a line (0 at its start, 1 at its end) the fog stops being linear, given the two
+     * distances at its ends, which are interpolated linearly along it: where either ramp starts or
+     * ends, and where the two ramps cross. Between consecutive values the fog is a straight line in
+     * the parameter, so colours worked out at them are exact. Starts with 0 and ends with 1.
+     */
+    float[] splitPoints(float sphericalStart, float cylindricalStart, float sphericalEnd, float cylindricalEnd) {
+        float[] candidates = new float[6];
+        int count = 0;
+        count = addRampEdges(candidates, count, sphericalStart, sphericalEnd, environmentalStart, environmentalEnd);
+        count = addRampEdges(candidates, count, cylindricalStart, cylindricalEnd, renderDistanceStart, renderDistanceEnd);
+        float[] points = new float[count + 2];
+        System.arraycopy(candidates, 0, points, 1, count);
+        points[count + 1] = 1.0F;
+        Arrays.sort(points);
+        // The ramps can cross inside a stretch where both are linear; split there too.
+        float[] result = new float[points.length * 2];
+        int resultCount = 0;
+        for (int i = 0; i < points.length; i++) {
+            if (i > 0) {
+                float a = points[i - 1];
+                float b = points[i];
+                float differenceA = rampDifference(a, sphericalStart, cylindricalStart, sphericalEnd, cylindricalEnd);
+                float differenceB = rampDifference(b, sphericalStart, cylindricalStart, sphericalEnd, cylindricalEnd);
+                if (differenceA * differenceB < 0.0F) {
+                    result[resultCount++] = a + (b - a) * differenceA / (differenceA - differenceB);
+                }
+            }
+            result[resultCount++] = points[i];
+        }
+        return Arrays.copyOf(result, resultCount);
     }
 
-    private static boolean isRampConstant(float start, float end) {
-        return start == end && (start == 0.0F || start == 1.0F);
+    private static int addRampEdges(float[] into, int count, float distanceStart, float distanceEnd, float rampStart, float rampEnd) {
+        if (distanceStart == distanceEnd) {
+            return count;
+        }
+        for (float edge : new float[] {rampStart, rampEnd}) {
+            float t = (edge - distanceStart) / (distanceEnd - distanceStart);
+            if (t > 0.0F && t < 1.0F) {
+                into[count++] = t;
+            }
+        }
+        return count;
+    }
+
+    /** The environmental ramp's fog minus the render distance ramp's at parameter {@code t} along a line. */
+    private float rampDifference(float t, float sphericalStart, float cylindricalStart, float sphericalEnd, float cylindricalEnd) {
+        return linear(sphericalStart + (sphericalEnd - sphericalStart) * t, environmentalStart, environmentalEnd)
+                - linear(cylindricalStart + (cylindricalEnd - cylindricalStart) * t, renderDistanceStart, renderDistanceEnd);
     }
 
     private static float linear(float distance, float start, float end) {

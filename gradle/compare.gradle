@@ -360,6 +360,7 @@ tasks.register('compareWithSnapshot') {
 				def poses = both { name ->
 					send(name, "run /gamemode ${sc.gamemode}")
 					send(name, "run /execute in ${sc.dimension} run tp @s ${pose.join(' ')}")
+					(sc.commands ?: []).each { command -> send(name, "run /${command}") }
 					setState(name, sc, false)
 					null
 				}
@@ -383,6 +384,7 @@ tasks.register('compareWithSnapshot') {
 				if (poseDiffers) {
 					warnings << "${sc.name}: the cameras differ (full ${where[0]}, snapshot ${where[1]})".toString()
 				}
+				both { name -> (sc.cleanup ?: []).each { command -> send(name, "run /${command}") } }
 				timeline << [name: sc.name, start: segmentStart, end: now()]
 				results << [scenario: sc, dir: dir, poseFull: where[0], poseSnapshot: where[1]]
 			}
