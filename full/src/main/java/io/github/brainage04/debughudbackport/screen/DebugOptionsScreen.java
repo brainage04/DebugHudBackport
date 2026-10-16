@@ -196,6 +196,11 @@ public final class DebugOptionsScreen extends Screen {
         searchBox.tick();
     }
 
+    /** Re-reads every row's status, after a debug key such as F3+B changed an entry behind the screen's back. */
+    public void refreshRows() {
+        optionList.refreshEntries();
+    }
+
     @Override
     public void removed() {
         // F3 is usually released while this screen is open, and vanilla only clears its

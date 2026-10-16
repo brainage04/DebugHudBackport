@@ -3,24 +3,32 @@ package io.github.brainage04.debughudbackport.mixin;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.brainage04.debughudbackport.DebugHudBackportClient;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntries;
+import io.github.brainage04.debughudbackport.input.DebugModifier;
+import io.github.brainage04.debughudbackport.input.ScreenDebugKeys;
+import io.github.brainage04.debughudbackport.screen.DebugOptionsScreen;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.TranslatableComponent;
 import org.lwjgl.glfw.GLFW;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Adds 26.4's debug key combinations: F3+1 toggles the profiler chart, F3+2 the fps (and tps)
  * charts. F3+B and F3+G switch the entity_hitboxes and chunk_borders entries, as in 26.4, instead
  * of 1.16.1's own hitboxes and chunk borders. Shift+F3 and Alt+F3 keep working. F3+F6 opens the
- * debug options screen ({@link KeyboardHandlerDebugOptionsMixin}).
+ * debug options screen ({@link KeyboardHandlerDebugOptionsMixin}). The combinations 26.4 also runs
+ * over screens do so here too.
  */
 @Mixin(KeyboardHandler.class)
 public abstract class KeyboardHandlerMixin {
@@ -30,6 +38,12 @@ public abstract class KeyboardHandlerMixin {
 
     @Shadow
     protected abstract void debugFeedbackTranslated(String key, Object... args);
+
+    @Shadow
+    protected abstract boolean handleDebugKeys(int key);
+
+    @Shadow
+    private boolean handledDebugKey;
 
     @Inject(method = "handleDebugKeys", at = @At("HEAD"), cancellable = true)
     private void debughudbackport$handleNewDebugKeys(int key, CallbackInfoReturnable<Boolean> cir) {
@@ -69,6 +83,97 @@ public abstract class KeyboardHandlerMixin {
                 break;
             default:
                 break;
+        }
+    }
+
+    /**
+     * 26.4 hands every key an open screen does not consume on to its debug keys while F3 is held
+     * (the {@link DebugModifier}, which opening a screen clears);
+     * vanilla 1.16.1 does so only with no screen open. This runs at the point where vanilla's
+     * {@code keyPress} decides whether a screen lets the key through to the game (the one read of
+     * {@code passEvents}), so it sees the keys the screen did not consume, and takes the F3
+     * combinations 26.4 runs over screens: reload chunks, hitboxes, clear chat, chunk borders,
+     * advanced tooltips, recreate command, copy location, spectate, pause on lost focus, reload
+     * resource packs, and F3+1 and F3+2. (F3+F6 is {@link KeyboardHandlerDebugOptionsMixin}.)
+     * F3+F4 (26.4 opens its game mode switcher only with no screen) and F3+Esc, which 26.4 reads
+     * only on the pause screen it opens itself, stay as in 1.16.1, and so do F3+F and F3+Q, which
+     * 26.4 no longer has. The rows of the debug options screen are refreshed after each handled
+     * combination, as 26.4 does.
+     *
+     * <p>1.16.1's handlers assume a player; 26.4's answer the same keys with no world (the title
+     * screen) by doing nothing, or, for F3+N, by reporting that the player may not switch game mode.
+     */
+    @Inject(
+            method = "keyPress",
+            at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/Screen;passEvents:Z", opcode = Opcodes.GETFIELD),
+            cancellable = true)
+    private void debughudbackport$debugKeysOverScreens(long window, int key, int scancode, int action, int mods, CallbackInfo ci) {
+        Screen screen = minecraft.screen;
+        if (screen == null) {
+            return;
+        }
+        if (action == GLFW.GLFW_RELEASE) {
+            // Vanilla ends an F3 combination on the F3 release only with no screen open (or one that
+            // passes events on); over any other screen the flag would be left set and swallow the
+            // next plain F3 press.
+            if (key == GLFW.GLFW_KEY_F3 && !screen.passEvents) {
+                handledDebugKey = false;
+            }
+            return;
+        }
+        if (key == GLFW.GLFW_KEY_F3 || !DebugModifier.isDown() || !debughudbackport$handleOverScreen(key)) {
+            return;
+        }
+        handledDebugKey = true;
+        if (screen instanceof DebugOptionsScreen) {
+            ((DebugOptionsScreen) screen).refreshRows();
+        }
+        // As vanilla does for a handled F3 combination: the key is not also pressed in the game.
+        KeyMapping.set(InputConstants.getKey(key, scancode), false);
+        ci.cancel();
+    }
+
+    /**
+     * While F3 is held, no character reaches an open screen: a combination typed into a text field
+     * (the debug options search box) must not also type its letter. 26.4 run on X11 types nothing
+     * at all while F3 is held, combination or not, and so does this. Only screens are affected;
+     * with no screen vanilla ignores characters anyway.
+     */
+    @Inject(method = "charTyped", at = @At("HEAD"), cancellable = true)
+    private void debughudbackport$dropCharactersWhileF3IsHeld(long window, int codepoint, int mods, CallbackInfo ci) {
+        if (minecraft.screen != null && InputConstants.isKeyDown(window, GLFW.GLFW_KEY_F3)) {
+            ci.cancel();
+        }
+    }
+
+    /** Runs the debug key as 26.4 does over a screen; false when 26.4 does not handle it there. The keys are those of {@link ScreenDebugKeys}. */
+    private boolean debughudbackport$handleOverScreen(int key) {
+        switch (key) {
+            case GLFW.GLFW_KEY_A:
+            case GLFW.GLFW_KEY_B:
+            case GLFW.GLFW_KEY_D:
+            case GLFW.GLFW_KEY_G:
+            case GLFW.GLFW_KEY_H:
+            case GLFW.GLFW_KEY_P:
+            case GLFW.GLFW_KEY_T:
+            case GLFW.GLFW_KEY_1:
+            case GLFW.GLFW_KEY_2:
+                return handleDebugKeys(key);
+            case GLFW.GLFW_KEY_C:
+                return minecraft.player != null && handleDebugKeys(key);
+            case GLFW.GLFW_KEY_I:
+                if (minecraft.player != null) {
+                    handleDebugKeys(key);
+                }
+                return true;
+            case GLFW.GLFW_KEY_N:
+                if (minecraft.player == null) {
+                    debugFeedbackTranslated("debug.creative_spectator.error");
+                    return true;
+                }
+                return handleDebugKeys(key);
+            default:
+                return false;
         }
     }
 

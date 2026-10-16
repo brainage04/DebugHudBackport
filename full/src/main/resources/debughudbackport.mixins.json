@@ -4,11 +4,13 @@
 	"package": "io.github.brainage04.debughudbackport.mixin",
 	"compatibilityLevel": "JAVA_8",
 	"client": [
+		"AbstractContainerScreenMixin",
 		"GameRendererMixin",
 		"GuiMixin",
 		"KeyboardHandlerAccessor",
 		"KeyboardHandlerDebugOptionsMixin",
 		"KeyboardHandlerMixin",
+		"KeyMappingMixin",
 		"LevelChunkMixin",
 		"LevelRendererMixin",
 		"LoadingOverlayMixin",
