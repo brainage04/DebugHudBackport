@@ -40,6 +40,12 @@ public final class HeightMapRenderer implements DebugRenderer {
             for (int chunkZ = -2; chunkZ <= 2; chunkZ++) {
                 ChunkAccess chunk = level.getChunk(playerPos.offset(chunkX * 16, 0, chunkZ * 16));
                 if (primedChunks.add(chunk)) {
+                    // Priming only writes columns that still have a qualifying block, so a column
+                    // emptied since the last priming would keep its old height: start from zero.
+                    for (Heightmap.Types type : CLIENT_ONLY_IN_26_4) {
+                        Heightmap heightmap = chunk.getOrCreateHeightmapUnprimed(type);
+                        heightmap.setRawData(new long[heightmap.getRawData().length]);
+                    }
                     Heightmap.primeHeightmaps(chunk, CLIENT_ONLY_IN_26_4);
                 }
                 for (Map.Entry<Heightmap.Types, Heightmap> heightmapEntry : chunk.getHeightmaps()) {
