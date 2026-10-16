@@ -49,11 +49,12 @@ public final class DebugScreenRenderer {
      * @param chunkCaching how the client and server chunks handed to entries are looked up.
      *     {@link InfoParity#MODERN} looks the client chunk up every frame and retries the server
      *     chunk until it loads. {@link InfoParity#VANILLA} reads vanilla 1.16.1's own F3 cache
-     *     ({@link VanillaChunkCache}): both are fetched once per chunk position (a dimension change
+     *     ({@link VanillaOverlay}): both are fetched once per chunk position (a dimension change
      *     at the same chunk keeps them), only while full debug info is shown, the server chunk falls
      *     back to the client chunk without an integrated server, and vanilla empties it itself.
      *     {@link InfoParity#VANILLA} also hands the screen to vanilla's own F3 text when the
-     *     groups would not fit ({@link #useVanillaLayout}).
+     *     groups would not fit ({@link #useVanillaLayout}), and shows the lines other mods add to
+     *     vanilla's F3 lists in their own group ({@link VanillaOverlay#debughudbackport$unaccountedLines}).
      */
     public DebugScreenRenderer(
             Minecraft minecraft, DebugEntrySelection entries, Supplier<List<String>> helpLines, InfoParity chunkCaching) {
@@ -70,7 +71,7 @@ public final class DebugScreenRenderer {
      * @param vanillaCache vanilla's F3 chunk cache; required for {@link InfoParity#VANILLA}, which
      *     is only drawn from the debug overlay, and unused otherwise
      */
-    public boolean render(PoseStack poseStack, @Nullable VanillaChunkCache vanillaCache) {
+    public boolean render(PoseStack poseStack, @Nullable VanillaOverlay vanillaCache) {
         List<ResourceLocation> visibleEntries = entries.getCurrentlyEnabled();
         if (visibleEntries.isEmpty()) {
             clearColumnCache();
@@ -83,6 +84,16 @@ public final class DebugScreenRenderer {
 
         minecraft.getProfiler().push("debug");
         updateChunkCache(vanillaCache);
+
+        // The lines other mods add to vanilla's F3 lists; they go in a group of their own, as they are.
+        List<String> modLines = null;
+        if (chunkCaching == InfoParity.VANILLA) {
+            modLines = vanillaCache.debughudbackport$unaccountedLines(poseStack);
+            if (modLines == null) {
+                minecraft.getProfiler().pop();
+                return false;
+            }
+        }
 
         DebugGroupContents leftPriority = new DebugGroupContents(DebugGroups.PRIORITY);
         DebugGroupContents rightPriority = new DebugGroupContents(DebugGroups.PRIORITY);
@@ -139,6 +150,10 @@ public final class DebugScreenRenderer {
             if (entry != null) {
                 entry.display(displayer, level, client, server);
             }
+        }
+
+        if (modLines != null && !modLines.isEmpty()) {
+            displayer.addToGroup(DebugGroups.MODS, modLines);
         }
 
         // The titleless miscellaneous group always goes after the titled ones.
@@ -321,7 +336,7 @@ public final class DebugScreenRenderer {
         vanillaLayout = false;
     }
 
-    private void updateChunkCache(@Nullable VanillaChunkCache vanillaCache) {
+    private void updateChunkCache(@Nullable VanillaOverlay vanillaCache) {
         Entity camera = minecraft.getCameraEntity();
         ChunkPos chunkPos = camera == null ? null : new ChunkPos(camera.blockPosition());
         if (chunkCaching == InfoParity.VANILLA) {

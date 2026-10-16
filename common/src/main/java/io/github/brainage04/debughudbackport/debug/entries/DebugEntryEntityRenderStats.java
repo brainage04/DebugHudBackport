@@ -4,13 +4,17 @@ import io.github.brainage04.debughudbackport.debug.DebugGroups;
 import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.InfoParity;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 public final class DebugEntryEntityRenderStats implements DebugScreenEntry {
+    /** Vanilla's {@code E: rendered/total, B: culled}. */
+    private static final Pattern STATISTICS = Pattern.compile("^E: (\\d+)/(\\d+), B: (\\d+)$");
+
     private final InfoParity parity;
 
     /** {@link InfoParity#VANILLA} adds 1.16.1's culled entity count ({@code B:} on its {@code E:} line). */
@@ -25,15 +29,21 @@ public final class DebugEntryEntityRenderStats implements DebugScreenEntry {
             @Nullable LevelChunk clientChunk,
             @Nullable LevelChunk serverChunk) {
         Minecraft minecraft = Minecraft.getInstance();
-        ClientLevel level = minecraft.level;
-        if (level == null) {
+        if (minecraft.level == null) {
             return;
         }
-        int rendered = minecraft.levelRenderer.renderedEntities;
-        int total = level.getEntityCount();
+        // The string vanilla's F3 prints on its E: line, so a mod that changes the counting shows through.
+        String statistics = minecraft.levelRenderer.getEntityStatistics();
+        Matcher matcher = STATISTICS.matcher(statistics);
+        if (!matcher.matches()) {
+            displayer.addToGroup(DebugGroups.MISC, statistics);
+            return;
+        }
+        int rendered = Integer.parseInt(matcher.group(1));
+        int total = Integer.parseInt(matcher.group(2));
         displayer.addFactToGroup(DebugGroups.MISC, "Entities", fact -> fact.value(rendered).text(" / ").value(total));
         if (parity == InfoParity.VANILLA) {
-            int culled = minecraft.levelRenderer.culledEntities;
+            int culled = Integer.parseInt(matcher.group(3));
             displayer.addFactToGroup(DebugGroups.MISC, "Culled Entities", fact -> fact.value(culled));
         }
     }

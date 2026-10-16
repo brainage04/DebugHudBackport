@@ -26,6 +26,8 @@ public final class DebugGroups {
             .withAccentColor(0xFF0000)
             .withPreferredColumn(DebugColumn.Side.RIGHT)
             .build();
+    /** Lines other mods add to vanilla's F3 text, which only the speedrun edition shows (as they are). */
+    public static final DebugGroup MODS = DebugGroup.titled("Mods").withAccentColor(0xAAAAAA).build();
     public static final DebugGroup HEIGHTMAP = DebugGroup.titled("Heightmap").withAccentColor(0x00AAFF).build();
     public static final DebugGroup CHUNK_GENERATION = DebugGroup.titled("Chunk Generation").withAccentColor(0x99FFAA).build();
     public static final DebugGroup SPAWN_COUNTS = DebugGroup.titled("Entity Spawn Counts").withAccentColor(0xFF4444).build();

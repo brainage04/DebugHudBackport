@@ -4,14 +4,28 @@ import io.github.brainage04.debughudbackport.debug.DebugGroups;
 import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.InfoParity;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
+/**
+ * Reads the numbers from {@code LevelRenderer.getChunkStatistics()}, the string vanilla's F3
+ * prints on its {@code C:} line, rather than from the fields behind it: a renderer mod that
+ * replaces the chunk renderer (Sodium) overrides that method, and its totals are the ones vanilla's
+ * F3 shows with the mod. A string of another shape is shown as it is.
+ */
 public final class DebugEntryChunkRenderStats implements DebugScreenEntry {
+    /**
+     * Vanilla's {@code C: rendered/total [(s) ]D: distance, pC: n, pU: n, aB: n}; the part from
+     * {@code D:} on is missing from a replacement's string, and its tail reads {@code null}
+     * until the chunk dispatcher exists.
+     */
+    private static final Pattern STATISTICS = Pattern.compile(
+            "^C: (\\d+)/(\\d+)(?: (\\(s\\)))?(?: D: (\\d+), (?:null|pC: (\\d+), pU: (\\d+), aB: (\\d+)))?$");
+
     private final InfoParity parity;
 
     /**
@@ -29,31 +43,37 @@ public final class DebugEntryChunkRenderStats implements DebugScreenEntry {
             @Nullable LevelChunk clientChunk,
             @Nullable LevelChunk serverChunk) {
         Minecraft minecraft = Minecraft.getInstance();
-        LevelRenderer renderer = minecraft.levelRenderer;
-        if (renderer.viewArea == null) {
+        if (minecraft.levelRenderer.viewArea == null) {
             return;
         }
-        int rendered = renderer.countRenderedChunks();
-        int total = renderer.viewArea.chunks.length;
-        boolean smartCull = parity == InfoParity.VANILLA && minecraft.smartCull;
+        String statistics = minecraft.levelRenderer.getChunkStatistics();
+        Matcher matcher = STATISTICS.matcher(statistics);
+        if (!matcher.matches()) {
+            displayer.addToGroup(DebugGroups.CHUNK_RENDERING, statistics);
+            return;
+        }
+        String rendered = matcher.group(1);
+        String total = matcher.group(2);
+        boolean smartCull = parity == InfoParity.VANILLA && matcher.group(3) != null;
         displayer.addFactToGroup(DebugGroups.CHUNK_RENDERING, "Chunk Sections", fact -> {
-            fact.value(rendered).text(" / ").value(total);
+            fact.value(Integer.parseInt(rendered)).text(" / ").value(Integer.parseInt(total));
             if (smartCull) {
                 fact.text(" ").value("(s)");
             }
         });
-        int viewDistance = renderer.lastViewDistance;
-        displayer.addFactToGroup(DebugGroups.CHUNK_RENDERING, "View Distance", fact -> fact.value(viewDistance));
-        ChunkRenderDispatcher dispatcher = renderer.chunkRenderDispatcher;
-        if (dispatcher != null) {
-            int queued = dispatcher.toBatchCount;
-            int availableBuffers = dispatcher.freeBufferCount;
-            displayer.addFactToGroup(DebugGroups.CHUNK_RENDERING, "Queued", fact -> fact.value(queued));
+        String viewDistance = matcher.group(4);
+        if (viewDistance != null) {
+            displayer.addFactToGroup(DebugGroups.CHUNK_RENDERING, "View Distance", fact -> fact.value(Integer.parseInt(viewDistance)));
+        }
+        String queued = matcher.group(5);
+        if (queued != null) {
+            displayer.addFactToGroup(DebugGroups.CHUNK_RENDERING, "Queued", fact -> fact.value(Integer.parseInt(queued)));
             if (parity == InfoParity.VANILLA) {
-                int uploads = dispatcher.toUpload.size();
-                displayer.addFactToGroup(DebugGroups.CHUNK_RENDERING, "Uploads", fact -> fact.value(uploads));
+                String uploads = matcher.group(6);
+                displayer.addFactToGroup(DebugGroups.CHUNK_RENDERING, "Uploads", fact -> fact.value(Integer.parseInt(uploads)));
             }
-            displayer.addFactToGroup(DebugGroups.CHUNK_RENDERING, "Avail Buffers", fact -> fact.value(availableBuffers));
+            String availableBuffers = matcher.group(7);
+            displayer.addFactToGroup(DebugGroups.CHUNK_RENDERING, "Avail Buffers", fact -> fact.value(Integer.parseInt(availableBuffers)));
         }
     }
 
