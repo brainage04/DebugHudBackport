@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 /** The lines and facts one group collected this frame, and how they are drawn. */
 public final class DebugGroupContents {
     private static final int LINE_HEIGHT = 9;
-    private static final int MARGIN = 3;
+    static final int MARGIN = 3;
     private static final int TITLE_LEFT_PADDING = 3;
     private static final int FACT_NAME_VALUE_PADDING = 5;
     private static final int FACTS_LINES_GAP = 2;

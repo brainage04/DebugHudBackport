@@ -8,13 +8,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Vanilla empties the debug screen's chunk cache from {@code Gui.clearCache}, which runs every
- * client tick while F3 is closed. The vanilla chunk cache is emptied at the same moment.
+ * {@code Gui.clearCache} runs every client tick while F3 is closed (it empties vanilla's F3 chunk
+ * cache, which the speedrun layout reads too); the next F3 opening re-checks whether the groups fit.
  */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
     @Inject(method = "clearCache", at = @At("HEAD"))
-    private void debughudbackport$clearChunkCache(CallbackInfo ci) {
-        DebugHudBackport.renderer().clearChunkCache();
+    private void debughudbackport$debugScreenClosed(CallbackInfo ci) {
+        DebugHudBackport.renderer().debugScreenClosed();
     }
 }

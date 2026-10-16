@@ -40,8 +40,6 @@ public final class DebugScreenRenderer {
     private ChunkPos lastPos;
     @Nullable
     private CompletableFuture<LevelChunk> serverChunk;
-    @Nullable
-    private LevelChunk vanillaClientChunk;
     private boolean vanillaLayout;
     private int vanillaLayoutWidth = -1;
     private int vanillaLayoutHeight = -1;
@@ -50,10 +48,10 @@ public final class DebugScreenRenderer {
      * @param helpLines the edition's Help group lines for this frame; empty to leave the group out
      * @param chunkCaching how the client and server chunks handed to entries are looked up.
      *     {@link InfoParity#MODERN} looks the client chunk up every frame and retries the server
-     *     chunk until it loads. {@link InfoParity#VANILLA} copies vanilla 1.16.1's cache: both are
-     *     fetched once per chunk position (a dimension change at the same chunk keeps them), only
-     *     while full debug info is shown, the server chunk falls back to the client chunk without
-     *     an integrated server, and {@link #clearChunkCache} empties it when vanilla does.
+     *     chunk until it loads. {@link InfoParity#VANILLA} reads vanilla 1.16.1's own F3 cache
+     *     ({@link VanillaChunkCache}): both are fetched once per chunk position (a dimension change
+     *     at the same chunk keeps them), only while full debug info is shown, the server chunk falls
+     *     back to the client chunk without an integrated server, and vanilla empties it itself.
      *     {@link InfoParity#VANILLA} also hands the screen to vanilla's own F3 text when the
      *     groups would not fit ({@link #useVanillaLayout}).
      */
@@ -68,8 +66,11 @@ public final class DebugScreenRenderer {
     /**
      * Draws the enabled entries; returns false when vanilla's own F3 text should be drawn instead
      * (only for {@link InfoParity#VANILLA}).
+     *
+     * @param vanillaCache vanilla's F3 chunk cache; required for {@link InfoParity#VANILLA}, which
+     *     is only drawn from the debug overlay, and unused otherwise
      */
-    public boolean render(PoseStack poseStack) {
+    public boolean render(PoseStack poseStack, @Nullable VanillaChunkCache vanillaCache) {
         List<ResourceLocation> visibleEntries = entries.getCurrentlyEnabled();
         if (visibleEntries.isEmpty() || minecraft.level == null) {
             clearColumnCache();
@@ -81,7 +82,7 @@ public final class DebugScreenRenderer {
         }
 
         minecraft.getProfiler().push("debug");
-        updateChunkCache();
+        updateChunkCache(vanillaCache);
 
         DebugGroupContents leftPriority = new DebugGroupContents(DebugGroups.PRIORITY);
         DebugGroupContents rightPriority = new DebugGroupContents(DebugGroups.PRIORITY);
@@ -124,9 +125,9 @@ public final class DebugScreenRenderer {
             server = null;
             Entity camera = minecraft.getCameraEntity();
             if (!minecraft.showOnlyReducedInfo() && camera != null && minecraft.level.hasChunkAt(camera.blockPosition())) {
-                client = getVanillaClientChunk();
+                client = vanillaCache.debughudbackport$clientChunk();
                 if (client != null && !client.isEmpty()) {
-                    server = getVanillaServerChunk();
+                    server = vanillaCache.debughudbackport$serverChunk();
                 }
             }
         } else {
@@ -174,7 +175,7 @@ public final class DebugScreenRenderer {
      * vanilla's own F3 text, which shows exactly vanilla's information and covers exactly as much
      * of the view. Shrinking the groups instead would cover less than vanilla, an advantage.
      *
-     * <p>The choice sticks until F3 closes ({@link #clearChunkCache}) or the screen size changes,
+     * <p>The choice sticks until F3 closes ({@link #debugScreenClosed}) or the screen size changes,
      * so lines that come and go (e.g. looking at the edge of a block) cannot flip it every frame.
      */
     private boolean useVanillaLayout(
@@ -194,9 +195,40 @@ public final class DebugScreenRenderer {
             vanillaLayout = !placedAll
                     || left.getBottom() > height
                     || right.getBottom() > height
-                    || left.getWidest() + right.getWidest() + COLUMN_GAP > width;
+                    || left.getWidest() + right.getWidest() + COLUMN_GAP > width
+                    || coversVanillaCharts(left, width, height)
+                    || coversVanillaCharts(right, width, height);
         }
         return vanillaLayout;
+    }
+
+    /**
+     * Whether a group would sit under vanilla's profiler pie or fps/tps charts, which the speedrun
+     * edition leaves as they are. The taller groups could hide facts there that vanilla's shorter
+     * text keeps clear, so vanilla's text is used instead.
+     */
+    private boolean coversVanillaCharts(DebugColumn column, int width, int height) {
+        if (minecraft.options.renderDebugCharts) {
+            // 1.16.1's pie background, drawn in window pixels: 352 wide, 10 from the right, 432 tall.
+            Window window = minecraft.getWindow();
+            double scale = window.getGuiScale();
+            int x0 = (int) Math.floor((window.getWidth() - 346) / scale);
+            int y0 = (int) Math.floor((window.getHeight() - 432) / scale);
+            if (column.overlaps(x0, y0, width, height)) {
+                return true;
+            }
+        }
+        if (minecraft.options.renderFpsChart) {
+            // 1.16.1's charts: 60 high plus their min/avg/max line, fps left, tps right with a server.
+            int chartWidth = Math.min(width / 2, 240);
+            if (column.overlaps(0, height - 69, chartWidth, height)) {
+                return true;
+            }
+            if (minecraft.getSingleplayerServer() != null && column.overlaps(width - chartWidth, height - 69, width, height)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -281,22 +313,21 @@ public final class DebugScreenRenderer {
         rightColumn.clear();
     }
 
-    /** Empties the {@link InfoParity#VANILLA} chunk cache, as vanilla's {@code Gui.clearCache} does. */
-    public void clearChunkCache() {
-        vanillaClientChunk = null;
-        serverChunk = null;
-        // Vanilla clears its cache every tick while F3 is closed: reopening F3 tries the groups again.
+    /**
+     * Called when vanilla's {@code Gui.clearCache} runs, every tick while F3 is closed: the next
+     * time F3 opens, the {@link InfoParity#VANILLA} layout tries the groups again.
+     */
+    public void debugScreenClosed() {
         vanillaLayout = false;
     }
 
-    private void updateChunkCache() {
+    private void updateChunkCache(@Nullable VanillaChunkCache vanillaCache) {
         Entity camera = minecraft.getCameraEntity();
         ChunkPos chunkPos = camera == null ? null : new ChunkPos(camera.blockPosition());
         if (chunkCaching == InfoParity.VANILLA) {
             // Vanilla tracks the position only while showing full info, and ignores level changes.
-            if (!minecraft.showOnlyReducedInfo() && !Objects.equals(lastPos, chunkPos)) {
-                lastPos = chunkPos;
-                clearChunkCache();
+            if (!minecraft.showOnlyReducedInfo()) {
+                vanillaCache.debughudbackport$moveTo(chunkPos);
             }
             return;
         }
@@ -353,25 +384,4 @@ public final class DebugScreenRenderer {
         return chunk;
     }
 
-    @Nullable
-    private LevelChunk getVanillaClientChunk() {
-        if (vanillaClientChunk == null && lastPos != null) {
-            vanillaClientChunk = minecraft.level.getChunk(lastPos.x, lastPos.z);
-        }
-        return vanillaClientChunk;
-    }
-
-    /** Never retried: a chunk that is not loaded to FULL stays unknown until the cache is cleared. */
-    @Nullable
-    private LevelChunk getVanillaServerChunk() {
-        if (serverChunk == null && lastPos != null) {
-            ServerLevel serverLevel = getServerLevel();
-            serverChunk = serverLevel == null
-                    ? CompletableFuture.completedFuture(getVanillaClientChunk())
-                    : serverLevel.getChunkSource()
-                            .getChunkFuture(lastPos.x, lastPos.z, ChunkStatus.FULL, false)
-                            .thenApply(result -> result.map(chunk -> (LevelChunk) chunk, failure -> null));
-        }
-        return serverChunk == null ? null : serverChunk.getNow(null);
-    }
 }

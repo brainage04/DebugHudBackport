@@ -19,6 +19,9 @@ public final class DebugColumn {
     private List<DebugGroup> currentGroups = new ArrayList<>();
     private int heightSoFar;
     private int widest;
+    /** Rectangles of the groups placed this frame, [x0, y0, x1, y1); only in measuring columns. */
+    @Nullable
+    private List<int[]> boxes;
 
     public DebugColumn(Side side) {
         this.side = side;
@@ -42,12 +45,19 @@ public final class DebugColumn {
 
     /** Draws the group below the previous ones; with a null {@code poseStack} only measures it. */
     public void add(DebugGroupContents contents, @Nullable PoseStack poseStack, Font font, int scaledScreenWidth) {
+        int top = heightSoFar;
         int height = poseStack == null
                 ? contents.height(font)
                 : contents.render(poseStack, heightSoFar, font, side, scaledScreenWidth);
-        widest = Math.max(widest, contents.width(font));
+        int width = contents.width(font);
+        widest = Math.max(widest, width);
         heightSoFar += height + GROUP_SPACING;
         currentGroups.add(contents.group());
+        if (boxes != null) {
+            int left = side == Side.LEFT ? DebugGroupContents.MARGIN : scaledScreenWidth - DebugGroupContents.MARGIN - width;
+            // The background reaches one pixel past the text on every side.
+            boxes.add(new int[] {left - 1, top - 1, left + width + 1, top + height + 1});
+        }
     }
 
     /**
@@ -58,7 +68,18 @@ public final class DebugColumn {
         DebugColumn column = new DebugColumn(source.side);
         column.previousGroups = source.previousGroups;
         column.heightSoFar = MARGIN_TOP;
+        column.boxes = new ArrayList<>();
         return column;
+    }
+
+    /** Whether a group placed in this measuring column overlaps the rectangle [x0, x1) x [y0, y1). */
+    public boolean overlaps(int x0, int y0, int x1, int y1) {
+        for (int[] box : boxes) {
+            if (box[0] < x1 && x0 < box[2] && box[1] < y1 && y0 < box[3]) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The bottom edge of the last group placed this frame. */

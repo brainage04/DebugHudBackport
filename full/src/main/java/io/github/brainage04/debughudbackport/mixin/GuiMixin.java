@@ -36,7 +36,7 @@ public abstract class GuiMixin {
                     shift = At.Shift.AFTER))
     private void debughudbackport$renderAlwaysOnEntries(PoseStack poseStack, float partialTick, CallbackInfo ci) {
         if (!minecraft.options.renderDebug) {
-            DebugHudBackport.renderer().render(poseStack);
+            DebugHudBackport.renderer().render(poseStack, null);
             // 26.4 draws the server chunk map with the rest of the overlay, F3 open or not.
             if (DebugHudBackportClient.entries().isCurrentlyEnabled(DebugScreenEntries.VISUALIZE_CHUNKS_ON_SERVER)) {
                 DebugOverlayScale.push();
