@@ -39,6 +39,9 @@ public final class ChunkLoadStatusMap {
         Minecraft minecraft = Minecraft.getInstance();
         IntegratedServer server = minecraft.getSingleplayerServer();
         if (server == null || minecraft.player == null) {
+            // A future submitted to a stopped server may never finish, and its map is stale.
+            pending = null;
+            statuses = null;
             return;
         }
         if (pending == null || pending.isDone()) {

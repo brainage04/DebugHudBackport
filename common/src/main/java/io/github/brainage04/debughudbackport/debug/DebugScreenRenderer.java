@@ -72,7 +72,7 @@ public final class DebugScreenRenderer {
      */
     public boolean render(PoseStack poseStack, @Nullable VanillaChunkCache vanillaCache) {
         List<ResourceLocation> visibleEntries = entries.getCurrentlyEnabled();
-        if (visibleEntries.isEmpty() || minecraft.level == null) {
+        if (visibleEntries.isEmpty()) {
             clearColumnCache();
             return true;
         }

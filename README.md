@@ -19,6 +19,13 @@ As in 26.4, you pick what is shown per entry:
   - The choice of entries is saved to `config/debughudbackport.json` in 26.4's `debug-profile.json` format.
   - Entries that 26.4 hides when debug info is reduced are hidden here too, and shown in italics in the options screen.
 
+Where and when the overlay is drawn, as in 26.4:
+  - It is drawn once per frame over everything else: after the HUD, any open screen (the pause screen included) and the toasts, not under them as 1.16.1's F3 screen is. It is crisp text on top of the pause screen's darkening.
+  - It needs no world. `Always` entries show on the title screen, in the world selection and server list, and while a world loads, with entries that have nothing to show without a world (position, biome, looking at, ...) left out. `In Overlay` entries follow 1.16.1's F3 flag, so they show over any screen while F3 is open (1.16.1 only lets F3 be pressed with no screen open, and clears it on the title screen). Nothing is drawn before the game's first resource load has finished.
+  - F1 hides it together with the HUD, but not while a screen is open.
+  - The Debug Options screen (`F3 + F6`) draws the overlay itself, under its own background, instead of over the screen.
+  - As in 26.4, the fps/tps charts, chunk map and profiler pie are part of the overlay and only show while at least one entry is shown.
+
 Debug keys:
   - `F3 + 1` toggles the profiler pie chart and `F3 + 2` toggles the fps (and tps) charts, as in 26.4. Vanilla 1.16.1's `Shift + F3` and `Alt + F3` still work.
   - `F3 + B` and `F3 + G` switch the `entity_hitboxes` and `chunk_borders` renderers, as in 26.4: with F3 open between `In Overlay` and `Off`, with it closed between `Always` and `Off`. Unlike 1.16.1's versions, the choice is saved.
@@ -26,7 +33,7 @@ Debug keys:
   - The profiler pie is 26.4's: drawn with the debug screen at the debug overlay's scale, with dotted node paths wrapped over several lines, and moved up above the fps/tps charts when both are shown. As in 26.4, digit keys only walk the pie's tree while F3 is not held, so `F3 + 1` and `F3 + 2` no longer also open slice 1 or 2.
   - The fps and tps charts are 26.4's (`30 fps`/`60 fps` and frame limit lines, `min`/`avg`/`max` in whole milliseconds, colour by frame time). 1.16.1 records only how long each server tick ran, not 26.4's split into tick, scheduled tasks, other work and idle time, so the tps chart shows each 50 ms tick slot with the tick's own time stacked on it and no task or other segments.
 
-All 15 of 26.4's debug renderers are ported, drawn the way 26.4 draws them (lines a fixed number of pixels wide, translucent fills, camera-facing labels):
+All 15 of 26.4's debug renderers are ported, drawn the way 26.4 draws them (lines a fixed number of pixels wide and faded into the fog like the terrain, translucent fills, camera-facing labels):
   - `3d_crosshair` (in the default profile, so it shows with F3 open, as in 1.16.1), `chunk_borders`, `entity_hitboxes`, `visualize_water_levels`, `visualize_collision_boxes`, `visualize_block_light_levels`, `visualize_sky_light_levels`, `visualize_sky_light_sections` and `visualize_chunks_on_server` (with 26.4's chunk status map in the middle of the screen, F3 open or not) work as in 26.4.
   - `visualize_heightmap` shows the client's heightmaps. 1.16.1 does not send `MOTION_BLOCKING_NO_LEAVES` to the client, so it is computed from the client's blocks the first time a chunk is drawn.
   - `visualize_solid_faces` works as in 26.4, but glass hides its red faces: 26.4 draws glass after the debug fills, 1.16.1 before.
@@ -34,6 +41,7 @@ All 15 of 26.4's debug renderers are ported, drawn the way 26.4 draws them (line
   - `chunk_section_octree` draws 26.4's octree built from the sections with blocks that 1.16.1 renders that frame; 1.16.1 itself has no octree.
   - `visualize_entity_supporting_blocks` works out the block each entity stands on with 26.4's rule, because 1.16.1 entities do not track it.
   - `visualize_chunks_on_server` labels chunks with 1.16.1's own server chunk debug text (ticket level and status).
+  - Lines and labels are fogged the way 26.4 fogs them (quads, fans and points are not): towards the frame's fog colour by the larger of an environmental ramp over the distance from the camera and a render distance ramp over the larger of the horizontal and vertical distance, with lava, blindness, water, rain, Nether and boss fog environments. 26.4's line shader gets the distances per vertex and interpolates them along the line, so a tall guide whose ends are both far away is faded along its whole length. 1.16.1's world is 256 blocks tall where 26.4's is 384 (Y -64 to 320), so a chunk border guide spans less height here, and at the same Y it can be less faded than in 26.4.
 
 Entries use 1.16.1's data where 26.4's does not exist:
   - `fps` names the present mode from the VSync setting (`fifo` on, `immediate` off) and shows the monitor refresh rate in whole hertz.
@@ -51,6 +59,7 @@ Built to be eligible for speedrun.com's legal-mods review. It is not on the lega
 
   - It needs only Fabric Loader. Speedrun rules ban Fabric API (rule A.8.2.c), so its few strings are built in instead of loaded from a language file.
   - It shows exactly the information vanilla 1.16.1's F3 screen shows, in the 26.4 layout, and only while F3 is open. There is no Debug Options screen, no `Always` mode and no configuration file.
+    - It is drawn where vanilla draws F3: inside the in-game HUD, under any open screen (so under the pause screen's darkening), and only with a world. The full edition's draw-over-everything layering does not apply to it.
     - There is no Debug Options screen on purpose. Choosing entries would let a run keep a small F3 with just, say, the coordinates open while playing, which vanilla 1.16.1's full-screen F3 does not allow; legal-mods reviewers treat that kind of information display as an advantage. The same goes for the debug overlay GUI scale: the overlay is drawn at the game's GUI scale. When the titled boxes would not all fit on screen, the two columns would overlap, or a box would sit under vanilla's profiler pie or fps/tps charts, vanilla 1.16.1's own F3 text is drawn instead, so nothing vanilla shows is left out or hidden and the overlay never covers less of the view than vanilla's. That choice holds until F3 is closed or the window or GUI scale changes, so it cannot flicker.
     - The debug renderers are vanilla's: `F3 + B` hitboxes, `F3 + G` chunk borders and the 3D crosshair with F3 open look and behave as in 1.16.1. The other renderers show information vanilla does not, so they are left out, as are `gpu_utilization` and `sound_cache`.
   - Where the full edition shows more than vanilla, the speedrun edition shows vanilla's version:
@@ -99,7 +108,7 @@ Test instances (`gradle/test-instances.gradle`) launch four clients straight int
   - Every launch starts from a fresh copy of the world; `-PkeepTestWorld` keeps the instance's copy. The player is `DHBTester` (offline).
   - As with FabricModdingConventions' `runClient`, the file named by `fabricmoddingconventions.devClientOptions` in `~/.gradle/gradle.properties` is copied over each instance's `options.txt` on every launch.
   - On KDE Plasma the instances open windowed and KWin tiles them in quarters: vanilla 26.4 top-left, the full edition top-right, vanilla 1.16.1 bottom-left and the speedrun edition bottom-right (`gradle/test-instance-window.js`, loaded over D-Bus with `qdbus` while each game runs). `-PtestInstanceLayout=false` turns this off and keeps the options file's full-screen setting.
-  - `testworld/` is a test-only mod that is never published. 1.16.1 has no `--quickPlaySingleplayer`, so in the 1.16.1 instances it opens the world from the title screen, and it runs their command bridge. The same jar is a Java agent for vanilla 26.4, where it runs the bridge only: 26.x is not obfuscated, so it calls the game by name and transforms nothing.
+  - `testworld/` is a test-only mod that is never published. 1.16.1 has no `--quickPlaySingleplayer`, so in the 1.16.1 instances it opens the world from the title screen, and it runs their command bridge. `-Ddhb.testworld.join=false` (for instance in `JAVA_TOOL_OPTIONS`) keeps the game on the title screen with the bridge running, to check what the overlay shows outside a world. The same jar is a Java agent for vanilla 26.4, where it runs the bridge only: 26.x is not obfuscated, so it calls the game by name and transforms nothing.
   - Instances live in `run/instances/<name>`, worlds in `run/test-worlds/<version>`; both are git-ignored.
 
 CI and releases reuse FabricModdingConventions' generic build, release preparation and two-artifact GitHub publisher, not its incompatible modern Minecraft build plugins. The testworld helper and source JARs are excluded from root release artifacts. See [release procedure and workflow compatibility](docs/RELEASE.md) and [listing description](docs/MODRINTH.md).

@@ -22,6 +22,9 @@ import org.lwjgl.opengl.GL11;
 public final class GizmoRenderer {
     /** 26.4's line shader pulls lines 1/256 towards the camera so they win against faces they lie on. */
     private static final float VIEW_SHRINK = 1.0F - 1.0F / 256.0F;
+    /** A fogged line is cut into pieces this long, at most {@link #MAX_FOG_PIECES} of them. */
+    private static final float FOG_PIECE_LENGTH = 4.0F;
+    private static final int MAX_FOG_PIECES = 128;
     private static final float NEAR_CLIP = -0.05F;
     private static final int FULL_BRIGHT = 0xF000F0;
 
@@ -53,7 +56,8 @@ public final class GizmoRenderer {
         RenderSystem.disableLighting();
         RenderSystem.disableFog();
 
-        Projector projector = new Projector(modelView, projection, camera, screenWidth, screenHeight);
+        Projector projector = new Projector(
+                modelView, projection, camera, screenWidth, screenHeight, GizmoFog.current(minecraft.getFrameTime()));
         drawGroups(standard, projector, camera, false);
         drawGroups(onTop, projector, camera, true);
         RenderSystem.enableDepthTest();
@@ -77,7 +81,7 @@ public final class GizmoRenderer {
             }
             drawQuads(group, camera, onTop);
             drawLines(group, projector, onTop);
-            drawTexts(group, camera, onTop);
+            drawTexts(group, camera, projector.fog, onTop);
             drawPoints(group, projector, onTop);
         }
     }
@@ -144,7 +148,7 @@ public final class GizmoRenderer {
         projector.endScreenSpace();
     }
 
-    private static void drawTexts(Primitives.Group group, Vec3 camera, boolean onTop) {
+    private static void drawTexts(Primitives.Group group, Vec3 camera, GizmoFog fog, boolean onTop) {
         if (group.texts.isEmpty()) {
             return;
         }
@@ -162,7 +166,11 @@ public final class GizmoRenderer {
             float x = style.adjustLeft.isPresent()
                     ? (float) -style.adjustLeft.getAsDouble() / style.scale
                     : -font.width(text.text) / 2.0F;
-            font.drawInBatch(text.text, x, 0.0F, style.color, false, poseStack.last().pose(), buffers, onTop, 0, FULL_BRIGHT);
+            float textX = (float) (text.pos.x - camera.x);
+            float textY = (float) (text.pos.y - camera.y);
+            float textZ = (float) (text.pos.z - camera.z);
+            float fogValue = fog.value(GizmoFog.sphericalDistance(textX, textY, textZ), GizmoFog.cylindricalDistance(textX, textY, textZ));
+            font.drawInBatch(text.text, x, 0.0F, fog.apply(style.color, fogValue), false, poseStack.last().pose(), buffers, onTop, 0, FULL_BRIGHT);
             poseStack.popPose();
         }
         buffers.endBatch();
@@ -181,13 +189,15 @@ public final class GizmoRenderer {
         private final Vec3 camera;
         private final float screenWidth;
         private final float screenHeight;
+        final GizmoFog fog;
 
-        Projector(Matrix4f modelView, Matrix4f projection, Vec3 camera, float screenWidth, float screenHeight) {
+        Projector(Matrix4f modelView, Matrix4f projection, Vec3 camera, float screenWidth, float screenHeight, GizmoFog fog) {
             this.modelView = modelView;
             this.projection = projection;
             this.camera = camera;
             this.screenWidth = screenWidth;
             this.screenHeight = screenHeight;
+            this.fog = fog;
         }
 
         void beginScreenSpace() {
@@ -220,7 +230,20 @@ public final class GizmoRenderer {
             return clip;
         }
 
+        /**
+         * Draws a line as 26.4's line shader does, but with the fog of its fragments worked out
+         * here. The shader fogs by the two distances of each vertex interpolated along the line, so
+         * a chunk border guide whose clipped ends are both far away is fogged along its whole
+         * length, even where it passes the camera. A line whose fog changes along it is cut into
+         * pieces short enough for the colours at their ends to follow the fog ramps.
+         */
         void line(BufferBuilder builder, Vec3 start, Vec3 end, int color, float width) {
+            float startX = (float) (start.x - camera.x);
+            float startY = (float) (start.y - camera.y);
+            float startZ = (float) (start.z - camera.z);
+            float endX = (float) (end.x - camera.x);
+            float endY = (float) (end.y - camera.y);
+            float endZ = (float) (end.z - camera.z);
             Vector4f startView = toView(start);
             Vector4f endView = toView(end);
             boolean startBehind = startView.z() > NEAR_CLIP;
@@ -239,12 +262,58 @@ public final class GizmoRenderer {
                         startView.y() + (endView.y() - startView.y()) * t,
                         startView.z() + (endView.z() - startView.z()) * t,
                         1.0F);
+                float x = startX + (endX - startX) * t;
+                float y = startY + (endY - startY) * t;
+                float z = startZ + (endZ - startZ) * t;
                 if (startBehind) {
                     startView = intersection;
+                    startX = x;
+                    startY = y;
+                    startZ = z;
                 } else {
                     endView = intersection;
+                    endX = x;
+                    endY = y;
+                    endZ = z;
                 }
             }
+            float startSpherical = GizmoFog.sphericalDistance(startX, startY, startZ);
+            float startCylindrical = GizmoFog.cylindricalDistance(startX, startY, startZ);
+            float endSpherical = GizmoFog.sphericalDistance(endX, endY, endZ);
+            float endCylindrical = GizmoFog.cylindricalDistance(endX, endY, endZ);
+            int pieces = 1;
+            if (!fog.isConstantBetween(startSpherical, startCylindrical, endSpherical, endCylindrical)) {
+                float dx = endX - startX;
+                float dy = endY - startY;
+                float dz = endZ - startZ;
+                float length = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+                pieces = Math.max(1, Math.min(MAX_FOG_PIECES, (int) Math.ceil(length / FOG_PIECE_LENGTH)));
+            }
+            Vector4f previousView = startView;
+            int previousColor = fog.apply(color, fog.value(startSpherical, startCylindrical));
+            for (int piece = 1; piece <= pieces; piece++) {
+                float t = (float) piece / pieces;
+                Vector4f nextView = piece == pieces
+                        ? endView
+                        : new Vector4f(
+                                startView.x() + (endView.x() - startView.x()) * t,
+                                startView.y() + (endView.y() - startView.y()) * t,
+                                startView.z() + (endView.z() - startView.z()) * t,
+                                1.0F);
+                // The vertex distances, interpolated along the line.
+                float nextFog = fog.value(
+                        startSpherical + (endSpherical - startSpherical) * t,
+                        startCylindrical + (endCylindrical - startCylindrical) * t);
+                int nextColor = fog.apply(color, nextFog);
+                lineSegment(builder, previousView, nextView, previousColor, nextColor, width);
+                previousView = nextView;
+                previousColor = nextColor;
+            }
+        }
+
+        /** One quad of a line, {@code width} window pixels wide, from view-space {@code startView} to {@code endView}. */
+        private void lineSegment(
+                BufferBuilder builder, Vector4f startView, Vector4f endView, int startColor, int endColor, float width) {
             Vector4f startClip = toClip(startView, true);
             Vector4f endClip = toClip(endView, true);
             float x0 = startClip.x() / startClip.w();
@@ -265,10 +334,10 @@ public final class GizmoRenderer {
                 offsetX = -offsetX;
                 offsetY = -offsetY;
             }
-            ndcVertex(builder, x0 + offsetX, y0 + offsetY, z0, color);
-            ndcVertex(builder, x0 - offsetX, y0 - offsetY, z0, color);
-            ndcVertex(builder, x1 - offsetX, y1 - offsetY, z1, color);
-            ndcVertex(builder, x1 + offsetX, y1 + offsetY, z1, color);
+            ndcVertex(builder, x0 + offsetX, y0 + offsetY, z0, startColor);
+            ndcVertex(builder, x0 - offsetX, y0 - offsetY, z0, startColor);
+            ndcVertex(builder, x1 - offsetX, y1 - offsetY, z1, endColor);
+            ndcVertex(builder, x1 + offsetX, y1 + offsetY, z1, endColor);
         }
 
         void point(BufferBuilder builder, Vec3 pos, int color, float size) {

@@ -27,3 +27,8 @@ accessible field net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo sou
 accessible field net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo step I
 accessible method net/minecraft/server/level/ChunkMap getVisibleChunkIfPresent (J)Lnet/minecraft/server/level/ChunkHolder;
 accessible field net/minecraft/client/gui/screens/LevelLoadingScreen COLORS Lit/unimi/dsi/fastutil/objects/Object2IntMap;
+
+# Fog colour of the frame, for the fog on the debug renderers' lines and labels
+accessible field net/minecraft/client/renderer/FogRenderer fogRed F
+accessible field net/minecraft/client/renderer/FogRenderer fogGreen F
+accessible field net/minecraft/client/renderer/FogRenderer fogBlue F

@@ -12,6 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Opens the world named by {@code -Ddhb.testworld} the first time the title screen is drawn with no
  * resource-loading overlay in front of it. The world is opened on the next tick, outside rendering.
+ * {@code -Ddhb.testworld.join=false} keeps the game on the title screen (the bridge still runs), for
+ * checking what the debug overlay shows outside a world.
  */
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin {
@@ -22,7 +24,10 @@ public abstract class TitleScreenMixin {
     private void debughudbackport$openTestWorld(PoseStack poseStack, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         String world = System.getProperty("dhb.testworld");
         Minecraft minecraft = Minecraft.getInstance();
-        if (world == null || debughudbackport$opened || minecraft.getOverlay() != null) {
+        if (world == null
+                || "false".equals(System.getProperty("dhb.testworld.join"))
+                || debughudbackport$opened
+                || minecraft.getOverlay() != null) {
             return;
         }
         debughudbackport$opened = true;

@@ -40,6 +40,16 @@
       "alwaysOn": ["minecraft:chunk_borders"]
     },
     {
+      "name": "chunk_borders_fog",
+      "pose": [0.5, 64.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"]
+    },
+    {
+      "name": "chunk_borders_fog_mid",
+      "pose": [0.5, 128.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"]
+    },
+    {
       "name": "chunk_section_octree",
       "pose": [0.5, 9.5, -7.0, 0.0, 20.0],
       "alwaysOn": ["minecraft:chunk_section_octree"]

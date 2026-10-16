@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.brainage04.debughudbackport.DebugHudBackportClient;
 import io.github.brainage04.debughudbackport.debug.DebugEntryCategory;
 import io.github.brainage04.debughudbackport.debug.DebugGuiScaleOption;
+import io.github.brainage04.debughudbackport.debug.DebugOverlay;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntries;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntryList;
@@ -148,6 +149,9 @@ public final class DebugOptionsScreen extends Screen {
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         pendingTooltip = null;
+        // As in 26.4, this screen draws the overlay itself, under its background, and the overlay
+        // is left out of the usual place over the screen.
+        DebugOverlay.render(poseStack);
         renderBackground(poseStack);
         optionList.render(poseStack, mouseX, mouseY, partialTick);
 

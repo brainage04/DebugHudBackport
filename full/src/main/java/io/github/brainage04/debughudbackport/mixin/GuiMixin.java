@@ -1,50 +1,32 @@
 package io.github.brainage04.debughudbackport.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.github.brainage04.debughudbackport.DebugHudBackport;
 import io.github.brainage04.debughudbackport.DebugHudBackportClient;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntries;
-import io.github.brainage04.debughudbackport.debug.DebugOverlayScale;
-import io.github.brainage04.debughudbackport.debug.render.ChunkLoadStatusMap;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Gui;
-import org.spongepowered.asm.mixin.Final;
+import net.minecraft.client.gui.components.DebugScreenOverlay;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Draws the entries set to "Always" while the debug overlay (F3) is closed. The crosshair follows
- * 26.4: no GUI crosshair while the 3d_crosshair entry is shown (it is drawn in the world pass by
+ * Takes the debug overlay out of {@code Gui.render}: 26.4 draws it over the screen and the toasts,
+ * world or not, so {@link MinecraftMixin} draws it there. The crosshair follows 26.4 too: no GUI
+ * crosshair while the 3d_crosshair entry is shown (it is drawn in the world pass by
  * {@link GameRendererMixin}), otherwise the normal crosshair, even with F3 open.
  */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
-    @Shadow
-    @Final
-    private Minecraft minecraft;
-
-    @Inject(
+    /** 1.16.1's F3 screen; the overlay replaces it. */
+    @Redirect(
             method = "render",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/Gui;renderEffects(Lcom/mojang/blaze3d/vertex/PoseStack;)V",
-                    shift = At.Shift.AFTER))
-    private void debughudbackport$renderAlwaysOnEntries(PoseStack poseStack, float partialTick, CallbackInfo ci) {
-        if (!minecraft.options.renderDebug) {
-            DebugHudBackport.renderer().render(poseStack, null);
-            // 26.4 draws the server chunk map with the rest of the overlay, F3 open or not.
-            if (DebugHudBackportClient.entries().isCurrentlyEnabled(DebugScreenEntries.VISUALIZE_CHUNKS_ON_SERVER)) {
-                DebugOverlayScale.push();
-                ChunkLoadStatusMap.render(poseStack, DebugOverlayScale.width() / 2, DebugOverlayScale.height() / 2);
-                DebugOverlayScale.pop();
-            }
-        }
-    }
+                    target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;render(Lcom/mojang/blaze3d/vertex/PoseStack;)V"))
+    private void debughudbackport$skipVanillaOverlay(DebugScreenOverlay overlay, PoseStack poseStack) {}
 
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
     private void debughudbackport$hideCrosshairFor3dCrosshair(PoseStack poseStack, CallbackInfo ci) {
