@@ -3,7 +3,6 @@ package io.github.brainage04.debughudbackport.mixin;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.brainage04.debughudbackport.DebugHudBackportClient;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntries;
-import io.github.brainage04.debughudbackport.screen.DebugOptionsScreen;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -19,9 +18,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Adds 26.4's debug key combinations: F3+1 toggles the profiler chart, F3+2 the fps (and tps)
- * charts, and F3+F6 opens the debug options screen. F3+B and F3+G switch the entity_hitboxes and
- * chunk_borders entries, as in 26.4, instead of 1.16.1's own hitboxes and chunk borders. Shift+F3
- * and Alt+F3 keep working.
+ * charts. F3+B and F3+G switch the entity_hitboxes and chunk_borders entries, as in 26.4, instead
+ * of 1.16.1's own hitboxes and chunk borders. Shift+F3 and Alt+F3 keep working. F3+F6 opens the
+ * debug options screen ({@link KeyboardHandlerDebugOptionsMixin}).
  */
 @Mixin(KeyboardHandler.class)
 public abstract class KeyboardHandlerMixin {
@@ -67,10 +66,6 @@ public abstract class KeyboardHandlerMixin {
                 } else {
                     cir.setReturnValue(false);
                 }
-                break;
-            case GLFW.GLFW_KEY_F6:
-                minecraft.setScreen(new DebugOptionsScreen());
-                cir.setReturnValue(true);
                 break;
             default:
                 break;
