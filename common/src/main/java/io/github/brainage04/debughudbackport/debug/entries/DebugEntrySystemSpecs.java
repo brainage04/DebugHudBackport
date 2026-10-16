@@ -6,7 +6,7 @@ import io.github.brainage04.debughudbackport.debug.DebugGroups;
 import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.InfoParity;
-import java.util.Arrays;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
@@ -29,20 +29,26 @@ public final class DebugEntrySystemSpecs implements DebugScreenEntry {
         Window window = Minecraft.getInstance().getWindow();
         String vendor = GlUtil.getVendor();
         double pixelDensity = window.getScreenWidth() == 0 ? 1.0 : (double) window.getWidth() / window.getScreenWidth();
-        displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "Java", fact -> {
-            fact.value(System.getProperty("java.version"));
-            if (parity == InfoParity.VANILLA) {
-                // Vanilla: "Java: <version> <64|32>bit".
-                fact.text(" ").value(Minecraft.getInstance().is64Bit() ? "64bit" : "32bit");
-            }
-        });
-        displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "CPU", fact -> fact.value(GlUtil.getCpuInfo()));
-        displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "Display", fact -> fact.value(window.getWidth())
-                .text("x")
-                .value(window.getHeight())
-                .text(" (")
-                .value(vendor)
-                .text(")"));
+        if (displayer.vanillaShows(Line.JAVA)) {
+            displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "Java", fact -> {
+                fact.value(System.getProperty("java.version"));
+                if (parity == InfoParity.VANILLA) {
+                    // Vanilla: "Java: <version> <64|32>bit".
+                    fact.text(" ").value(Minecraft.getInstance().is64Bit() ? "64bit" : "32bit");
+                }
+            });
+        }
+        if (displayer.vanillaShows(Line.CPU)) {
+            displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "CPU", fact -> fact.value(GlUtil.getCpuInfo()));
+        }
+        if (displayer.vanillaShows(Line.DISPLAY)) {
+            displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "Display", fact -> fact.value(window.getWidth())
+                    .text("x")
+                    .value(window.getHeight())
+                    .text(" (")
+                    .value(vendor)
+                    .text(")"));
+        }
         if (parity == InfoParity.MODERN) {
             displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "Window", fact -> fact.value(window.getScreenWidth())
                     .text("x")
@@ -51,9 +57,12 @@ public final class DebugEntrySystemSpecs implements DebugScreenEntry {
                     .formattedValue("%.2f", pixelDensity)
                     .text("x pixel density)"));
         }
-        displayer.addToGroup(DebugGroups.SYSTEM_SPECS, Arrays.asList(
-                GlUtil.getRenderer(),
-                "OpenGL " + GlUtil.getOpenGLVersion()));
+        if (displayer.vanillaShows(Line.GL_RENDERER)) {
+            displayer.addToGroup(DebugGroups.SYSTEM_SPECS, GlUtil.getRenderer());
+        }
+        if (displayer.vanillaShows(Line.GL_VERSION)) {
+            displayer.addToGroup(DebugGroups.SYSTEM_SPECS, "OpenGL " + GlUtil.getOpenGLVersion());
+        }
     }
 
     @Override

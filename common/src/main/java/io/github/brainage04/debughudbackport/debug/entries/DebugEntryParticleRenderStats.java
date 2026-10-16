@@ -4,6 +4,7 @@ import io.github.brainage04.debughudbackport.debug.DebugGroups;
 import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.InfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
 import java.util.Map;
 import java.util.Queue;
 import javax.annotation.Nullable;
@@ -32,6 +33,9 @@ public final class DebugEntryParticleRenderStats implements DebugScreenEntry {
             @Nullable Level serverOrClientLevel,
             @Nullable LevelChunk clientChunk,
             @Nullable LevelChunk serverChunk) {
+        if (!displayer.vanillaShows(Line.PARTICLES)) {
+            return;
+        }
         ParticleEngine engine = Minecraft.getInstance().particleEngine;
         String particles = parity == InfoParity.MODERN ? countParticles(engine) : engine.countParticles();
         displayer.addFactToGroup(DebugGroups.PERFORMANCE_IMPACTORS, "Particles", fact -> fact.value(particles));

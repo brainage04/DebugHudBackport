@@ -15,10 +15,11 @@ public interface DebugScreenDisplayer {
     void addFactToGroup(DebugGroup group, String name, Consumer<DebugFact> builder);
 
     /**
-     * Whether vanilla's F3 lists have a line of any of these kinds, for entries that print only
-     * those lines ({@link VanillaLines#classify}); always true where there are no such lists.
+     * Whether vanilla's F3 lists have the line of this kind, for an entry to print the fact that
+     * line carries only if so ({@link VanillaLines#classify}). Always true where there are no such
+     * lists: the full edition.
      */
-    default boolean vanillaShows(VanillaLines.Line... lines) {
+    default boolean vanillaShows(VanillaLines.Line line) {
         return true;
     }
 }

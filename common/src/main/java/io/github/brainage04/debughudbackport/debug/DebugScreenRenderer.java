@@ -128,8 +128,8 @@ public final class DebugScreenRenderer {
             }
 
             @Override
-            public boolean vanillaShows(VanillaLines.Line... lines) {
-                return lists == null || lists.shows(lines);
+            public boolean vanillaShows(VanillaLines.Line line) {
+                return lists == null || lists.shows(line);
             }
         };
 

@@ -115,6 +115,16 @@ public final class TestWorldClient implements ClientModInitializer {
                 });
                 return done;
             }
+
+            @Override
+            public CompletableFuture<?> guiScale(int scale) {
+                return onClient(() -> {
+                    Minecraft minecraft = Minecraft.getInstance();
+                    minecraft.options.guiScale = scale;
+                    minecraft.resizeDisplay();
+                    return "";
+                });
+            }
         });
     }
 

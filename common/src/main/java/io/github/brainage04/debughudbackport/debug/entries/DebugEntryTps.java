@@ -4,6 +4,7 @@ import io.github.brainage04.debughudbackport.debug.DebugGroups;
 import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.InfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -29,6 +30,10 @@ public final class DebugEntryTps implements DebugScreenEntry {
             @Nullable Level serverOrClientLevel,
             @Nullable LevelChunk clientChunk,
             @Nullable LevelChunk serverChunk) {
+        // One vanilla line, "Integrated server @ N ms ticks, N tx, N rx", carries both facts.
+        if (!displayer.vanillaShows(Line.SERVER)) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         IntegratedServer server = minecraft.getSingleplayerServer();
         ClientPacketListener listener = minecraft.getConnection();

@@ -5,6 +5,7 @@ import io.github.brainage04.debughudbackport.debug.DebugGroups;
 import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.InfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.PostChain;
@@ -30,6 +31,10 @@ public final class DebugEntryClientState {
                 @Nullable Level serverOrClientLevel,
                 @Nullable LevelChunk clientChunk,
                 @Nullable LevelChunk serverChunk) {
+            // One vanilla line, "Sounds: ... (Mood N%)", carries both facts.
+            if (!displayer.vanillaShows(Line.SOUNDS)) {
+                return;
+            }
             Minecraft minecraft = Minecraft.getInstance();
             LocalPlayer player = minecraft.player;
             if (player == null) {
@@ -69,6 +74,9 @@ public final class DebugEntryClientState {
                 @Nullable Level serverOrClientLevel,
                 @Nullable LevelChunk clientChunk,
                 @Nullable LevelChunk serverChunk) {
+            if (!displayer.vanillaShows(Line.SHADER)) {
+                return;
+            }
             PostChain effect = Minecraft.getInstance().gameRenderer.currentEffect();
             if (effect != null) {
                 String name = effectId(effect.getName());

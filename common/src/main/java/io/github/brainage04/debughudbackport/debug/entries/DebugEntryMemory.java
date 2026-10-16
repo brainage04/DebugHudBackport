@@ -4,6 +4,7 @@ import io.github.brainage04.debughudbackport.debug.DebugGroups;
 import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.InfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.List;
@@ -30,22 +31,26 @@ public final class DebugEntryMemory implements DebugScreenEntry {
         long total = Runtime.getRuntime().totalMemory();
         long free = Runtime.getRuntime().freeMemory();
         long used = total - free;
-        displayer.addFactToGroup(DebugGroups.MEMORY, "Used", fact -> fact.formattedValue("%2d", used * 100L / max)
-                .text("% ")
-                .formattedValue("%03d", bytesToMebibytes(used))
-                .text("/")
-                .formattedValue("%03d", bytesToMebibytes(max))
-                .text("MiB"));
+        if (displayer.vanillaShows(Line.MEMORY)) {
+            displayer.addFactToGroup(DebugGroups.MEMORY, "Used", fact -> fact.formattedValue("%2d", used * 100L / max)
+                    .text("% ")
+                    .formattedValue("%03d", bytesToMebibytes(used))
+                    .text("/")
+                    .formattedValue("%03d", bytesToMebibytes(max))
+                    .text("MiB"));
+        }
         if (parity == InfoParity.MODERN) {
             long allocationRate = allocationRateCalculator.bytesAllocatedPerSecond(used);
             displayer.addFactToGroup(DebugGroups.MEMORY, "Alloc rate", fact -> fact
                     .formattedValue("%03d", bytesToMebibytes(allocationRate))
                     .text("MiB/s"));
         }
-        displayer.addFactToGroup(DebugGroups.MEMORY, "Allocated", fact -> fact.formattedValue("%2d", total * 100L / max)
-                .text("% ")
-                .formattedValue("%03d", bytesToMebibytes(total))
-                .text("MiB"));
+        if (displayer.vanillaShows(Line.ALLOCATED)) {
+            displayer.addFactToGroup(DebugGroups.MEMORY, "Allocated", fact -> fact.formattedValue("%2d", total * 100L / max)
+                    .text("% ")
+                    .formattedValue("%03d", bytesToMebibytes(total))
+                    .text("MiB"));
+        }
     }
 
     static long bytesToMebibytes(long bytes) {

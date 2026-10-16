@@ -3,6 +3,7 @@ package io.github.brainage04.debughudbackport.debug.entries;
 import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.InfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.ClientBrandRetriever;
@@ -27,6 +28,9 @@ public final class DebugEntryVersion implements DebugScreenEntry {
             @Nullable Level serverOrClientLevel,
             @Nullable LevelChunk clientChunk,
             @Nullable LevelChunk serverChunk) {
+        if (!displayer.vanillaShows(Line.VERSION)) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         String versionType = "";
         if (parity == InfoParity.VANILLA

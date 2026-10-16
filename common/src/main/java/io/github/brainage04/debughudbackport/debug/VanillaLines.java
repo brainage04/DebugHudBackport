@@ -16,8 +16,9 @@ import net.minecraft.client.Minecraft;
  * {@code getSystemInformation} return after every other mod has had its say. Vanilla prints each
  * kind of line ({@link Line}) once, so the first line of a kind is the entries' and any further
  * line of that kind (a mod's addition that happens to start the same way) is shown as it is, as
- * is every line that is of no kind. A kind with no line in the lists is a line some mod removed,
- * and the entries that print only it are left out too ({@link Result#shows}).
+ * is every line that is of no kind. A kind with no line in the lists is a line some mod removed:
+ * every fact an entry prints from that line is left out ({@link Result#shows}), and the facts it
+ * prints from other lines stay.
  *
  * <p>A line is recognised by its fixed text, or by the data it prints where that is the same
  * string the entries read (the frame rate line, the OpenGL strings). The entries read the same
@@ -50,14 +51,13 @@ public final class VanillaLines {
             return unaccounted;
         }
 
-        /** Whether the lists have a line of any of these kinds, which an entry printing only them needs. */
-        public boolean shows(Line... lines) {
-            for (Line line : lines) {
-                if (present.contains(line)) {
-                    return true;
-                }
-            }
-            return false;
+        /**
+         * Whether the lists have a line of this kind. An entry prints each fact only when the
+         * line vanilla prints it on is there; a line vanilla lacks naturally (no integrated
+         * server, a chunk that has not arrived) is the entry's own business, not this.
+         */
+        public boolean shows(Line line) {
+            return present.contains(line);
         }
     }
 

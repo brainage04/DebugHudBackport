@@ -4,6 +4,7 @@ import io.github.brainage04.debughudbackport.debug.DebugGroup;
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
 import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -44,6 +45,10 @@ public abstract class DebugEntryLookingAt implements DebugScreenEntry {
             @Nullable Level serverOrClientLevel,
             @Nullable LevelChunk clientChunk,
             @Nullable LevelChunk serverChunk) {
+        // The heading and the lines under it (the type, the properties, the tags) are one vanilla section.
+        if (!displayer.vanillaShows(fluids ? Line.TARGETED_FLUID : Line.TARGETED_BLOCK)) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         Entity camera = minecraft.getCameraEntity();
         Level level = minecraft.level;

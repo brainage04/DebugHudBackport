@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.Monitor;
 import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.InfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
@@ -28,6 +29,9 @@ public final class DebugEntryFps implements DebugScreenEntry {
             @Nullable Level serverOrClientLevel,
             @Nullable LevelChunk clientChunk,
             @Nullable LevelChunk serverChunk) {
+        if (!displayer.vanillaShows(Line.FPS)) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         if (parity == InfoParity.VANILLA) {
             displayer.addPriorityLine(minecraft.fpsString);

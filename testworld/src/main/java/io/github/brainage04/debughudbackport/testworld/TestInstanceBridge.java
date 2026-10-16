@@ -27,7 +27,13 @@ import java.util.concurrent.TimeoutException;
  * full edition in 1.16.1, vanilla 26.4; other instances answer {@code error});</li>
  * <li>{@code overlay <on|off>}: shows or hides the F3 overlay;</li>
  * <li>{@code screenshot <absolute path.png>}: writes the next completed frame of the main framebuffer
- * (the game's own image, GUI included) to the file and answers {@code ok} once it exists.</li>
+ * (the game's own image, GUI included) to the file and answers {@code ok} once it exists;</li>
+ * <li>{@code probe <flags>}: sets {@code -Ddhb.f3probe} ({@link F3Probe}) while the game runs, empty
+ * for none, so one launch can try every way of changing vanilla's F3 lists;</li>
+ * <li>{@code guiscale <n>}: sets the GUI scale option (0 is auto) and resizes the display, to move the
+ * speedrun edition between its boxes and vanilla's text without relaunching (1.16.1 only);</li>
+ * <li>{@code f3text <absolute path>}: writes every string the last completed debug overlay frame
+ * drew, one per line as {@code y<TAB>x<TAB>text} in drawing order (1.16.1 only; empty elsewhere).</li>
  * </ul>
  * Failures answer {@code error <message>}. Plain Java 8, shared by the 1.16.1 mod and the 26.4 agent.
  */
@@ -57,6 +63,11 @@ public final class TestInstanceBridge {
 
         /** Completes once the PNG at {@code path} is written. */
         CompletableFuture<?> screenshot(String path) throws Exception;
+
+        /** Sets the GUI scale option and resizes the display; only the 1.16.1 mod supports it. */
+        default CompletableFuture<?> guiScale(int scale) throws Exception {
+            throw new UnsupportedOperationException("guiscale is only supported in the 1.16.1 instances");
+        }
     }
 
     private TestInstanceBridge() {
@@ -109,6 +120,14 @@ public final class TestInstanceBridge {
                 response = ok(await(game.debugProfile(request.substring("debug profile ".length()).trim()), SERVER_TIMEOUT_SECONDS));
             } else if ("overlay on".equals(request) || "overlay off".equals(request)) {
                 response = ok(await(game.overlay("overlay on".equals(request)), SERVER_TIMEOUT_SECONDS));
+            } else if ("probe".equals(request) || (request != null && request.startsWith("probe "))) {
+                System.setProperty("dhb.f3probe", request.substring("probe".length()).trim());
+                response = "ok";
+            } else if (request != null && request.startsWith("guiscale ")) {
+                response = ok(await(game.guiScale(Integer.parseInt(request.substring("guiscale ".length()).trim())), SERVER_TIMEOUT_SECONDS));
+            } else if (request != null && request.startsWith("f3text ")) {
+                Files.write(new File(request.substring("f3text ".length()).trim()).toPath(), F3Probe.lastFrame().getBytes(StandardCharsets.UTF_8));
+                response = "ok";
             } else if (request != null && request.startsWith("screenshot ")) {
                 response = ok(await(game.screenshot(request.substring("screenshot ".length()).trim()), SCREENSHOT_TIMEOUT_SECONDS));
             } else {

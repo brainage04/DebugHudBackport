@@ -4,6 +4,7 @@ import io.github.brainage04.debughudbackport.debug.DebugGroups;
 import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.InfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
@@ -59,49 +60,64 @@ public final class DebugEntryPosition implements DebugScreenEntry {
                 ? ((ServerLevel) serverOrClientLevel).getForcedChunks().size()
                 : 0;
 
-        displayer.addFactToGroup(DebugGroups.POSITION, "XYZ", fact -> fact.formattedValue("%.3f", entity.getX())
-                .text(" / ")
-                .formattedValue("%.5f", entity.getY())
-                .text(" / ")
-                .formattedValue("%.3f", entity.getZ()));
-        displayer.addFactToGroup(DebugGroups.POSITION, "Block", fact -> fact.value(feetPos.getX())
-                .text(" ")
-                .value(feetPos.getY())
-                .text(" ")
-                .value(feetPos.getZ()));
-        displayer.addFactToGroup(DebugGroups.POSITION, "Chunk", fact -> {
-            fact.value(chunkPos.x)
+        if (displayer.vanillaShows(Line.XYZ)) {
+            displayer.addFactToGroup(DebugGroups.POSITION, "XYZ", fact -> fact.formattedValue("%.3f", entity.getX())
+                    .text(" / ")
+                    .formattedValue("%.5f", entity.getY())
+                    .text(" / ")
+                    .formattedValue("%.3f", entity.getZ()));
+        }
+        if (displayer.vanillaShows(Line.BLOCK)) {
+            displayer.addFactToGroup(DebugGroups.POSITION, "Block", fact -> fact.value(feetPos.getX())
                     .text(" ")
-                    .value(feetPos.getY() >> 4)
+                    .value(feetPos.getY())
                     .text(" ")
-                    .value(chunkPos.z);
-            if (parity == InfoParity.MODERN) {
-                fact.text(" [")
-                        .value(chunkPos.getRegionLocalX())
+                    .value(feetPos.getZ()));
+        }
+        if (displayer.vanillaShows(Line.CHUNK)) {
+            displayer.addFactToGroup(DebugGroups.POSITION, "Chunk", fact -> {
+                fact.value(chunkPos.x)
                         .text(" ")
-                        .value(chunkPos.getRegionLocalZ())
-                        .text(" in ")
-                        .formattedValue("r.%d.%d.mca", chunkPos.getRegionX(), chunkPos.getRegionZ())
-                        .text("]");
+                        .value(feetPos.getY() >> 4)
+                        .text(" ")
+                        .value(chunkPos.z);
+                if (parity == InfoParity.MODERN) {
+                    fact.text(" [")
+                            .value(chunkPos.getRegionLocalX())
+                            .text(" ")
+                            .value(chunkPos.getRegionLocalZ())
+                            .text(" in ")
+                            .formattedValue("r.%d.%d.mca", chunkPos.getRegionX(), chunkPos.getRegionZ())
+                            .text("]");
+                }
+            });
+        }
+        if (displayer.vanillaShows(Line.FACING)) {
+            displayer.addFactToGroup(DebugGroups.POSITION, "Facing", fact -> fact.value(direction.toString())
+                    .text(" (")
+                    .value(faceString)
+                    .text(") (")
+                    .formattedValue("%.1f", Mth.wrapDegrees(entity.yRot))
+                    .text(" / ")
+                    .formattedValue("%.1f", Mth.wrapDegrees(entity.xRot))
+                    .text(")"));
+        }
+        // Vanilla prints "<dimension> FC: <n>" always, 0 in multiplayer; 26.4 lists the dimension
+        // and only lists forced chunks when there are any.
+        if (displayer.vanillaShows(Line.FORCED_CHUNKS)) {
+            String dimension = minecraft.level.dimension().location().toString();
+            displayer.addFactToGroup(DebugGroups.POSITION, "Dimension", fact -> fact.value(dimension));
+            if (forcedChunks > 0 || parity == InfoParity.VANILLA) {
+                displayer.addFactToGroup(DebugGroups.POSITION, "Forced Chunks", fact -> fact.value(forcedChunks));
             }
-        });
-        displayer.addFactToGroup(DebugGroups.POSITION, "Facing", fact -> fact.value(direction.toString())
-                .text(" (")
-                .value(faceString)
-                .text(") (")
-                .formattedValue("%.1f", Mth.wrapDegrees(entity.yRot))
-                .text(" / ")
-                .formattedValue("%.1f", Mth.wrapDegrees(entity.xRot))
-                .text(")"));
-        String dimension = minecraft.level.dimension().location().toString();
-        displayer.addFactToGroup(DebugGroups.POSITION, "Dimension", fact -> fact.value(dimension));
-        // Vanilla prints "FC: <n>" always, 0 in multiplayer; 26.4 only lists forced chunks when there are any.
-        if (forcedChunks > 0 || parity == InfoParity.VANILLA) {
-            displayer.addFactToGroup(DebugGroups.POSITION, "Forced Chunks", fact -> fact.value(forcedChunks));
         }
     }
 
-    /** The feet position inside its 16x16x16 section; allowed with reduced debug info. */
+    /**
+     * The feet position inside its 16x16x16 section; allowed with reduced debug info. Vanilla
+     * prints it on its {@code Chunk-relative:} line with reduced debug info, and as the first three
+     * numbers of its {@code Chunk:} line otherwise.
+     */
     public static final class Section implements DebugScreenEntry {
         @Override
         public void display(
@@ -109,8 +125,9 @@ public final class DebugEntryPosition implements DebugScreenEntry {
                 @Nullable Level serverOrClientLevel,
                 @Nullable LevelChunk clientChunk,
                 @Nullable LevelChunk serverChunk) {
-            Entity entity = Minecraft.getInstance().getCameraEntity();
-            if (entity == null) {
+            Minecraft minecraft = Minecraft.getInstance();
+            Entity entity = minecraft.getCameraEntity();
+            if (entity == null || !displayer.vanillaShows(minecraft.showOnlyReducedInfo() ? Line.CHUNK_RELATIVE : Line.CHUNK)) {
                 return;
             }
             BlockPos feetPos = entity.blockPosition();

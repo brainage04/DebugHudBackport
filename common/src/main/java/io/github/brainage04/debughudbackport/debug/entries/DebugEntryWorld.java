@@ -5,6 +5,7 @@ import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.InfoParity;
 import io.github.brainage04.debughudbackport.debug.VanillaF3;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.EnumMap;
 import java.util.Map;
@@ -47,6 +48,9 @@ public final class DebugEntryWorld {
                 @Nullable Level serverOrClientLevel,
                 @Nullable LevelChunk clientChunk,
                 @Nullable LevelChunk serverChunk) {
+            if (!displayer.vanillaShows(Line.BIOME)) {
+                return;
+            }
             Minecraft minecraft = Minecraft.getInstance();
             Entity entity = minecraft.getCameraEntity();
             ClientLevel level = minecraft.level;
@@ -68,7 +72,8 @@ public final class DebugEntryWorld {
 
     /**
      * {@link InfoParity#VANILLA} adds vanilla's Server Light, and shows "Outside of world..." or
-     * "Waiting for chunk..." where vanilla does instead of the per-block lines.
+     * "Waiting for chunk..." where vanilla does instead of the per-block lines. Each of those four
+     * is its own vanilla line.
      */
     public static final class Light implements DebugScreenEntry {
         private final InfoParity parity;
@@ -92,24 +97,30 @@ public final class DebugEntryWorld {
             BlockPos feetPos = entity.blockPosition();
             if (parity == InfoParity.VANILLA) {
                 if (!level.hasChunkAt(feetPos)) {
-                    displayer.addToGroup(DebugGroups.MISC, "Outside of world...");
+                    if (displayer.vanillaShows(Line.OUTSIDE_OF_WORLD)) {
+                        displayer.addToGroup(DebugGroups.MISC, "Outside of world...");
+                    }
                     return;
                 }
                 if (clientChunk == null || clientChunk.isEmpty()) {
-                    displayer.addToGroup(DebugGroups.MISC, "Waiting for chunk...");
+                    if (displayer.vanillaShows(Line.WAITING_FOR_CHUNK)) {
+                        displayer.addToGroup(DebugGroups.MISC, "Waiting for chunk...");
+                    }
                     return;
                 }
             }
-            int raw = level.getChunkSource().getLightEngine().getRawBrightness(feetPos, 0);
-            int sky = level.getBrightness(LightLayer.SKY, feetPos);
-            int block = level.getBrightness(LightLayer.BLOCK, feetPos);
-            displayer.addFactToGroup(DebugGroups.MISC, parity == InfoParity.MODERN ? "Light" : "Client Light", fact -> fact.value(raw)
-                    .text(" (")
-                    .value(sky)
-                    .text(" sky, ")
-                    .value(block)
-                    .text(" block)"));
-            if (parity == InfoParity.VANILLA) {
+            if (displayer.vanillaShows(Line.CLIENT_LIGHT)) {
+                int raw = level.getChunkSource().getLightEngine().getRawBrightness(feetPos, 0);
+                int sky = level.getBrightness(LightLayer.SKY, feetPos);
+                int block = level.getBrightness(LightLayer.BLOCK, feetPos);
+                displayer.addFactToGroup(DebugGroups.MISC, parity == InfoParity.MODERN ? "Light" : "Client Light", fact -> fact.value(raw)
+                        .text(" (")
+                        .value(sky)
+                        .text(" sky, ")
+                        .value(block)
+                        .text(" block)"));
+            }
+            if (parity == InfoParity.VANILLA && displayer.vanillaShows(Line.SERVER_LIGHT)) {
                 if (serverChunk != null && serverOrClientLevel != null) {
                     LevelLightEngine lightEngine = serverOrClientLevel.getChunkSource().getLightEngine();
                     int serverSky = lightEngine.getLayerListener(LightLayer.SKY).getLightValue(feetPos);
@@ -132,6 +143,10 @@ public final class DebugEntryWorld {
      * {@link InfoParity#VANILLA} shows {@code ??} for every server heightmap until the server chunk
      * is known, as vanilla's SH line does. In multiplayer the renderer's vanilla chunk cache hands
      * over the client chunk as the server chunk; the heightmaps the client is not sent then read -1.
+     *
+     * <p>Vanilla prints the client heightmaps on one line ({@code CH}) and the server ones on
+     * another ({@code SH}); a type on both is one fact here. With only one of the two lines in
+     * vanilla's lists that fact shows the one value, named {@code (client)} or {@code (server)}.
      */
     public static final class HeightmapInfo implements DebugScreenEntry {
         private static final Map<Heightmap.Types, String> NAMES = new EnumMap<>(Heightmap.Types.class);
@@ -170,22 +185,30 @@ public final class DebugEntryWorld {
             if (parity == InfoParity.VANILLA && !minecraft.level.hasChunkAt(feetPos)) {
                 return;
             }
+            boolean clientLine = displayer.vanillaShows(Line.CLIENT_HEIGHTMAPS);
+            boolean serverLine = displayer.vanillaShows(Line.SERVER_HEIGHTMAPS);
             for (Heightmap.Types type : Heightmap.Types.values()) {
                 // 1.16.1 chunks only keep the heightmaps they need: clients have the ones sent to
                 // them and full server chunks drop the worldgen-only (WG) ones, so reading any other
                 // type would hit a missing heightmap.
-                boolean onClient = type.sendToClient();
-                boolean onServer = serverChunk != null && type.keepAfterWorldgen();
+                boolean onClient = type.sendToClient() && clientLine;
+                boolean onServer = serverChunk != null && type.keepAfterWorldgen() && serverLine;
+                // Vanilla's SH line prints ?? for every server heightmap while the server chunk is unknown.
+                boolean serverUnknown = parity == InfoParity.VANILLA && type.keepAfterWorldgen() && serverChunk == null && serverLine;
+                boolean oneLine = type.sendToClient() && type.keepAfterWorldgen() && clientLine != serverLine;
                 if (!onClient && !onServer) {
-                    if (parity == InfoParity.VANILLA && type.keepAfterWorldgen()) {
-                        displayer.addFactToGroup(DebugGroups.HEIGHTMAP, NAMES.get(type), fact -> fact.value("??"));
+                    if (serverUnknown) {
+                        displayer.addFactToGroup(DebugGroups.HEIGHTMAP, NAMES.get(type), fact -> {
+                            fact.value("??");
+                            if (oneLine) {
+                                fact.text(" (server)");
+                            }
+                        });
                     }
                     continue;
                 }
                 int clientHeight = onClient ? clientChunk.getHeight(type, feetPos.getX(), feetPos.getZ()) : 0;
                 int serverHeight = onServer ? serverChunk.getHeight(type, feetPos.getX(), feetPos.getZ()) : 0;
-                // Vanilla's SH line prints ?? for every server heightmap while the server chunk is unknown.
-                boolean serverUnknown = parity == InfoParity.VANILLA && type.keepAfterWorldgen() && serverChunk == null;
                 displayer.addFactToGroup(DebugGroups.HEIGHTMAP, NAMES.get(type), fact -> {
                     if (serverUnknown) {
                         fact.value(clientHeight).text(" (client), ").value("??").text(" (server)");
@@ -193,8 +216,14 @@ public final class DebugEntryWorld {
                         fact.value(clientHeight).text(" (client), ").value(serverHeight).text(" (server)");
                     } else if (onClient) {
                         fact.value(clientHeight);
+                        if (oneLine) {
+                            fact.text(" (client)");
+                        }
                     } else {
                         fact.value(serverHeight);
+                        if (oneLine) {
+                            fact.text(" (server)");
+                        }
                     }
                 });
             }
@@ -219,6 +248,9 @@ public final class DebugEntryWorld {
                 @Nullable Level serverOrClientLevel,
                 @Nullable LevelChunk clientChunk,
                 @Nullable LevelChunk serverChunk) {
+            if (!displayer.vanillaShows(Line.LOCAL_DIFFICULTY)) {
+                return;
+            }
             Minecraft minecraft = Minecraft.getInstance();
             Entity entity = minecraft.getCameraEntity();
             if (entity == null || serverOrClientLevel == null || Level.isOutsideBuildHeight(entity.blockPosition())) {
@@ -266,6 +298,9 @@ public final class DebugEntryWorld {
                 @Nullable Level serverOrClientLevel,
                 @Nullable LevelChunk clientChunk,
                 @Nullable LevelChunk serverChunk) {
+            if (!displayer.vanillaShows(Line.LOCAL_DIFFICULTY)) {
+                return;
+            }
             if (parity == InfoParity.VANILLA) {
                 Minecraft minecraft = Minecraft.getInstance();
                 Entity entity = minecraft.getCameraEntity();
@@ -310,6 +345,9 @@ public final class DebugEntryWorld {
                 @Nullable Level serverOrClientLevel,
                 @Nullable LevelChunk clientChunk,
                 @Nullable LevelChunk serverChunk) {
+            if (!displayer.vanillaShows(Line.SPAWN_COUNTS)) {
+                return;
+            }
             if (Minecraft.getInstance().getCameraEntity() == null || !(serverOrClientLevel instanceof ServerLevel)) {
                 return;
             }
