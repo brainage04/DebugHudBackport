@@ -119,7 +119,7 @@ public abstract class DebugScreenOverlayMixin implements VanillaOverlay {
 
     @Override
     @Nullable
-    public List<String> debughudbackport$unaccountedLines(PoseStack poseStack) {
+    public VanillaLines.Result debughudbackport$vanillaLines(PoseStack poseStack) {
         debughudbackport$gameList = null;
         debughudbackport$systemList = null;
         debughudbackport$capturing = true;
@@ -145,7 +145,7 @@ public abstract class DebugScreenOverlayMixin implements VanillaOverlay {
         gameLines.addAll(gameSwap.added());
         List<String> systemLines = new ArrayList<>(system);
         systemLines.addAll(systemSwap.added());
-        return VanillaLines.unaccounted(minecraft, gameLines, systemLines, debughudbackport$targetBody(block, false), debughudbackport$targetBody(liquid, true));
+        return VanillaLines.classify(minecraft, gameLines, systemLines, debughudbackport$targetBody(block, false), debughudbackport$targetBody(liquid, true));
     }
 
     /** How many lines vanilla prints under a Targeted Block or Targeted Fluid heading. */

@@ -13,4 +13,12 @@ public interface DebugScreenDisplayer {
     void addToGroup(DebugGroup group, String line);
 
     void addFactToGroup(DebugGroup group, String name, Consumer<DebugFact> builder);
+
+    /**
+     * Whether vanilla's F3 lists have a line of any of these kinds, for entries that print only
+     * those lines ({@link VanillaLines#classify}); always true where there are no such lists.
+     */
+    default boolean vanillaShows(VanillaLines.Line... lines) {
+        return true;
+    }
 }

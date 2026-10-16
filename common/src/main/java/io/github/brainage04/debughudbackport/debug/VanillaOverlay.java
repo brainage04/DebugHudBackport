@@ -1,7 +1,6 @@
 package io.github.brainage04.debughudbackport.debug;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -24,10 +23,9 @@ public interface VanillaOverlay {
     /**
      * Runs vanilla's two draw methods without drawing, so that whatever other mods change in them
      * (an extra line in either column, a different statistics string) is what the lists hold, and
-     * returns the lines of both lists that none of the entries accounts for ({@link VanillaLines}),
-     * left column first. Null when a list could not be taken, in which case the layout leaves the
-     * screen to vanilla's text.
+     * returns what both lists hold ({@link VanillaLines}). Null when a list could not be taken, in
+     * which case the layout leaves the screen to vanilla's text.
      */
     @Nullable
-    List<String> debughudbackport$unaccountedLines(PoseStack poseStack);
+    VanillaLines.Result debughudbackport$vanillaLines(PoseStack poseStack);
 }

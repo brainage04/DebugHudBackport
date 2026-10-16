@@ -54,7 +54,7 @@ public final class DebugScreenRenderer {
      *     back to the client chunk without an integrated server, and vanilla empties it itself.
      *     {@link InfoParity#VANILLA} also hands the screen to vanilla's own F3 text when the
      *     groups would not fit ({@link #useVanillaLayout}), and shows the lines other mods add to
-     *     vanilla's F3 lists in their own group ({@link VanillaOverlay#debughudbackport$unaccountedLines}).
+     *     vanilla's F3 lists in their own group ({@link VanillaOverlay#debughudbackport$vanillaLines}).
      */
     public DebugScreenRenderer(
             Minecraft minecraft, DebugEntrySelection entries, Supplier<List<String>> helpLines, InfoParity chunkCaching) {
@@ -86,14 +86,15 @@ public final class DebugScreenRenderer {
         updateChunkCache(vanillaCache);
 
         // The lines other mods add to vanilla's F3 lists; they go in a group of their own, as they are.
-        List<String> modLines = null;
+        VanillaLines.Result vanillaLines = null;
         if (chunkCaching == InfoParity.VANILLA) {
-            modLines = vanillaCache.debughudbackport$unaccountedLines(poseStack);
-            if (modLines == null) {
+            vanillaLines = vanillaCache.debughudbackport$vanillaLines(poseStack);
+            if (vanillaLines == null) {
                 minecraft.getProfiler().pop();
                 return false;
             }
         }
+        VanillaLines.Result lists = vanillaLines;
 
         DebugGroupContents leftPriority = new DebugGroupContents(DebugGroups.PRIORITY);
         DebugGroupContents rightPriority = new DebugGroupContents(DebugGroups.PRIORITY);
@@ -124,6 +125,11 @@ public final class DebugScreenRenderer {
                 builder.accept(fact);
                 contents(groups, group).addFact(name, fact.result());
             }
+
+            @Override
+            public boolean vanillaShows(VanillaLines.Line... lines) {
+                return lists == null || lists.shows(lines);
+            }
         };
 
         Level level = getLevel();
@@ -152,8 +158,8 @@ public final class DebugScreenRenderer {
             }
         }
 
-        if (modLines != null && !modLines.isEmpty()) {
-            displayer.addToGroup(DebugGroups.MODS, modLines);
+        if (vanillaLines != null && !vanillaLines.unaccounted().isEmpty()) {
+            displayer.addToGroup(DebugGroups.MODS, vanillaLines.unaccounted());
         }
 
         // The titleless miscellaneous group always goes after the titled ones.
