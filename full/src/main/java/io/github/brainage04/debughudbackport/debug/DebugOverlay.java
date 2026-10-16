@@ -9,6 +9,7 @@ import io.github.brainage04.debughudbackport.screen.DebugOptionsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.util.profiling.ProfileResults;
+import org.lwjgl.opengl.GL11;
 
 /**
  * The full edition's debug overlay as 26.4 draws it ({@code DebugScreenOverlay.extractRenderState}):
@@ -55,8 +56,13 @@ public final class DebugOverlay {
             return;
         }
 
-        // A neutral GUI state: the toasts and screens before leave their own behind.
-        RenderSystem.disableDepthTest();
+        // A neutral GUI state: the toasts and screens before leave their own behind. Font's text
+        // render type tests depth (LEQUAL) whatever is set here, and the screen and the toasts
+        // (drawn 800 nearer) leave depth behind, so clear it with writes on: the overlay is on top.
+        RenderSystem.depthMask(true);
+        RenderSystem.clear(256, Minecraft.ON_OSX);
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableAlphaTest();
