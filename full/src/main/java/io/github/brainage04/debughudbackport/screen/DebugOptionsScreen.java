@@ -248,8 +248,11 @@ public final class DebugOptionsScreen extends Screen {
         public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
             Window window = minecraft.getWindow();
             double scale = window.getGuiScale();
+            // The list area is empty or inverted in very short windows; a negative size is a GL error.
+            int scissorBottom = Mth.clamp((int) (window.getHeight() - y1 * scale), 0, window.getHeight());
+            int scissorHeight = Math.max(0, Math.min((int) ((y1 - y0) * scale), window.getHeight() - scissorBottom));
             GL11.glEnable(GL11.GL_SCISSOR_TEST);
-            GL11.glScissor(0, (int) (window.getHeight() - y1 * scale), window.getWidth(), (int) ((y1 - y0) * scale));
+            GL11.glScissor(0, scissorBottom, window.getWidth(), scissorHeight);
             renderList(poseStack, getRowLeft(), y0 + 4 - (int) getScrollAmount(), mouseX, mouseY, partialTick);
             GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
