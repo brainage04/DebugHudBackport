@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "reH",
+  "debug.entry.overlay": "In Overlay",
+  "debug.options.category.renderer": "mIllogh SImwI'mey QaghHa'moH",
+  "debug.options.category.text": "QaghHa'meH wIy ghItlh",
+  "debug.options.help": "F3 + F5 = QaghHa'meH DuHmey DI'",
+  "debug.options.notAllowed.tooltip": "QaghHa'meH De' nupmoHlu'taHvIS, So'lu'",
+  "debug.options.profile.default": "lo' motlh",
+  "debug.options.profile.performance": "vaQmeH lo'",
+  "debug.options.search": "DuHmey nej",
+  "debug.options.title": "QaghHa'meH SeHlaw",
+  "debug.options.warning": "waHmeH neH DuHmeyvam peSlu'. chaq QIt De'wI'lIj SImmoH bIH, chaq Quj Qapbe'moH, qoj chaq nagh SajlIj Sop.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
+}

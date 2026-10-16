@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Altijd",
+  "debug.entry.overlay": "In overlay",
+  "debug.options.category.renderer": "Debugweergaven",
+  "debug.options.category.text": "Debugschermtekst",
+  "debug.options.help": "F3 + F6 = Debuginstellingen bewerken",
+  "debug.options.notAllowed.tooltip": "Niet zichtbaar bij verminderde debuginformatie.",
+  "debug.options.profile.default": "Standaardprofiel",
+  "debug.options.profile.performance": "Prestatieprofiel",
+  "debug.options.search": "Zoeken...",
+  "debug.options.title": "Debuginstellingen",
+  "debug.options.warning": "Deze instellingen zijn alleen bestemd voor testdoeleinden. Ze kunnen je computer vertragen, het spel crashen of je fiets op het dak gooien.",
+  "options.debugGuiScale.tooltip": "Verandert alleen de GUI-schaal van de debugoverlay.",
+  "options.debugGuiScale.unchanged": "ongewijzigd",
+  "options.generic_value": "%s: %s"
+}

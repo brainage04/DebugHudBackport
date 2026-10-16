@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Evermore",
+  "debug.entry.overlay": "In ov'rlay",
+  "debug.options.category.renderer": "Renderers for testing",
+  "debug.options.category.text": "Text upon the testing screen",
+  "debug.options.help": "Press F3 and F5 to change testing settings",
+  "debug.options.notAllowed.tooltip": "Hidden when testing info is lessened",
+  "debug.options.profile.default": "Standard profile",
+  "debug.options.profile.performance": "Profile for speed",
+  "debug.options.search": "Seek...",
+  "debug.options.title": "The Choices to Unravel the Mischief in the Mechanism",
+  "debug.options.warning": "These choices be made for trial and testing alone. Beware, for they may slow thy cunning engine, cause thy play to falter, or devour thy cherished pet stone.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
+}

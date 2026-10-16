@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "항상",
+  "debug.entry.overlay": "오버레이에서",
+  "debug.options.category.renderer": "디버그 렌더러",
+  "debug.options.category.text": "디버그 화면 문구",
+  "debug.options.help": "F3 + F6 = 디버그 설정 편집",
+  "debug.options.notAllowed.tooltip": "디버그 정보가 축소되었을 때 표시되지 않습니다.",
+  "debug.options.profile.default": "기본 프로필",
+  "debug.options.profile.performance": "성능 프로필",
+  "debug.options.search": "검색...",
+  "debug.options.title": "디버그 설정",
+  "debug.options.warning": "이 설정들은 테스트 전용입니다. 컴퓨터를 느려지게 하거나, 게임에 크래시를 내거나, 당신의 애완 돌을 먹어 버릴 수도 있습니다.",
+  "options.debugGuiScale.tooltip": "디버그 오버레이를 게임의 나머지 부분과 다른 GUI 배율로 사용합니다.",
+  "options.debugGuiScale.unchanged": "변화 없음",
+  "options.generic_value": "%s: %s"
+}

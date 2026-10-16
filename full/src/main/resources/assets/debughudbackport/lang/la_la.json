@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Semper",
+  "debug.entry.overlay": "In corona",
+  "debug.options.category.renderer": "Descriptores emendandi",
+  "debug.options.category.text": "Scriptum simulacri emendandi",
+  "debug.options.help": "F III + F VI = Muta optiones emendandi",
+  "debug.options.notAllowed.tooltip": "Non est visibilis cum index ad emendandum minuitur",
+  "debug.options.profile.default": "Persona normalis",
+  "debug.options.profile.performance": "Persona efficacitatis",
+  "debug.options.search": "Quaere...",
+  "debug.options.title": "Optiones emendandi",
+  "debug.options.warning": "Haec optiones pro experiendo solum sunt. Computatrum tuum fortasse retardent, ludum corruant, vel imperium deleant.",
+  "options.debugGuiScale.tooltip": "Superimponit coronam emendandam cum alia proportione GUI quam cetera ludi",
+  "options.debugGuiScale.unchanged": "Immutatum",
+  "options.generic_value": "%s: %s"
+}

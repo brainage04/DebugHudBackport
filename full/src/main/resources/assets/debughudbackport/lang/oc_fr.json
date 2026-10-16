@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Totjorn",
+  "debug.entry.overlay": "Dins la superposicion",
+  "debug.options.category.renderer": "Motor de rendut de desbugatge",
+  "debug.options.category.text": "Tèxt de l'ecran de desbugatge",
+  "debug.options.help": "F3 + F6 = Cambiar los paramètres de desbugatge",
+  "debug.options.notAllowed.tooltip": "Pas visible quand las informacions de desbugatge son reduchas.",
+  "debug.options.profile.default": "Perfil per deca",
+  "debug.options.profile.performance": "Perfil de performanças",
+  "debug.options.search": "Cercar...",
+  "debug.options.title": "Opcions de desbugatge",
+  "debug.options.warning": "Aquels paramètres son prepausats per far de tèsts. Pòdon ralentir l'ordenador, far crashèr lo jòc, o panar lo vespralh.",
+  "options.debugGuiScale.tooltip": "Fòrça la superposicion de desbugatge a una escala diferenta del rèste del jòc",
+  "options.debugGuiScale.unchanged": "Pas cambiat",
+  "options.generic_value": "%s: %s"
+}

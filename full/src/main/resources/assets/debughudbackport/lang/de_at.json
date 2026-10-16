@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Imma",
+  "debug.entry.overlay": "Im Overlay",
+  "debug.options.category.renderer": "Debug-Rederer",
+  "debug.options.category.text": "Debug-Onzeign Text",
+  "debug.options.help": "F3 + F5 = Debug Optionen beoabeitn",
+  "debug.options.notAllowed.tooltip": "Ned bei reduziatn Debug-Infos sichtboa",
+  "debug.options.profile.default": "Standardprofü",
+  "debug.options.profile.performance": "Leistungsprofü",
+  "debug.options.search": "Noch Optionen suachn",
+  "debug.options.title": "Debug Optionen",
+  "debug.options.warning": "De Optionen san nua fia Testzwecke. Se mochn meglichaweise dein PC longsoma, lossns Spü obstiazn oda essn dei Stan-Haustier.",
+  "options.debugGuiScale.tooltip": "Überschreibt das Debug‐Overlay mit einer anderen GUI‐Größe als im restlichen Spiel",
+  "options.debugGuiScale.unchanged": "Unverändert",
+  "options.generic_value": "%s: %s"
+}

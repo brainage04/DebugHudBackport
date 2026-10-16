@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Immer",
+  "debug.entry.overlay": "Im Overlay",
+  "debug.options.category.renderer": "Debug‐Renderer",
+  "debug.options.category.text": "Text der Debug‐Anzeige",
+  "debug.options.help": "F3 + F6 = Debug‐Optionen bearbeiten",
+  "debug.options.notAllowed.tooltip": "Nicht sichtbar bei reduzierten Debug‐Infos.",
+  "debug.options.profile.default": "Standardprofil",
+  "debug.options.profile.performance": "Leistungsprofil",
+  "debug.options.search": "Suche …",
+  "debug.options.title": "Debug‐Optionen",
+  "debug.options.warning": "Diese Optionen dienen nur zu Testzwecken. Sie können deinen Rechner verlangsamen, das Spiel zum Absturz bringen oder sonstige unerwartete Nebeneffekte haben.",
+  "options.debugGuiScale.tooltip": "Überschreibt das Debug‐Overlay mit einer anderen GUI‐Größe als im restlichen Spiel",
+  "options.debugGuiScale.unchanged": "Unverändert",
+  "options.generic_value": "%s: %s"
+}

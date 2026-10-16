@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Ĉiam",
+  "debug.entry.overlay": "En plustavolo",
+  "debug.options.category.renderer": "Bildigiloj de sencimigo",
+  "debug.options.category.text": "Teksto de la sencimiga fenestro",
+  "debug.options.help": "F3 + F6 = Agordi sencimigon",
+  "debug.options.notAllowed.tooltip": "Ne videble en sendetala sencimiga informo.",
+  "debug.options.profile.default": "Defaŭlta profilo",
+  "debug.options.profile.performance": "Profilo de rendimento",
+  "debug.options.search": "Serĉi…",
+  "debug.options.title": "Sencimigaj agordoj",
+  "debug.options.warning": "Tiuj ĉi agordoj estas nur por testado. Ili povas malrapidigi vian komputilon, kraŝigi vian ludon aŭ malverdigi vian stelon.",
+  "options.debugGuiScale.tooltip": "La grando de la sencimiga plustavolo. Tio transpasas la ĝeneralan agordon pri la fasado.",
+  "options.debugGuiScale.unchanged": "Sen ŝanĝoj",
+  "options.generic_value": "%s: %s"
+}

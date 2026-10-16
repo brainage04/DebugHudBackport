@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Mọi nơi",
+  "debug.entry.overlay": "Lớp phủ",
+  "debug.options.category.renderer": "Gỡ lỗi trình kết xuất",
+  "debug.options.category.text": "Văn bản màn hình gỡ lỗi",
+  "debug.options.help": "F3 + F6 = Chỉnh sửa tuỳ chọn gỡ lỗi",
+  "debug.options.notAllowed.tooltip": "Không hiển thị khi thông tin gỡ lỗi bị giảm bớt.",
+  "debug.options.profile.default": "Hồ sơ mặc định",
+  "debug.options.profile.performance": "Hồ sơ hiệu suất",
+  "debug.options.search": "Tìm kiếm...",
+  "debug.options.title": "Tuỳ chọn gỡ lỗi",
+  "debug.options.warning": "Tuỳ chọn này chỉ cho mục đích kiểm tra. Chúng có thể làm chậm máy tính của bạn, làm trò chơi gặp sự cố hoặc lấy nước đổ lá khoai.",
+  "options.debugGuiScale.tooltip": "Ghi đè lớp phủ gỡ lỗi với một quy mô giao diện khác so với phần còn lại của trò chơi.",
+  "options.debugGuiScale.unchanged": "Không thay đổi",
+  "options.generic_value": "%s: %s"
+}

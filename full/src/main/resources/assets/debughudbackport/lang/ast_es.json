@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Siempres",
+  "debug.entry.overlay": "Na superposición",
+  "debug.options.category.renderer": "Renderizadores de depuración",
+  "debug.options.category.text": "Testu de la pantalla de depuración",
+  "debug.options.help": "F3 + F6 = Editar opciones de depuración",
+  "debug.options.notAllowed.tooltip": "Non visible cuando la información de depuración ta amenorgada",
+  "debug.options.profile.default": "Perfil predeterminado",
+  "debug.options.profile.performance": "Perfil de rendimientu",
+  "debug.options.search": "Buscar...",
+  "debug.options.title": "Opciones de depuración",
+  "debug.options.warning": "Estes opciones son solo para pruebes. Pueden ralentizar el to ordenador, bloquiar el xuegu o faer que la to mascota convertir n'una roca.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Vždy",
+  "debug.entry.overlay": "Na překryvu",
+  "debug.options.category.renderer": "Ladicí vykreslovače",
+  "debug.options.category.text": "Text ladicí obrazovky",
+  "debug.options.help": "F3 + F6 = Upravit možnosti ladění",
+  "debug.options.notAllowed.tooltip": "Není vidět, když jsou omezeny ladicí informace.",
+  "debug.options.profile.default": "Výchozí profil",
+  "debug.options.profile.performance": "Profil výkonu",
+  "debug.options.search": "Hledat…",
+  "debug.options.title": "Možnosti ladění",
+  "debug.options.warning": "Tyto možnosti slouží pouze k testovacím účelům. Mohou zpomalit tvůj počítač, způsobit pád hry nebo sežrat tvůj domácí úkol.",
+  "options.debugGuiScale.tooltip": "Přepíše ladicí překryv jiným měřítkem grafického rozhraní než má zbytek hry",
+  "options.debugGuiScale.unchanged": "Nezměněno",
+  "options.generic_value": "%s: %s"
+}

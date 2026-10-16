@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "دائما",
+  "debug.entry.overlay": "في Overlay",
+  "debug.options.category.renderer": "عارضو التصحيح",
+  "debug.options.category.text": "نص شاشة التصحيح",
+  "debug.options.help": "F3 + F5 = تعديل خيارات التصحيح",
+  "debug.options.notAllowed.tooltip": "غير مرئي عند تقليل معلومات التصحيح",
+  "debug.options.profile.default": "الإعدادات الافتراضية",
+  "debug.options.profile.performance": "إعدادات الأداء",
+  "debug.options.search": "البحث عن الخيارات",
+  "debug.options.title": "خيارات التصحيح",
+  "debug.options.warning": "هذه الخيارات لأغراض الاختبار فقط. قد تُبطئ جهازك، تتسبب في تعطل اللعبة، أو تأكل البيدروك.",
+  "options.debugGuiScale.tooltip": "يطبّق على طبقة التصحيح حجم واجهة مستخدم مختلفًا عن بقية اللعبة.",
+  "options.debugGuiScale.unchanged": "دون تغيير",
+  "options.generic_value": "%s: %s"
+}

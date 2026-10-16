@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Sempre",
+  "debug.entry.overlay": "En superposició",
+  "debug.options.category.renderer": "Renderitzadors de depuració",
+  "debug.options.category.text": "Text de la pantalla de depuració",
+  "debug.options.help": "F3 + F5 = edita les opcions de depuració",
+  "debug.options.notAllowed.tooltip": "No visible quan la informació de depuració és reduïda.",
+  "debug.options.profile.default": "Perfil per defecte",
+  "debug.options.profile.performance": "Perfil de rendiment",
+  "debug.options.search": "Busca...",
+  "debug.options.title": "Opcions de depuració",
+  "debug.options.warning": "Estes opcions són només per a proves. Potser facen que el teu ordinador vaja més lent, es tanque el joc, o que tot pegue el pet.",
+  "options.debugGuiScale.tooltip": "Intercanvia l'escala de la interfície normal amb una diferent de la de la resta del joc.",
+  "options.debugGuiScale.unchanged": "Sense canvis",
+  "options.generic_value": "%s: %s"
+}

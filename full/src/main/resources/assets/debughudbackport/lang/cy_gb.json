@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Bob amser",
+  "debug.entry.overlay": "Mewn Troshaen",
+  "debug.options.category.renderer": "Rendrwyr Dadfygio",
+  "debug.options.category.text": "Testun Sgrîn Dadfygio",
+  "debug.options.help": "F3 + F6 = Golygu opsiynau dadfygio",
+  "debug.options.notAllowed.tooltip": "Nid yw'n weladwy pan fydd gwybodaeth dadfygio wedi'i lleihau.",
+  "debug.options.profile.default": "Proffil diofyn",
+  "debug.options.profile.performance": "Proffil Perfformiad",
+  "debug.options.search": "Chwilio...",
+  "debug.options.title": "Opsiynau Dadfygio",
+  "debug.options.warning": "Mae'r opsiynau hyn at ddibenion profi yn unig. Gallant arafu eich gyfrifiadur, chwalu'r gêm, neu bwyta eich carreg anwes.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Heb ei newid",
+  "options.generic_value": "%s: %s"
+}

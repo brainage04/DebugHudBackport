@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Her Zaman",
+  "debug.entry.overlay": "Önyüzde",
+  "debug.options.category.renderer": "Hata Ayıklama Görüntü Oluşturucuları",
+  "debug.options.category.text": "Hata Ayıklama Ekran Yazısı",
+  "debug.options.help": "F3 + F6 = Hata ayıklama ayarlarını düzenle",
+  "debug.options.notAllowed.tooltip": "Hata ayıklama bilgisi azaltıldığında görünmez.",
+  "debug.options.profile.default": "Varsayılan profil",
+  "debug.options.profile.performance": "Performans profili",
+  "debug.options.search": "Ara...",
+  "debug.options.title": "Hata Ayıklama Seçenekleri",
+  "debug.options.warning": "Bu seçenekler sadece test amaçlıdır. Bilgisayarınızı yavaşlatabilir, oyununuzu çökertebilir veya evcil taşınızı mideye indirebilirler.",
+  "options.debugGuiScale.tooltip": "Hata ayıklama önyüzüne oyunun geri kalanından farklı arayüz ölçeği verir.",
+  "options.debugGuiScale.unchanged": "Değiştirilmemiş",
+  "options.generic_value": "%s: %s"
+}

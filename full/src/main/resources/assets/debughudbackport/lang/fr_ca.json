@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Oui",
+  "debug.entry.overlay": "Dans l'overlay",
+  "debug.options.category.renderer": "Moteurs de rendu de débogage",
+  "debug.options.category.text": "Texte de l'écran de débogage",
+  "debug.options.help": "F3 + F6 = Modifier les options de débogage",
+  "debug.options.notAllowed.tooltip": "Non visible lorsque l'information de débogage est réduite.",
+  "debug.options.profile.default": "Profil par défaut",
+  "debug.options.profile.performance": "Profil des performances",
+  "debug.options.search": "Rechercher...",
+  "debug.options.title": "Options de débogage",
+  "debug.options.warning": "Ces paramètres ne servent qu'à des fins de test. Ils peuvent ralentir votre ordinateur, planter le jeu, ou même provoquer le retour de l'hippo des familles.",
+  "options.debugGuiScale.tooltip": "Force l'overlay de débogage à avoir une échelle d'interface graphique différente du reste du jeu.",
+  "options.debugGuiScale.unchanged": "Inchangée",
+  "options.generic_value": "%s : %s"
+}

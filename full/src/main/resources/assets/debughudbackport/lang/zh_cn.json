@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "始终显示",
+  "debug.entry.overlay": "叠加层",
+  "debug.options.category.renderer": "调试渲染器",
+  "debug.options.category.text": "调试屏幕文本",
+  "debug.options.help": "F3 + F6 = 编辑调试选项",
+  "debug.options.notAllowed.tooltip": "简化调试信息时隐藏。",
+  "debug.options.profile.default": "默认配置",
+  "debug.options.profile.performance": "性能监控配置",
+  "debug.options.search": "搜索…",
+  "debug.options.title": "调试选项",
+  "debug.options.warning": "这些选项仅用于测试目的。它们可能会拖慢你的电脑，使游戏崩溃，或者吃掉你的宠物石头。",
+  "options.debugGuiScale.tooltip": "为调试叠加层单独设置与游戏其他界面不同的界面尺寸。",
+  "options.debugGuiScale.unchanged": "不变",
+  "options.generic_value": "%s：%s"
+}

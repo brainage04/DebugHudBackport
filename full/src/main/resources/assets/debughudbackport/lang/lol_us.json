@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "4evah!",
+  "debug.entry.overlay": "In Ofurley",
+  "debug.options.category.renderer": "Dedog Doodlorz",
+  "debug.options.category.text": "Dedog Scween txt",
+  "debug.options.help": "F3 + F6 = Chanj dedog upshunz",
+  "debug.options.notAllowed.tooltip": "Kitten kant see wen dedog info iz redyuzd.",
+  "debug.options.profile.default": "Defawlt profail",
+  "debug.options.profile.performance": "Purrfowmanz profail",
+  "debug.options.search": "Surch...",
+  "debug.options.title": "Dedog Opshunz",
+  "debug.options.warning": "Dese opshunz r 4 testin purrpoess only. Dey may schlow down yo pc, mak teh gaem go pasta, or even maek ur fav toy maus go byebye. :(",
+  "options.debugGuiScale.tooltip": "Overridz teh debug overlay wit a diff GUI scale than teh rest of teh game",
+  "options.debugGuiScale.unchanged": "Unchenjd",
+  "options.generic_value": "%s: %s"
+}

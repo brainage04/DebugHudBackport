@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Uvijek",
+  "debug.entry.overlay": "U nadsloju",
+  "debug.options.category.renderer": "Renderiranje debug stavki",
+  "debug.options.category.text": "Tekstualni debug prikaz",
+  "debug.options.help": "F3 + F5 = Uredi postavke otklanjanja pogrešaka",
+  "debug.options.notAllowed.tooltip": "Ne prikazuje se kad su smanjene informacije otklanjanja pogrešaka",
+  "debug.options.profile.default": "Zadani prikaz",
+  "debug.options.profile.performance": "Prikaz performansi",
+  "debug.options.search": "Pretraži...",
+  "debug.options.title": "Postavke otklanjanja pogrešaka",
+  "debug.options.warning": "Ove postavke su samo za testiranje. Mogu usporiti tvoje računalo, srušiti igru ili te zgromiti iz vedra neba.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Nepromijenjeno",
+  "options.generic_value": "%s: %s"
+}

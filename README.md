@@ -16,6 +16,7 @@ As in 26.4, you pick what is shown per entry:
   - `F3 + F6` opens the Debug Options screen, where each entry can be set to `Always`, `In Overlay` (only while F3 is open) or `Off`. Entries are listed in two sections, Debug Screen Text and Debug Renderers.
   - The `Default profile` and `Performance profile` buttons restore 26.4's built-in presets. The Performance profile keeps the fps line visible with F3 closed.
   - The `GUI Scale` button sets 26.4's separate GUI scale for the debug overlay (text, charts and pie): `Auto` (the default, half the largest scale that fits the window), a fixed scale, or `Unchanged`. It only ever makes the overlay smaller than the rest of the GUI, and is saved as `debugGuiScale` in `options.txt`, as in 26.4.
+  - The screen's texts (title, warning, section headings, `Always`, `In Overlay`, the profile buttons, the search hint, the GUI Scale tooltip and the `F3 + Q` help line) use 26.4's own translations in every language that both 1.16.1 and 26.4 have (121 besides English), so a translated game shows them translated. The entry ids and the overlay's own text stay English, as 26.4's do.
   - The choice of entries is saved to `config/debughudbackport.json` in 26.4's `debug-profile.json` format.
   - Entries that 26.4 hides when debug info is reduced are hidden here too, and shown in italics in the options screen.
 
@@ -80,10 +81,11 @@ Minecraft 1.16.1 is obfuscated and has no NeoForge, so this mod does not use the
 
 The two editions are Gradle subprojects that each compile `common/` into their own jar:
   - `common/`: the layout, groups and entries shared by both, the shared mixin, and the shared access widener lines (`common/debughudbackport.accesswidener`). It is not a project of its own.
-  - `full/`: the full edition: the configurable entry list, Debug Options screen, 26.4 pie and debug keys, the entries only it shows, and its language file. It needs Fabric API (`0.18.0+build.387-1.16.1`), whose resource loader loads that file.
+  - `full/`: the full edition: the configurable entry list, Debug Options screen, 26.4 pie and debug keys, the entries only it shows, and its language files (`en_us.json` by hand; the translations are generated, see below). It needs Fabric API (`0.18.0+build.387-1.16.1`), whose resource loader loads them.
   - `speedrun/`: the speedrun edition's fixed entry list and entrypoint.
   - Shared entries take an `InfoParity`: `MODERN` for the full edition, `VANILLA` for the speedrun edition.
   - An edition's own access widener lines go in `<edition>/debughudbackport.accesswidener`; the build appends them to the shared file.
+  - `gradle/generate-lang.py` writes the full edition's translations (`full/src/main/resources/assets/debughudbackport/lang/<code>.json`) from 26.4's language files: every key of `en_us.json` is mapped to the 26.4 key with the same text, and each language that 1.16.1 and 26.4 both ship gets 26.4's translation of it. A key 26.4 does not translate in a language is left out, so Minecraft falls back to English, as 26.4 does (for the current keys there is none). It reads the 26.4 jar and assets that `./gradlew runSnapshotTestInstance` downloads into `run/instances/.portablemc` and 1.16.1's asset index from Loom's cache, needs only Python 3, and rewrites the same files every time. Add a mod key to `en_us.json` and to `KEY_MAP` in the script, then run `python3 gradle/generate-lang.py`; `--help` lists the paths it can be pointed at instead.
   - Each edition ships its own icon (`<edition>/src/main/resources/assets/debughudbackport/icon.png`); `docs/icon/` describes how both were made and regenerates them.
 
 Commands:

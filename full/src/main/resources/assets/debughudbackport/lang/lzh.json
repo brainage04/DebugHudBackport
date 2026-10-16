@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "恆",
+  "debug.entry.overlay": "於覆層",
+  "debug.options.category.renderer": "勘誤繪器",
+  "debug.options.category.text": "勘誤幕之文",
+  "debug.options.help": "【F3並F6】纂勘誤選項",
+  "debug.options.notAllowed.tooltip": "勘誤之訊從簡則隱。",
+  "debug.options.profile.default": "預設措置",
+  "debug.options.profile.performance": "效能措置",
+  "debug.options.search": "尋⋯",
+  "debug.options.title": "勘誤選項",
+  "debug.options.warning": "是選項惟供一試耳。或徐爾械，潰其戲，患石發。",
+  "options.debugGuiScale.tooltip": "另設勘誤覆層，巨細異乎他幕",
+  "options.debugGuiScale.unchanged": "無變",
+  "options.generic_value": "%s： %s"
+}

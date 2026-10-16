@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Gjithmonë",
+  "debug.entry.overlay": "Në mbivendosje",
+  "debug.options.category.renderer": "Cilësimet e diagnostikimit",
+  "debug.options.category.text": "Teksti i ekranit të diagnostikimit",
+  "debug.options.help": "F3 + F6 = Ndryshoni cilësimet e diagnostikimit",
+  "debug.options.notAllowed.tooltip": "Nuk shihet kur informacioni i diagnostikimit është i palosur.",
+  "debug.options.profile.default": "Profili i parazgjedhur",
+  "debug.options.profile.performance": "Profili i performancës",
+  "debug.options.search": "Kërko...",
+  "debug.options.title": "Cilësimet e diagnostikimit",
+  "debug.options.warning": "Këto cilësime janë vetëm për qëllime testimi. Ato mund ta ngadalësojnë kompjuterin tuaj ose ta bllokojnë lojën.",
+  "options.debugGuiScale.tooltip": "Zëvendëson shkallën e mbivendosjes së diagnostikimit me një vlerë të ndryshme nga ajo e përdorur për pjesën tjetër të lojës",
+  "options.debugGuiScale.unchanged": "E pandryshuar",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Siempre",
+  "debug.entry.overlay": "En Interfaz",
+  "debug.options.category.renderer": "Renderizadores de Debug",
+  "debug.options.category.text": "Texto de pantalla de Debug",
+  "debug.options.help": "F3 + F5 = Editar opciones de Debug",
+  "debug.options.notAllowed.tooltip": "No es visible cuando la información de Debug está reducida",
+  "debug.options.profile.default": "Perfil por defecto",
+  "debug.options.profile.performance": "Perfil de rendimiento",
+  "debug.options.search": "Buscar opciones",
+  "debug.options.title": "Opciones de Debug",
+  "debug.options.warning": "Estas opciones están destinadas para fines de prueba. Podrían ralentizar tu ordenador, hacer que el juego deje de funcionar... o abrir un agujero negro.",
+  "options.debugGuiScale.tooltip": "Sobrescribe la superposición de depuración con un tamaño de interfaz distinto al resto del juego.",
+  "options.debugGuiScale.unchanged": "Sin cambiar",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "永遠顯示",
+  "debug.entry.overlay": "覆蓋層",
+  "debug.options.category.renderer": "除錯渲染器",
+  "debug.options.category.text": "除錯畫面文字",
+  "debug.options.help": "F3 + F6 = 編輯除錯選項",
+  "debug.options.notAllowed.tooltip": "簡化除錯資訊時隱藏。",
+  "debug.options.profile.default": "預設設定檔",
+  "debug.options.profile.performance": "效能設定檔",
+  "debug.options.search": "搜尋...",
+  "debug.options.title": "除錯選項",
+  "debug.options.warning": "這些選項僅供測試，可能會拖慢電腦速度、使遊戲崩潰，或者吃掉你的寵物石頭。",
+  "options.debugGuiScale.tooltip": "單獨調整除錯覆蓋層的介面大小。",
+  "options.debugGuiScale.unchanged": "不變",
+  "options.generic_value": "%s：%s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Ëmmer",
+  "debug.entry.overlay": "Am Overlay",
+  "debug.options.category.renderer": "Debug-Renderer",
+  "debug.options.category.text": "Text vum Debug-Display",
+  "debug.options.help": "F3 + F6 = Debug‐Optioune beaarbechten",
+  "debug.options.notAllowed.tooltip": "Not visible when debug info is reduced.",
+  "debug.options.profile.default": "Standardprofil",
+  "debug.options.profile.performance": "Leeschtungsprofil",
+  "debug.options.search": "No Optioune sichen",
+  "debug.options.title": "Debug-Optiounen",
+  "debug.options.warning": "These options are for testing purposes only. They may slow down your computer, crash the game, or eat your pet rock.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Onverännert",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "始終顯示",
+  "debug.entry.overlay": "疊加層",
+  "debug.options.category.renderer": "除錯渲染器",
+  "debug.options.category.text": "除錯畫面文字",
+  "debug.options.help": "F3 + F6 = 編輯除錯選項",
+  "debug.options.notAllowed.tooltip": "簡化除錯資訊時隱藏。",
+  "debug.options.profile.default": "預設設定",
+  "debug.options.profile.performance": "效能概況設定",
+  "debug.options.search": "搜尋⋯⋯",
+  "debug.options.title": "除錯選項",
+  "debug.options.warning": "此類選項僅供測試，或會拖慢電腦執行速度，令你彈出遊戲，甚或導致轉凍飲要加 $1000。",
+  "options.debugGuiScale.tooltip": "以有別於遊戲其餘部分的界面大小，覆蓋除錯疊加層。",
+  "options.debugGuiScale.unchanged": "不變",
+  "options.generic_value": "%s：%s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Alltid",
+  "debug.entry.overlay": "I överlägg",
+  "debug.options.category.renderer": "Felsökningsrenderare",
+  "debug.options.category.text": "Text i felsökningsmenyn",
+  "debug.options.help": "F3 + F6 = Redigera felsökningsalternativ",
+  "debug.options.notAllowed.tooltip": "Visas inte när reducerad felsökningsinformation har aktiverats.",
+  "debug.options.profile.default": "Standardprofil",
+  "debug.options.profile.performance": "Prestandaprofil",
+  "debug.options.search": "Sök...",
+  "debug.options.title": "Felsökningsalternativ",
+  "debug.options.warning": "Dessa inställningar är endast för felsökning. De kan sega ned din dator, krascha spelet eller äta upp din tama sten.",
+  "options.debugGuiScale.tooltip": "Åsidosätter felsökningsöverlägget med en annan gränssnittsskala än resten av spelet.",
+  "options.debugGuiScale.unchanged": "Oförändrad",
+  "options.generic_value": "%s: %s"
+}

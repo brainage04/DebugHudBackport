@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "All th' time",
+  "debug.entry.overlay": "In overlay",
+  "debug.options.category.renderer": "Debug renderers",
+  "debug.options.category.text": "Debug screen scribbles",
+  "debug.options.help": "F3 + F6 = Edit debug scribble",
+  "debug.options.notAllowed.tooltip": "Ghostly durin' no wizard info",
+  "debug.options.profile.default": "Standard profile",
+  "debug.options.profile.performance": "Performance profile",
+  "debug.options.search": "Look fer...",
+  "debug.options.title": "Debug scribble",
+  "debug.options.warning": "These choices are for testing reasons only. They may peg-leg yer' computer, crash the ship, or munch yer' pet rock.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
+}

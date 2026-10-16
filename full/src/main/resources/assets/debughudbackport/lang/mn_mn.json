@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Байнга",
+  "debug.entry.overlay": "In Overlay",
+  "debug.options.category.renderer": "Дебаг рендерлэгч",
+  "debug.options.category.text": "Дебаг дэлгэцийн текст",
+  "debug.options.help": "F3 + F5 = Дебаг сонголтуудыг засах",
+  "debug.options.notAllowed.tooltip": "Дебаг мэдээллийг хураангуйлсан үед харагдахгүй",
+  "debug.options.profile.default": "Өгөгдмөл профайл",
+  "debug.options.profile.performance": "Гүйцэтгэлийн профайл",
+  "debug.options.search": "Сонголтуудыг хайх",
+  "debug.options.title": "Дебаг сонголтууд",
+  "debug.options.warning": "Энэ сонголтууд нь туршихад л зориулагдсан. Эд таны компьютерийг удаашруулах, тоглоомыг осолдуулах эсвэл дэлбэлчихэж ч магадгүй.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Өөрчлөгдөөгүй",
+  "options.generic_value": "%s: %s"
+}

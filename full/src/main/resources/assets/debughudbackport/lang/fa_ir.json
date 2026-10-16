@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "هميشه",
+  "debug.entry.overlay": "در همپوشانی",
+  "debug.options.category.renderer": "اشکال زدايی رندر کننده ها",
+  "debug.options.category.text": "متن صفحه اشکال يابی",
+  "debug.options.help": "F3 + F5 = ويرایش منوی اشکال يابی",
+  "debug.options.notAllowed.tooltip": "عدم نمايش هنگام اطلاعات اشکال يابی کاهش يافته",
+  "debug.options.profile.default": "پروفايل پيشفرض",
+  "debug.options.profile.performance": "پروفايل پردازش",
+  "debug.options.search": "جستجوی گزينه ها",
+  "debug.options.title": "تنظیمات اشکال يابی",
+  "debug.options.warning": "اين تنظيمات فقط برای اهداف آزمايشی بکار میروند. این گزينه ها ممکن است باعث کند شدن سيستم شما، خراب شدن بازی يا صابيده شدن کشک شما در تقارچه شوند.",
+  "options.debugGuiScale.tooltip": "مقیاس رابط کاربری اشکال زدایی را متفاوت از بقیه بازی می‌کند",
+  "options.debugGuiScale.unchanged": "بدون تغییر",
+  "options.generic_value": "%s: %s"
+}

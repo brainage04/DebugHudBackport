@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Vienmēr",
+  "debug.entry.overlay": "Pārklājumā",
+  "debug.options.category.renderer": "Atkļūdošanas Renderētāji",
+  "debug.options.category.text": "Atkļūdošanas Ekrāna Teksts",
+  "debug.options.help": "F3 + F5 = Rediģēt atkļūdošanas opcijas",
+  "debug.options.notAllowed.tooltip": "Nav redzams, ja atkļūdošanas informācija ir samazināta",
+  "debug.options.profile.default": "Noklusējuma profils",
+  "debug.options.profile.performance": "Veiktspējas profils",
+  "debug.options.search": "Meklēt...",
+  "debug.options.title": "Atkļūdošanas Opcijas",
+  "debug.options.warning": "Šīs opcijas ir paredzētas tikai testēšanas nolūkiem. Tās var palēnināt datora darbību, izraisīt spēles avāriju vai apēst jūsu mājdzīvnieku akmeni.",
+  "options.debugGuiScale.tooltip": "Pārraksta atkļūdošanas pārklājumu ar atšķirīgu GLI mērogu nekā pārējā spēlē",
+  "options.debugGuiScale.unchanged": "Nemainīts",
+  "options.generic_value": "%s: %s"
+}

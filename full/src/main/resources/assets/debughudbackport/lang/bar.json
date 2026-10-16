@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Imma",
+  "debug.entry.overlay": "Im Overlay",
+  "debug.options.category.renderer": "Debug‐Renderer",
+  "debug.options.category.text": "Text auf da Debug-Anzeig",
+  "debug.options.help": "F3 + F6 = Debug-Optionen bearbeitn",
+  "debug.options.notAllowed.tooltip": "Ned z’seng, wenn Debug-Info reduziert is",
+  "debug.options.profile.default": "Standardprofil",
+  "debug.options.profile.performance": "Leistungsprofil",
+  "debug.options.search": "Suachn...",
+  "debug.options.title": "Debug‐Optionen",
+  "debug.options.warning": "De Optionen san nua zum Test’n. Sie kennan dein Rechner verlangsam’n, des Spui abstürzn lassn oder and’re unerwartete Neb’nwirkungen hob’n.",
+  "options.debugGuiScale.tooltip": "Überschreibt das Debug‐Overlay mit einer anderen GUI‐Größe als im restlichen Spiel",
+  "options.debugGuiScale.unchanged": "Unverändert",
+  "options.generic_value": "%s: %s"
+}

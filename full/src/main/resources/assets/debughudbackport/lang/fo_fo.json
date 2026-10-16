@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Altíð",
+  "debug.entry.overlay": "Í yvirleggingini",
+  "debug.options.category.renderer": "Debug vísarar",
+  "debug.options.category.text": "Debug skíggjatekstur",
+  "debug.options.help": "F3 + F6 = Broyt debug valmøguleikar",
+  "debug.options.notAllowed.tooltip": "Ikki sjónligt, tá ið debug upplýsingar eru minkaðar.",
+  "debug.options.profile.default": "Vanlig undanstilling",
+  "debug.options.profile.performance": "Avriksundanstilling",
+  "debug.options.search": "Leita...",
+  "debug.options.title": "Debug valmøguleikar",
+  "debug.options.warning": "Hesir valmøguleikar eru bert til royndar. Teir kunnu seinka telduna hjá tær, krasja spælið ella eta kælisteinin hjá tær.",
+  "options.debugGuiScale.tooltip": "Brúkar aðra GUI-stødd til debug yvirleggingina enn í restini av spælinum",
+  "options.debugGuiScale.unchanged": "Óbroytt",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Sentiasa",
+  "debug.entry.overlay": "Dalam Tindihan",
+  "debug.options.category.renderer": "Pemapar Nyahpepijat",
+  "debug.options.category.text": "Teks Skrin Nyahpepijat",
+  "debug.options.help": "F3 + F6 = Sunting tetapan nyahpepijat",
+  "debug.options.notAllowed.tooltip": "Tidak kelihatan apabila maklumat penyahpepijatan dikurangkan.",
+  "debug.options.profile.default": "Profil Lalai",
+  "debug.options.profile.performance": "Profil Prestasi",
+  "debug.options.search": "Cari...",
+  "debug.options.title": "Tetapan Nyahpepijat",
+  "debug.options.warning": "Tetapan berikut adalah untuk tujuan percubaan sahaja. Ia mungkin dapat memperlahankan komputer anda, meranapkan permainan atau menyebabkan ketidakstabilan yang lain.",
+  "options.debugGuiScale.tooltip": "Menggantikan skala tindihan nyahpepijat dengan skala GUI yang berbeza daripada GUI permainan yang lain.",
+  "options.debugGuiScale.unchanged": "Tidak Berubah",
+  "options.generic_value": "%s: %s"
+}

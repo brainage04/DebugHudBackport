@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Senpre",
+  "debug.entry.overlay": "In Overlay",
+  "debug.options.category.renderer": "Debug Renderers",
+  "debug.options.category.text": "Debug Screen Text",
+  "debug.options.help": "F3 + F6 = Edit debug options",
+  "debug.options.notAllowed.tooltip": "Not visible when debug info is reduced.",
+  "debug.options.profile.default": "Default profile",
+  "debug.options.profile.performance": "Performance profile",
+  "debug.options.search": "Drio çercar...",
+  "debug.options.title": "Debug Options",
+  "debug.options.warning": "These options are for testing purposes only. They may slow down your computer, crash the game, or eat your pet rock.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
+}

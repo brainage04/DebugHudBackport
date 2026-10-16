@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Vedno",
+  "debug.entry.overlay": "V Overlaju",
+  "debug.options.category.renderer": "Upodabljanje Razhroščevalnika",
+  "debug.options.category.text": "Podatki razhroščevalnega zaslona",
+  "debug.options.help": "F3 + F5 = Odpri nastavitve Razhroščevalnika",
+  "debug.options.notAllowed.tooltip": "Ni vidno ko so informacije razhroščevalnika minimizirane",
+  "debug.options.profile.default": "Primaren profil",
+  "debug.options.profile.performance": "Profil zmogljivosti",
+  "debug.options.search": "Išči...",
+  "debug.options.title": "Opcije Razhroščevalnika",
+  "debug.options.warning": "Te opcije so samo za testiranje. Lahko upočasnijo vaš računalnik, sesuje igro, ali pa poje vašega ljubljenčka kamna.",
+  "options.debugGuiScale.tooltip": "Razhroščevalni prekrije z drugačnim merilom uporabniškega vmesnika kot preostanek igre",
+  "options.debugGuiScale.unchanged": "Nespremenjeno",
+  "options.generic_value": "%s: %s"
+}

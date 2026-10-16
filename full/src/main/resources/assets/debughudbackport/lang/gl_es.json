@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Sempre",
+  "debug.entry.overlay": "En sobreposición",
+  "debug.options.category.renderer": "Procesadores de depuracíon",
+  "debug.options.category.text": "Texto da xanela de depuracíon",
+  "debug.options.help": "F3 + F6 = Editar opcións de depuracíon",
+  "debug.options.notAllowed.tooltip": "Oculto na depuracíon reducida",
+  "debug.options.profile.default": "Perfil por defecto",
+  "debug.options.profile.performance": "Perfil de desempeno",
+  "debug.options.search": "Procurar...",
+  "debug.options.title": "Opcións de depuración",
+  "debug.options.warning": "Estas opcións son só para testar. Poderían desacelerar o teu ordenador, pechar o xogo, ou comer á túa mascota.",
+  "options.debugGuiScale.tooltip": "Antepón a capa de depuración cunha escala de interface diferente da do resto do xogo.",
+  "options.debugGuiScale.unchanged": "Sen cambiar",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Aina",
+  "debug.entry.overlay": "Peittokuvassa",
+  "debug.options.category.renderer": "Virheenkorjauskuvantajat",
+  "debug.options.category.text": "Virheenkorjausnäytön teksti",
+  "debug.options.help": "F3 + F6 = Muokkaa virheenkorjausasetuksia",
+  "debug.options.notAllowed.tooltip": "Ei näkyvissä kun virheenkorjaustetoja on vähennetty.",
+  "debug.options.profile.default": "Oletusprofiili",
+  "debug.options.profile.performance": "Suorituskykyprofiili",
+  "debug.options.search": "Hae...",
+  "debug.options.title": "Virheenkorjausasetukset",
+  "debug.options.warning": "Nämä asetukset ovat vain testaamistarkoitukseen. Ne saattavat hidastaa tietokonettasi, kaataa pelin tai syödä lemmikkikivesi.",
+  "options.debugGuiScale.tooltip": "Korvaa vianmäärityksen peittokuvan käyttöliittymän mittakaavalla, joka eroaa pelin muusta osasta",
+  "options.debugGuiScale.unchanged": "Muuttumaton",
+  "options.generic_value": "%s: %s"
+}
