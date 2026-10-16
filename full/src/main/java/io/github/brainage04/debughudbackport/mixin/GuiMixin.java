@@ -35,8 +35,16 @@ public abstract class GuiMixin {
         }
     }
 
-    /** 1.16.1 swaps in its own 3D crosshair while F3 is open; 26.4's is an entry instead. */
-    @Redirect(method = "renderCrosshair", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;renderDebug:Z"))
+    /**
+     * 1.16.1 swaps in its own 3D crosshair while F3 is open; 26.4's is an entry instead. Only one
+     * mod can redirect this field read, and another F3 replacement (BetterF3) redirects it to hide
+     * the same crosshair, so this is not required: if the other redirect is applied first, it has
+     * the same effect and the game starts instead of failing.
+     */
+    @Redirect(
+            method = "renderCrosshair",
+            at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;renderDebug:Z"),
+            require = 0)
     private boolean debughudbackport$neverVanilla3dCrosshair(Options options) {
         return false;
     }
