@@ -25,12 +25,14 @@ final class LightDebugRenderer implements DebugRenderer {
     @Override
     public void emitGizmos(double camX, double camY, double camZ, DebugFrustum frustum, float partialTicks) {
         Level level = Minecraft.getInstance().level;
+        // A replaced light engine (Starlight) answers n/a for every section; the entries say so instead.
+        boolean sectionStates = RendererAvailability.lightSectionStates();
         BlockPos playerPos = new BlockPos(camX, camY, camZ);
         LongSet sections = new LongOpenHashSet();
         for (BlockPos blockPos : BlockPos.betweenClosed(playerPos.offset(-10, -10, -10), playerPos.offset(10, 10, 10))) {
             int skyBrightness = level.getBrightness(LightLayer.SKY, blockPos);
             long sectionNode = SectionPos.blockToSection(blockPos.asLong());
-            if (sections.add(sectionNode)) {
+            if (sections.add(sectionNode) && sectionStates) {
                 Gizmos.billboardText(
                         level.getChunkSource().getLightEngine().getDebugData(LightLayer.SKY, SectionPos.of(sectionNode)),
                         new Vec3(SectionPos.x(sectionNode) * 16 + 8, SectionPos.y(sectionNode) * 16 + 8, SectionPos.z(sectionNode) * 16 + 8),

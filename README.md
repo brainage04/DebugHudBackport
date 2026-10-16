@@ -54,6 +54,15 @@ Entries use 1.16.1's data where 26.4's does not exist:
   - `sound_cache` counts 1.16.1's cache of decoded sounds. Their size is recorded when a sound is decoded, because 1.16.1 drops the data once it is handed to OpenAL.
   - The Help box leaves out 26.4's `F3 + 3` (ping chart) and `F3 + 4` (lightmap) line; neither chart exists here.
 
+## Compatibility with other mods
+
+The chunk statistics, entity statistics and chunk cache entries read vanilla's own `LevelRenderer.getChunkStatistics()`, `getEntityStatistics()` and `gatherChunkSourceStats()` strings, so a renderer mod that replaces them shows its own numbers: with Sodium, `Chunk Sections` reads `83 / 4624` (visible / total sections) with no View Distance, Queued or Avail Buffers, as Sodium's `C:` line has none. Tested with Sodium 2.4.1, Starlight v7, Lithium 0.6.6, SpeedRunIGT 15.1 and speedrunapi 1.2.1 (the speedrun.com legal builds) loaded together with the full edition and Fabric API.
+
+  - Sodium replaces 1.16.1's render section graph, so the octree (`chunk_section_octree`) and section visibility (`chunk_section_visibility`) renderers read Sodium's instead: the sections its last graph update reached, and each one's face to face visibility. Sodium's classes are read by reflection (`SodiumWorldRenderer` to `ChunkRenderManager`), with no dependency on it. Sodium keeps no record of the path through the sections, so `chunk_section_paths` draws nothing with it. If Sodium's graph cannot be read, the octree and visibility renderers draw nothing either. In both cases the debug screen says so in a `Renderer Notices` box while the entry is shown, rather than leaving the renderer empty.
+  - Starlight replaces 1.16.1's light engine, which then reports no section data (`n/a`). The light levels that `visualize_block_light_levels` and `visualize_sky_light_levels` print are unchanged, but the per-section state they print in large red digits is left out, and `visualize_sky_light_sections` draws nothing; a `Renderer Notices` line says so.
+  - Lithium and SpeedRunIGT need no special handling.
+  - The full edition does not show the lines other mods add to vanilla's F3 text (Sodium's version line, for instance); 26.4 has no place for them. The speedrun edition does.
+
 # Speedrun edition
 
 Built to be eligible for speedrun.com's legal-mods review. It is not on the legal-mods list (`legal-builds.csv`) unless that list says so; until then it is not allowed in leaderboard runs.

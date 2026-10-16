@@ -35,6 +35,9 @@ final class LightSectionDebugRenderer implements DebugRenderer {
 
     @Override
     public void emitGizmos(double camX, double camY, double camZ, DebugFrustum frustum, float partialTicks) {
+        if (!RendererAvailability.lightSectionStates()) {
+            return;
+        }
         Instant time = Instant.now();
         Minecraft minecraft = Minecraft.getInstance();
         if (data == null || Duration.between(lastUpdateTime, time).compareTo(REFRESH_INTERVAL) > 0) {

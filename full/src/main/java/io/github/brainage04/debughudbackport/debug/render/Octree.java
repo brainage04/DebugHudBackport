@@ -1,6 +1,5 @@
 package io.github.brainage04.debughudbackport.debug.render;
 
-import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
@@ -8,7 +7,7 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * 26.4's {@code Octree} of render sections, which 26.4 uses for frustum culling and which 1.16.1
- * does not have. Built here from the sections 1.16.1 decided to render this frame.
+ * does not have. Built here from the sections the level renderer decided to render this frame.
  */
 final class Octree {
     private final Branch root;
@@ -29,8 +28,8 @@ final class Octree {
         root = new Branch(new int[] {minX, minY, minZ, maxX, maxY, maxZ});
     }
 
-    boolean add(ChunkRenderDispatcher.RenderChunk section) {
-        return root.add(section);
+    boolean add(BlockPos sectionOrigin) {
+        return root.add(sectionOrigin);
     }
 
     void visitNodes(Visitor visitor, DebugFrustum frustum, int closeDistance) {
@@ -112,8 +111,7 @@ final class Octree {
             cameraZDiffNegative = cameraZDiff < 0;
         }
 
-        boolean add(ChunkRenderDispatcher.RenderChunk section) {
-            BlockPos origin = section.getOrigin();
+        boolean add(BlockPos origin) {
             boolean sectionXDiffNegative = origin.getX() - centerX < 0;
             boolean sectionYDiffNegative = origin.getY() - centerY < 0;
             boolean sectionZDiffNegative = origin.getZ() - centerZ < 0;
@@ -129,14 +127,14 @@ final class Octree {
             }
             if (box[3] - box[0] + 1 == 32) {
                 boolean alreadyExisted = nodes[index] != null;
-                nodes[index] = new Leaf(section);
+                nodes[index] = new Leaf(origin);
                 return !alreadyExisted;
             } else if (nodes[index] != null) {
-                return ((Branch) nodes[index]).add(section);
+                return ((Branch) nodes[index]).add(origin);
             } else {
                 Branch branch = new Branch(childBox(sectionXDiffNegative, sectionYDiffNegative, sectionZDiffNegative));
                 nodes[index] = branch;
-                return branch.add(section);
+                return branch.add(origin);
             }
         }
 
@@ -177,10 +175,10 @@ final class Octree {
     }
 
     private final class Leaf implements Node {
-        private final ChunkRenderDispatcher.RenderChunk section;
+        private final BlockPos origin;
 
-        Leaf(ChunkRenderDispatcher.RenderChunk section) {
-            this.section = section;
+        Leaf(BlockPos origin) {
+            this.origin = origin;
         }
 
         @Override
@@ -194,7 +192,6 @@ final class Octree {
 
         @Override
         public AABB getAABB() {
-            BlockPos origin = section.getOrigin();
             return new AABB(origin.getX(), origin.getY(), origin.getZ(), origin.getX() + 16, origin.getY() + 16, origin.getZ() + 16);
         }
     }
