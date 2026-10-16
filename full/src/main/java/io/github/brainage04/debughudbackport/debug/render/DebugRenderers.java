@@ -80,6 +80,6 @@ public final class DebugRenderers {
         for (DebugRenderer renderer : RENDERERS) {
             renderer.emitGizmos(camera.x, camera.y, camera.z, frustum, partialTicks);
         }
-        GizmoRenderer.render(modelView, projection, camera);
+        GizmoRenderer.render(modelView, projection, camera, true);
     }
 }

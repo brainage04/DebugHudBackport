@@ -35,6 +35,22 @@
       "alwaysOn": ["minecraft:3d_crosshair"]
     },
     {
+      "name": "3d_crosshair_lava",
+      "gamemode": "creative",
+      "pose": [82.5, 128.0, 82.5, 37.0, 23.0],
+      "alwaysOn": ["minecraft:3d_crosshair"],
+      "commands": ["fill 78 127 78 86 127 86 minecraft:stone", "fill 78 128 78 86 133 86 minecraft:lava"],
+      "cleanup": ["fill 78 127 78 86 133 86 minecraft:air"]
+    },
+    {
+      "name": "3d_crosshair_speed",
+      "gamemode": "creative",
+      "pose": [0.5, 4.0, 0.5, -21.8, 19.5],
+      "alwaysOn": ["minecraft:3d_crosshair"],
+      "commands": ["effect give @s speed 300 3 true"],
+      "cleanup": ["effect clear @s"]
+    },
+    {
       "name": "chunk_borders",
       "pose": [0.5, 9.5, -7.0, 0.0, 20.0],
       "alwaysOn": ["minecraft:chunk_borders"]

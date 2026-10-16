@@ -29,9 +29,12 @@ public final class GizmoRenderer {
 
     /**
      * @param modelView the camera rotation, as passed to {@code LevelRenderer.renderLevel}
-     * @param projection the world projection, as passed to {@code LevelRenderer.renderLevel}
+     * @param projection the projection the gizmos are drawn with: the world projection, as passed to
+     *     {@code LevelRenderer.renderLevel}, or the HUD one for the 3D crosshair
+     * @param fogged whether the lines and labels fade into the frame's fog; 26.4 draws its 3D crosshair
+     *     with fog off
      */
-    public static void render(Matrix4f modelView, Matrix4f projection, Vec3 camera) {
+    public static void render(Matrix4f modelView, Matrix4f projection, Vec3 camera, boolean fogged) {
         Primitives standard = new Primitives();
         Primitives onTop = new Primitives();
         Gizmos.drain(standard, onTop);
@@ -54,7 +57,8 @@ public final class GizmoRenderer {
         RenderSystem.disableFog();
 
         Projector projector = new Projector(
-                modelView, projection, camera, screenWidth, screenHeight, GizmoFog.current(minecraft.getFrameTime()));
+                modelView, projection, camera, screenWidth, screenHeight,
+                fogged ? GizmoFog.current(minecraft.getFrameTime()) : GizmoFog.none());
         drawGroups(standard, projector, camera, false);
         drawGroups(onTop, projector, camera, true);
         RenderSystem.enableDepthTest();

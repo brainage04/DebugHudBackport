@@ -55,6 +55,11 @@ final class GizmoFog {
         this.blue = FogRenderer.fogBlue;
     }
 
+    /** No fog at all, for what 26.4 draws with {@code FogMode.NONE}: both ramps never start. */
+    static GizmoFog none() {
+        return new GizmoFog(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY);
+    }
+
     /** The fog for the frame being drawn, from the main camera. */
     static GizmoFog current(float partialTicks) {
         Minecraft minecraft = Minecraft.getInstance();

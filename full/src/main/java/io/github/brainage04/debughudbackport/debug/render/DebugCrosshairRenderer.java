@@ -7,14 +7,20 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * 26.4's 3D crosshair: the world axes (x red, y green, z blue), outlined in black, drawn one block
- * in front of the camera in the world pass. 1.16.1 draws its version in the GUI instead.
+ * in front of the camera. As in 26.4's {@code GameRenderer.render3dHud} it is drawn after the hand,
+ * with the HUD projection (the hand's, so the Speed and sprint field of view changes do not resize
+ * it and view bobbing does not move it) and without fog. 1.16.1 draws its version in the GUI instead.
  */
 public final class DebugCrosshairRenderer {
     private static final float CROSSHAIR_SCALE = 0.01F;
 
     private DebugCrosshairRenderer() {}
 
-    public static void render(Matrix4f modelView, Matrix4f projection, Camera camera) {
+    /**
+     * @param modelView the camera rotation of the frame's world pass
+     * @param hudProjection the projection the hand is drawn with
+     */
+    public static void render(Matrix4f modelView, Matrix4f hudProjection, Camera camera) {
         Minecraft minecraft = Minecraft.getInstance();
         Vec3 cameraPos = camera.getPosition();
         Vec3 forward = new Vec3(camera.getLookVector());
@@ -29,6 +35,6 @@ public final class DebugCrosshairRenderer {
         Gizmos.line(origin, x, 0xFFFF0000, 2.0F);
         Gizmos.line(origin, y, 0xFF00FF00, 2.0F);
         Gizmos.line(origin, z, 0xFF7F7FFF, 2.0F);
-        GizmoRenderer.render(modelView, projection, cameraPos);
+        GizmoRenderer.render(modelView, hudProjection, cameraPos, false);
     }
 }

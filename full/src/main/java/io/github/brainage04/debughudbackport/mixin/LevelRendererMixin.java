@@ -20,7 +20,7 @@ public abstract class LevelRendererMixin {
     private void debughudbackport$recordWorldPass(
             PoseStack poseStack, float partialTick, long finishTime, boolean renderBlockOutline, Camera camera,
             GameRenderer gameRenderer, LightTexture lightTexture, Matrix4f projection, CallbackInfo ci) {
-        WorldPass.record(poseStack.last().pose(), projection, camera);
+        WorldPass.record(poseStack.last().pose(), camera);
     }
 
     @Inject(
