@@ -30,11 +30,6 @@ public final class DebugOverlayScale {
 
     /** Starts drawing at the overlay scale; nested calls share the outermost one. */
     public static void push() {
-        push(Integer.MAX_VALUE);
-    }
-
-    /** Like {@link #push()}, but never at a GUI scale above {@code maxScale}. */
-    public static void push(int maxScale) {
         if (depth++ > 0) {
             return;
         }
@@ -49,7 +44,6 @@ public final class DebugOverlayScale {
         } else {
             newScale = window.calculateScale(newScale, minecraft.isEnforceUnicode());
         }
-        newScale = Math.min(newScale, maxScale);
         scaled = newScale < standardGuiScale && newScale > 0;
         if (scaled) {
             float factor = (float) newScale / standardGuiScale;

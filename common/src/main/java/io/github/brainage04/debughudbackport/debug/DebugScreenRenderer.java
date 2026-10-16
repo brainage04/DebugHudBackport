@@ -29,7 +29,7 @@ public final class DebugScreenRenderer {
     private final DebugEntrySelection entries;
     private final Supplier<List<String>> helpLines;
     private final InfoParity chunkCaching;
-    /** Space kept between the two columns when fitting the {@link InfoParity#VANILLA} layout. */
+    /** Space kept between the two columns when checking whether the {@link InfoParity#VANILLA} layout fits. */
     private static final int COLUMN_GAP = 4;
     private final DebugColumn leftColumn = new DebugColumn(DebugColumn.Side.LEFT);
     private final DebugColumn rightColumn = new DebugColumn(DebugColumn.Side.RIGHT);
@@ -42,6 +42,9 @@ public final class DebugScreenRenderer {
     private CompletableFuture<LevelChunk> serverChunk;
     @Nullable
     private LevelChunk vanillaClientChunk;
+    private boolean vanillaLayout;
+    private int vanillaLayoutWidth = -1;
+    private int vanillaLayoutHeight = -1;
 
     /**
      * @param helpLines the edition's Help group lines for this frame; empty to leave the group out
@@ -51,8 +54,8 @@ public final class DebugScreenRenderer {
      *     fetched once per chunk position (a dimension change at the same chunk keeps them), only
      *     while full debug info is shown, the server chunk falls back to the client chunk without
      *     an integrated server, and {@link #clearChunkCache} empties it when vanilla does.
-     *     {@link InfoParity#VANILLA} also shrinks the layout when it would not fit on screen
-     *     ({@link #vanillaFittingScale}).
+     *     {@link InfoParity#VANILLA} also hands the screen to vanilla's own F3 text when the
+     *     groups would not fit ({@link #useVanillaLayout}).
      */
     public DebugScreenRenderer(
             Minecraft minecraft, DebugEntrySelection entries, Supplier<List<String>> helpLines, InfoParity chunkCaching) {
@@ -62,11 +65,15 @@ public final class DebugScreenRenderer {
         this.chunkCaching = chunkCaching;
     }
 
-    public void render(PoseStack poseStack) {
+    /**
+     * Draws the enabled entries; returns false when vanilla's own F3 text should be drawn instead
+     * (only for {@link InfoParity#VANILLA}).
+     */
+    public boolean render(PoseStack poseStack) {
         List<ResourceLocation> visibleEntries = entries.getCurrentlyEnabled();
         if (visibleEntries.isEmpty() || minecraft.level == null) {
             clearColumnCache();
-            return;
+            return true;
         }
         if (lastEntriesVersion != entries.getCurrentlyEnabledVersion()) {
             lastEntriesVersion = entries.getCurrentlyEnabledVersion();
@@ -147,40 +154,49 @@ public final class DebugScreenRenderer {
         groups.values().removeIf(DebugGroupContents::isEmpty);
         leftColumn.newFrame();
         rightColumn.newFrame();
-        DebugOverlayScale.push(chunkCaching == InfoParity.VANILLA
-                ? vanillaFittingScale(leftPriority, rightPriority, groups)
-                : Integer.MAX_VALUE);
+        if (chunkCaching == InfoParity.VANILLA && useVanillaLayout(leftPriority, rightPriority, groups)) {
+            minecraft.getProfiler().pop();
+            return false;
+        }
+        DebugOverlayScale.push();
         layout(leftColumn, rightColumn, leftPriority, rightPriority, groups, poseStack,
                 DebugOverlayScale.width(), DebugOverlayScale.height());
         DebugOverlayScale.pop();
 
         minecraft.getProfiler().pop();
+        return true;
     }
 
     /**
-     * Vanilla 1.16.1 shows all of its F3 information at any window size its GUI scale allows, and
-     * the titled groups take more room than its plain lines. So that nothing vanilla shows is
-     * left out, the {@link InfoParity#VANILLA} layout steps the GUI scale down until every group
-     * fits on screen without the columns overlapping (or the scale is 1).
+     * Vanilla 1.16.1 shows all of its F3 information at any window size and GUI scale, and the
+     * titled groups take more room than its plain lines. When they do not all fit on screen (or
+     * the two columns would overlap), the {@link InfoParity#VANILLA} edition leaves the screen to
+     * vanilla's own F3 text, which shows exactly vanilla's information and covers exactly as much
+     * of the view. Shrinking the groups instead would cover less than vanilla, an advantage.
+     *
+     * <p>The choice sticks until F3 closes ({@link #clearChunkCache}) or the screen size changes,
+     * so lines that come and go (e.g. looking at the edge of a block) cannot flip it every frame.
      */
-    private int vanillaFittingScale(
+    private boolean useVanillaLayout(
             DebugGroupContents leftPriority, DebugGroupContents rightPriority, Map<DebugGroup, DebugGroupContents> groups) {
         Window window = minecraft.getWindow();
-        int scale = (int) window.getGuiScale();
-        for (; scale > 1; scale--) {
-            int width = window.getWidth() / scale;
-            int height = window.getHeight() / scale;
+        int width = window.getGuiScaledWidth();
+        int height = window.getGuiScaledHeight();
+        if (width != vanillaLayoutWidth || height != vanillaLayoutHeight) {
+            vanillaLayout = false;
+            vanillaLayoutWidth = width;
+            vanillaLayoutHeight = height;
+        }
+        if (!vanillaLayout) {
             DebugColumn left = DebugColumn.measuring(leftColumn);
             DebugColumn right = DebugColumn.measuring(rightColumn);
             boolean placedAll = layout(left, right, leftPriority, rightPriority, groups, null, width, height);
-            if (placedAll
-                    && left.getBottom() <= height
-                    && right.getBottom() <= height
-                    && left.getWidest() + right.getWidest() + COLUMN_GAP <= width) {
-                break;
-            }
+            vanillaLayout = !placedAll
+                    || left.getBottom() > height
+                    || right.getBottom() > height
+                    || left.getWidest() + right.getWidest() + COLUMN_GAP > width;
         }
-        return scale;
+        return vanillaLayout;
     }
 
     /**
@@ -269,6 +285,8 @@ public final class DebugScreenRenderer {
     public void clearChunkCache() {
         vanillaClientChunk = null;
         serverChunk = null;
+        // Vanilla clears its cache every tick while F3 is closed: reopening F3 tries the groups again.
+        vanillaLayout = false;
     }
 
     private void updateChunkCache() {
