@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
@@ -33,6 +34,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -103,6 +105,30 @@ public final class DebugOptionsScreen extends Screen {
         addProfileButton(DebugScreenProfile.PERFORMANCE, x + 124, y);
         guiScaleButton = addButton(new Button(x + 248, y, 110, 20, guiScaleMessage(),
                 button -> cycleGuiScale(Screen.hasShiftDown())) {
+            /** Set while the vanilla button draws its background, so that it leaves the caption to {@link #renderScrollingString}. */
+            private boolean drawingBackground;
+
+            @Override
+            public Component getMessage() {
+                return drawingBackground ? TextComponent.EMPTY : super.getMessage();
+            }
+
+            /**
+             * Like 26.4's buttons, a caption wider than the button is clipped to it (2 pixels in from
+             * each edge) and scrolls back and forth, instead of overflowing it.
+             */
+            @Override
+            public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+                drawingBackground = true;
+                try {
+                    super.renderButton(poseStack, mouseX, mouseY, partialTick);
+                } finally {
+                    drawingBackground = false;
+                }
+                renderScrollingString(poseStack, this.x + 2, this.x + this.width - 2, this.y, this.height, getMessage(),
+                        (this.active ? 0xFFFFFF : 0xA0A0A0) | Mth.ceil(this.alpha * 255.0F) << 24);
+            }
+
             /** Like 26.4's cycle buttons: scrolling up goes back, scrolling down forwards. */
             @Override
             public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
@@ -209,6 +235,34 @@ public final class DebugOptionsScreen extends Screen {
     /** 26.4's debug GUI scale cycle button caption, e.g. "GUI Scale: Auto". */
     private static Component guiScaleMessage() {
         return new TranslatableComponent("options.generic_value", GUI_SCALE, DebugGuiScaleOption.caption(DebugGuiScaleOption.get()));
+    }
+
+    /**
+     * 26.4's {@code AbstractWidget.renderScrollingString}: a caption that fits is centred in
+     * {@code minX..maxX}; a wider one is clipped to it and slides back and forth between its two
+     * ends, a round trip taking half a second per pixel of overflow, at least three seconds.
+     */
+    private void renderScrollingString(PoseStack poseStack, int minX, int maxX, int buttonY, int buttonHeight, Component text, int color) {
+        int textWidth = font.width(text);
+        float textY = buttonY + (buttonHeight - 8) / 2;
+        int available = maxX - minX;
+        if (textWidth <= available) {
+            font.drawShadow(poseStack, text, (minX + maxX) / 2 - textWidth / 2, textY, color);
+            return;
+        }
+        int overflow = textWidth - available;
+        double seconds = Util.getMillis() / 1000.0;
+        double period = Math.max(overflow * 0.5, 3.0);
+        double position = Math.sin(Math.PI / 2.0 * Math.cos(Math.PI * 2.0 * seconds / period)) / 2.0 + 0.5;
+        int offset = (int) Mth.lerp(position, 0.0, overflow);
+
+        Window window = minecraft.getWindow();
+        double scale = window.getGuiScale();
+        int scissorBottom = Mth.clamp((int) (window.getHeight() - (buttonY + buttonHeight) * scale), 0, window.getHeight());
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor((int) (minX * scale), scissorBottom, Math.max(0, (int) (available * scale)), Math.max(0, (int) (buttonHeight * scale)));
+        font.drawShadow(poseStack, text, minX - offset, textY, color);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
     }
 
     private static Component colored(String translationKey, int rgb) {
