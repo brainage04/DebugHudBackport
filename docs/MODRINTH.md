@@ -15,7 +15,7 @@ The Speedrun edition is intended for legal-mods review, not a claim of approval:
 
 The full edition saves its selection to `config/debughudbackport.json`. `F3 + 1` toggles the profiler pie, `F3 + 2` toggles the charts, and `F3 + F6` appears in the `F3 + Q` help. Data that does not exist in Minecraft 1.16.1, such as GPU utilisation, sound-cache statistics and modern debug-renderer toggles, is not invented.
 
-For the complete differences between editions and vanilla, see the [README](https://github.com/brainage04/DebugHudBackport#speedrun-edition).
+For the complete differences between editions and vanilla, see the [speedrun edition documentation](https://github.com/brainage04/DebugHudBackport/blob/main/docs/SPEEDRUN.md).
 
 ## Downloads and support
 
