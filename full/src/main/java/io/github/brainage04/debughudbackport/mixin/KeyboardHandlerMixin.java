@@ -113,11 +113,18 @@ public abstract class KeyboardHandlerMixin {
             return;
         }
         if (action == GLFW.GLFW_RELEASE) {
-            // Vanilla ends an F3 combination on the F3 release only with no screen open (or one that
-            // passes events on); over any other screen the flag would be left set and swallow the
-            // next plain F3 press.
+            // Vanilla handles the F3 release only with no screen open (or one that passes events on).
+            // 26.4 handles it over any screen that did not use the release itself (which got it
+            // first, just above): it ends an F3 combination, or else toggles the overlay.
             if (key == GLFW.GLFW_KEY_F3 && !screen.passEvents) {
-                handledDebugKey = false;
+                if (handledDebugKey) {
+                    handledDebugKey = false;
+                } else {
+                    Options options = minecraft.options;
+                    options.renderDebug = !options.renderDebug;
+                    options.renderDebugCharts = options.renderDebug && Screen.hasShiftDown();
+                    options.renderFpsChart = options.renderDebug && Screen.hasAltDown();
+                }
             }
             return;
         }
