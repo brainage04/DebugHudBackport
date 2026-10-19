@@ -90,15 +90,12 @@ public abstract class KeyboardHandlerMixin {
      * F3+Esc (pause without the menu) is a combination in 26.4: the F3 release that follows does
      * not toggle the overlay. 1.16.1 runs it outside {@code handleDebugKeys} and leaves
      * {@code handledDebugKey} unset, which only went unnoticed because its F3 release over the
-     * pause screen it opens did nothing; the release over screens below does handle it.
+     * pause screen it opens did nothing; the release over screens below does handle it. Marked at
+     * the pause call itself, so an Esc a screen uses (closing the inventory) is not a combination.
      */
-    @Inject(method = "keyPress", at = @At("HEAD"))
+    @Inject(method = "keyPress", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;pauseGame(Z)V"))
     private void debughudbackport$markF3Escape(long window, int key, int scancode, int action, int mods, CallbackInfo ci) {
-        if (window == minecraft.getWindow().getWindow()
-                && action == GLFW.GLFW_PRESS
-                && key == GLFW.GLFW_KEY_ESCAPE
-                && (minecraft.screen == null || minecraft.screen.passEvents)
-                && InputConstants.isKeyDown(window, GLFW.GLFW_KEY_F3)) {
+        if (InputConstants.isKeyDown(window, GLFW.GLFW_KEY_F3)) {
             handledDebugKey = true;
         }
     }
@@ -155,19 +152,6 @@ public abstract class KeyboardHandlerMixin {
         // As vanilla does for a handled F3 combination: the key is not also pressed in the game.
         KeyMapping.set(InputConstants.getKey(key, scancode), false);
         ci.cancel();
-    }
-
-    /**
-     * While F3 is held, no character reaches an open screen: a combination typed into a text field
-     * (the debug options search box) must not also type its letter. 26.4 run on X11 types nothing
-     * at all while F3 is held, combination or not, and so does this. Only screens are affected;
-     * with no screen vanilla ignores characters anyway.
-     */
-    @Inject(method = "charTyped", at = @At("HEAD"), cancellable = true)
-    private void debughudbackport$dropCharactersWhileF3IsHeld(long window, int codepoint, int mods, CallbackInfo ci) {
-        if (minecraft.screen != null && InputConstants.isKeyDown(window, GLFW.GLFW_KEY_F3)) {
-            ci.cancel();
-        }
     }
 
     /** Runs the debug key as 26.4 does over a screen; false when 26.4 does not handle it there. The keys are those of {@link ScreenDebugKeys}. */
