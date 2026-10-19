@@ -87,6 +87,23 @@ public abstract class KeyboardHandlerMixin {
     }
 
     /**
+     * F3+Esc (pause without the menu) is a combination in 26.4: the F3 release that follows does
+     * not toggle the overlay. 1.16.1 runs it outside {@code handleDebugKeys} and leaves
+     * {@code handledDebugKey} unset, which only went unnoticed because its F3 release over the
+     * pause screen it opens did nothing; the release over screens below does handle it.
+     */
+    @Inject(method = "keyPress", at = @At("HEAD"))
+    private void debughudbackport$markF3Escape(long window, int key, int scancode, int action, int mods, CallbackInfo ci) {
+        if (window == minecraft.getWindow().getWindow()
+                && action == GLFW.GLFW_PRESS
+                && key == GLFW.GLFW_KEY_ESCAPE
+                && (minecraft.screen == null || minecraft.screen.passEvents)
+                && InputConstants.isKeyDown(window, GLFW.GLFW_KEY_F3)) {
+            handledDebugKey = true;
+        }
+    }
+
+    /**
      * 26.4 hands every key an open screen does not consume on to its debug keys while F3 is held
      * (the {@link DebugModifier}, which opening a screen clears);
      * vanilla 1.16.1 does so only with no screen open. This runs at the point where vanilla's
