@@ -89,7 +89,7 @@ configure([project(':full'), project(':speedrun')]) {
 
 	// Launches the remapped release JAR the way a launcher does: the obfuscated vanilla client and
 	// Fabric Loader from Maven (plus whatever the edition adds to productionRuntimeMods), on Java 8.
-	// (FabricModdingConventions' production-gametests plugin wraps this same Loom task, but it also
+	// (MinecraftModConventions' production-gametests plugin wraps this same Loom task, but it also
 	// requires Fabric API's client GameTest module, which does not exist for 1.16.1.)
 	// -PproductionRunDir=<dir> gives parallel runs their own game directory.
 	tasks.register("runProductionClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
@@ -129,7 +129,7 @@ configure([project(':full'), project(':speedrun')]) {
 	}
 }
 
-// FMC's reusable build/release workflows read build/libs. Collect only the two installable
+// MinecraftModConventions' reusable build/release workflows read build/libs. Collect only the two installable
 // remapped editions; neither source JARs nor the testworld helper belong in a release.
 tasks.register('collectReleaseArtifacts', Sync) {
 	from project(':full').tasks.named('remapJar').flatMap { it.archiveFile }

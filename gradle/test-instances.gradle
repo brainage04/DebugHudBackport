@@ -8,8 +8,8 @@
 //   ./gradlew runTestInstances            all three at once
 //
 // Each launch copies a fresh copy of the pristine world into the instance (-PkeepTestWorld keeps the
-// instance's copy instead) and, like FabricModdingConventions' runClient, copies the options file
-// named by fabricmoddingconventions.devClientOptions over the instance's options.txt.
+// instance's copy instead) and, like MinecraftModConventions' runClient, copies the options file
+// named by minecraftmodconventions.devClientOptions over the instance's options.txt.
 // Instances live in run/instances/<name>; pristine worlds in run/test-worlds/<version>.
 import groovy.json.JsonSlurper
 import java.security.MessageDigest
@@ -23,7 +23,7 @@ def testUsername = 'DHBTester'
 def testSeed = providers.gradleProperty('test_world_seed').get()
 def snapshotVersion = providers.gradleProperty('test_snapshot_version').get()
 def keepWorld = providers.gradleProperty('keepTestWorld').isPresent()
-def devClientOptions = providers.gradleProperty('fabricmoddingconventions.devClientOptions')
+def devClientOptions = providers.gradleProperty('minecraftmodconventions.devClientOptions')
 def worldsDir = file('run/test-worlds')
 def instancesDir = file('run/instances')
 def world1161 = new File(worldsDir, "${minecraft_version}/${testWorldName}")
