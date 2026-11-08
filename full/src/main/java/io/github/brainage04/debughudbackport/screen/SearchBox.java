@@ -7,10 +7,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
-/**
- * 26.4's search field: the frame fills the widget's bounds (1.16.1 draws it one pixel outside),
- * text starts 4 pixels in, and a grey italic hint shows while it is empty and unfocused.
- */
 final class SearchBox extends EditBox {
     private static final int PADDING = 4;
     private final Font font;

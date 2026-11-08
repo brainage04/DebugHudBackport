@@ -9,7 +9,6 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** 26.4's {@code EntityHitboxDebugRenderer} (F3+B), replacing 1.16.1's hitboxes. */
 final class EntityHitboxDebugRenderer implements DebugRenderer {
     @Override
     public void emitGizmos(double camX, double camY, double camZ, DebugFrustum frustum, float partialTicks) {
@@ -26,7 +25,6 @@ final class EntityHitboxDebugRenderer implements DebugRenderer {
         }
     }
 
-    /** 1.16.1's {@code EntityRenderer.shouldRender}, against the debug frustum. */
     private static boolean isVisible(Entity entity, DebugFrustum frustum, double camX, double camY, double camZ) {
         if (!entity.shouldRender(camX, camY, camZ)) {
             return false;

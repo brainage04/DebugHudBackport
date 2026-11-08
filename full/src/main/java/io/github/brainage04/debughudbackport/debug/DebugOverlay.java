@@ -12,9 +12,8 @@ import net.minecraft.util.profiling.ProfileResults;
 import org.lwjgl.opengl.GL11;
 
 /**
- * 26.4's {@code DebugScreenOverlay.extractRenderState}. Unlike 1.16.1's F3 screen it needs no world:
- * {@link #renderOnTop} runs every frame after the screen and the toasts, and every entry guards itself
- * against a missing level, player or camera.
+ * Unlike 1.16.1's F3 screen it needs no world: {@link #renderOnTop} runs every frame after the screen and the
+ * toasts, and every entry guards itself against a missing level, player or camera.
  */
 public final class DebugOverlay {
     private static boolean gameLoadFinished;

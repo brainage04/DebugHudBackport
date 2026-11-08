@@ -8,7 +8,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** 26.4's {@code WaterDebugRenderer}: water heights and levels within 10 blocks. */
 final class WaterDebugRenderer implements DebugRenderer {
     @Override
     public void emitGizmos(double camX, double camY, double camZ, DebugFrustum frustum, float partialTicks) {

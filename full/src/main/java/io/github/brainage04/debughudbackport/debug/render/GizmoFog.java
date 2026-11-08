@@ -55,7 +55,6 @@ final class GizmoFog {
         this.blue = FogRenderer.fogBlue;
     }
 
-    /** No fog at all, for what 26.4 draws with {@code FogMode.NONE}: both ramps never start. */
     static GizmoFog none() {
         return new GizmoFog(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY);
     }
@@ -131,12 +130,10 @@ final class GizmoFog {
         return rainFogMultiplier;
     }
 
-    /** The straight distance from the camera of a position relative to it: 26.4's {@code fog_spherical_distance}. */
     static float sphericalDistance(float x, float y, float z) {
         return (float) Math.sqrt(x * x + y * y + z * z);
     }
 
-    /** The larger of the horizontal and the vertical distance: 26.4's {@code fog_cylindrical_distance}. */
     static float cylindricalDistance(float x, float y, float z) {
         return Math.max((float) Math.sqrt(x * x + z * z), Math.abs(y));
     }
@@ -207,7 +204,6 @@ final class GizmoFog {
         return (distance - start) / (end - start);
     }
 
-    /** {@code argb} blended towards the fog colour as 26.4 does; the alpha is kept. */
     int apply(int argb, float fog) {
         if (fog <= 0.0F) {
             return argb;

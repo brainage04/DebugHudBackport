@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.phys.Vec3;
 
-/** 26.4's {@code DrawableGizmoPrimitives}: shapes split into an opaque and a translucent group. */
 final class Primitives {
     interface Emitter {
         void emit(Primitives primitives);

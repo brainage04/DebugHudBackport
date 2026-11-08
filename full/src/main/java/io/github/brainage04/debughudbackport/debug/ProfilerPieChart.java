@@ -186,7 +186,6 @@ public final class ProfilerPieChart {
         return (float) ((startPercentage + slicePercentage * step / steps) * (Math.PI * 2) / 100.0);
     }
 
-    /** Wraps a dotted profiler path at its dots, like 26.4. */
     private static List<String> splitNodeName(Font font, String nodeName, int firstLineMaxWidth, int maxWidth) {
         String[] parts = nodeName.split("\\.");
         List<String> lines = new ArrayList<>();

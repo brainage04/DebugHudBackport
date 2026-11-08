@@ -15,10 +15,6 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/**
- * 26.4's {@code ParticleEngine.countParticles()}: each render type's shorthand and particle count,
- * then {@code T} and the total, e.g. {@code SQ 109 T 109}.
- */
 public final class DebugEntryParticleRenderStats implements DebugScreenEntry {
     private final InfoParity parity;
 

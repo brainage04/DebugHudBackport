@@ -5,10 +5,6 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
-/**
- * 26.4's {@code Octree} of render sections, which 26.4 uses for frustum culling and which 1.16.1
- * does not have. Built here from the sections the level renderer decided to render this frame.
- */
 final class Octree {
     private final Branch root;
     private final BlockPos cameraSectionCenter;

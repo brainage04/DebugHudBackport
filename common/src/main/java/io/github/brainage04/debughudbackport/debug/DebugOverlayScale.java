@@ -5,10 +5,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.function.IntSupplier;
 import net.minecraft.client.Minecraft;
 
-/**
- * 26.4's debug overlay GUI scale: -1 for unchanged, 0 for auto (half the largest scale that fits the window) or a
- * scale; it only ever shrinks the overlay.
- */
 public final class DebugOverlayScale {
     public static final int UNCHANGED = -1;
     public static final int AUTO = 0;

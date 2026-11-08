@@ -10,10 +10,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * 26.4's {@code Gizmos}: the shapes debug renderers emit each frame. They are collected while the
- * renderers run and drawn afterwards by {@link GizmoRenderer}.
- */
 public final class Gizmos {
     private static final List<Gizmos> COLLECTED = new ArrayList<>();
 
@@ -143,7 +139,6 @@ public final class Gizmos {
         }
     }
 
-    /** 26.4's {@code RectGizmo.fromCuboidFace}. */
     private static Vec3[] faceCorners(Vec3 a, Vec3 b, Direction face) {
         switch (face) {
             case DOWN:
@@ -162,7 +157,6 @@ public final class Gizmos {
         }
     }
 
-    /** JOML's {@code Quaternionf.rotationTo} for unit vectors. */
     private static Quaternion rotationTo(Vector3f from, Vector3f to) {
         float dot = from.dot(to);
         if (dot < -1.0F + 1.0E-6F) {

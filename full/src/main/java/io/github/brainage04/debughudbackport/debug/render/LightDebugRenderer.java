@@ -9,10 +9,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * 26.4's {@code LightDebugRenderer}: block and/or sky light levels within 10 blocks, and each
- * section's sky light state in large red digits.
- */
 final class LightDebugRenderer implements DebugRenderer {
     private final boolean showBlockLight;
     private final boolean showSkyLight;

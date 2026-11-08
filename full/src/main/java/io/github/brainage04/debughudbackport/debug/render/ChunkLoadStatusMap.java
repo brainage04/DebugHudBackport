@@ -14,11 +14,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkStatus;
 
-/**
- * The chunk status map 26.4 draws in the middle of the debug overlay while
- * visualize_chunks_on_server is on: the integrated server's chunks around the player, coloured
- * like the world loading screen, with the player's chunk marked in red.
- */
 public final class ChunkLoadStatusMap {
     /**
      * 26.4 shows 16 chunks plus the full-chunk generation radius around the player; that radius is

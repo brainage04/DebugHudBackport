@@ -13,7 +13,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 public final class DebugEntryEntityRenderStats implements DebugScreenEntry {
-    /** Vanilla's {@code E: rendered/total, B: culled}. */
     private static final Pattern STATISTICS = Pattern.compile("^E: (\\d+)/(\\d+), B: (\\d+)$");
 
     private final InfoParity parity;

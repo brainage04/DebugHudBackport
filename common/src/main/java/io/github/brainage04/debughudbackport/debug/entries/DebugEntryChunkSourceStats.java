@@ -15,9 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 public final class DebugEntryChunkSourceStats implements DebugScreenEntry {
-    /** Vanilla's {@code Client Chunk Cache: capacity, loaded}. */
     private static final Pattern CLIENT_STATISTICS = Pattern.compile("^Client Chunk Cache: (\\d+), (\\d+)$");
-    /** Vanilla's {@code ServerChunkCache: loaded}. */
     private static final Pattern SERVER_STATISTICS = Pattern.compile("^ServerChunkCache: (\\d+)$");
 
     private final InfoParity parity;

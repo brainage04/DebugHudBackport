@@ -10,7 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 
-/** 26.4's {@code DebugRenderer}. */
 public final class DebugRenderers {
     private static final List<DebugRenderer> RENDERERS = new ArrayList<>();
     private static long lastEntriesVersion = -1;

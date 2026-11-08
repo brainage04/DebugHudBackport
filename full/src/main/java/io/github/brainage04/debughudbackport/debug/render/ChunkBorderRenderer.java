@@ -6,7 +6,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** 26.4's {@code ChunkBorderRenderer} (F3+G). */
 final class ChunkBorderRenderer implements DebugRenderer {
     private static final int CELL_BORDER = Argb.color(255, 0, 155, 155);
     private static final int YELLOW = Argb.color(255, 255, 255, 0);

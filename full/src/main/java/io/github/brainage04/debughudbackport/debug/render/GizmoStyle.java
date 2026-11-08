@@ -1,6 +1,5 @@
 package io.github.brainage04.debughudbackport.debug.render;
 
-/** 26.4's {@code GizmoStyle}: an outline colour and width, and a fill colour (0 for none). */
 public final class GizmoStyle {
     private static final float DEFAULT_WIDTH = 2.5F;
 

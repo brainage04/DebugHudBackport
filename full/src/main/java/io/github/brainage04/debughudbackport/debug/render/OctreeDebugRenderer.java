@@ -9,11 +9,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.AABB;
 
-/**
- * 26.4's {@code OctreeDebugRenderer} (chunk_section_octree), over this frame's render sections
- * ({@link RenderedSections}). 26.4's octree only holds sections with blocks, so empty (all-air)
- * sections are left out here too.
- */
+/** 26.4's octree only holds sections with blocks, so empty (all-air) sections are left out here too. */
 final class OctreeDebugRenderer implements DebugRenderer {
     @Override
     public void emitGizmos(double camX, double camY, double camZ, DebugFrustum frustum, float partialTicks) {

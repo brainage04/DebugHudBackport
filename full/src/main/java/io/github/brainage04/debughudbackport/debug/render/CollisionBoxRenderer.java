@@ -9,7 +9,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** 26.4's {@code CollisionBoxRenderer}: collision shapes within 6 blocks, refreshed every 0.1 s. */
 final class CollisionBoxRenderer implements DebugRenderer {
     private double lastUpdateTime = Double.MIN_VALUE;
     private List<VoxelShape> shapes = Collections.emptyList();

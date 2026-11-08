@@ -2,7 +2,6 @@ package io.github.brainage04.debughudbackport.debug.render;
 
 import java.util.OptionalDouble;
 
-/** 26.4's {@code TextGizmo.Style}: colour, size (0.32 blocks per 16 font pixels) and alignment. */
 public final class TextStyle {
     public static final float DEFAULT_SCALE = 0.32F;
 

@@ -24,7 +24,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/** Lays out the enabled entries into titled groups in two columns, as 26.4 Snapshot 2 does. */
 public final class DebugScreenRenderer {
     private final Minecraft minecraft;
     private final DebugEntrySelection entries;
@@ -244,7 +243,6 @@ public final class DebugScreenRenderer {
         return false;
     }
 
-    /** The tallest bar {@code DebugScreenOverlay.drawChart} draws for the newest {@code samples} frames. */
     private static int tallestBar(FrameTimer frameTimer, int samples, int scale, int ticksPerSecond) {
         long[] log = frameTimer.getLog();
         int skipped = Math.max(0, log.length - samples);

@@ -2,7 +2,6 @@ package io.github.brainage04.debughudbackport.debug.render;
 
 import net.minecraft.util.Mth;
 
-/** The colour helpers 26.4's debug renderers use ({@code ARGB}). */
 public final class Argb {
     private Argb() {}
 
@@ -46,7 +45,6 @@ public final class Argb {
                 blue(lhs) * blue(rhs) / 255);
     }
 
-    /** Blends in sRGB space, as 26.4's {@code ARGB.srgbLerp} does. */
     public static int srgbLerp(float alpha, int p0, int p1) {
         return color(
                 Mth.floor(Mth.lerp(alpha, alpha(p0), alpha(p1))),

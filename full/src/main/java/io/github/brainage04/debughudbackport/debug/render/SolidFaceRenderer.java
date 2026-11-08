@@ -10,7 +10,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** 26.4's {@code SolidFaceRenderer}: sturdy block faces within 6 blocks, in translucent red. */
 final class SolidFaceRenderer implements DebugRenderer {
     private static final int COLOR = 0x80FF0000;
 

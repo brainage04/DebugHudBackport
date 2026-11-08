@@ -50,7 +50,6 @@ public final class DebugOptionsScreen extends Screen {
     private static final int TITLE_ROW_HEIGHT = 20;
     private static final int HEADER_SPACING = 8;
     private static final int LINE_HEIGHT = 9;
-    /** The list separators' two rows (26.4's {@code header_separator} and {@code footer_separator} textures). */
     private static final int SEPARATOR_LIGHT = 0x33FFFFFF;
     private static final int SEPARATOR_DARK = 0xBF000000;
     private static final int UNSELECTED_COLOR = 0xBABABA;
@@ -92,7 +91,6 @@ public final class DebugOptionsScreen extends Screen {
         optionList = new OptionList(minecraft, width, height, HEADER_HEIGHT, height - FOOTER_HEIGHT);
         optionList.updateSearch(previousSearch);
         searchBox.setResponder(optionList::updateSearch);
-        // Tab order as in 26.4: header (search), list, footer.
         addWidget(searchBox);
         children.add(optionList);
 
@@ -111,10 +109,6 @@ public final class DebugOptionsScreen extends Screen {
                 return drawingBackground ? TextComponent.EMPTY : super.getMessage();
             }
 
-            /**
-             * Like 26.4's buttons, a caption wider than the button is clipped to it (2 pixels in from
-             * each edge) and scrolls back and forth, instead of overflowing it.
-             */
             @Override
             public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
                 drawingBackground = true;
@@ -127,7 +121,6 @@ public final class DebugOptionsScreen extends Screen {
                         (this.active ? 0xFFFFFF : 0xA0A0A0) | Mth.ceil(this.alpha * 255.0F) << 24);
             }
 
-            /** Like 26.4's cycle buttons: scrolling up goes back, scrolling down forwards. */
             @Override
             public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
                 if (delta > 0.0) {
@@ -238,11 +231,6 @@ public final class DebugOptionsScreen extends Screen {
         return new TranslatableComponent("options.generic_value", GUI_SCALE, DebugGuiScaleOption.caption(DebugGuiScaleOption.get()));
     }
 
-    /**
-     * 26.4's {@code AbstractWidget.renderScrollingString}: a caption that fits is centred in
-     * {@code minX..maxX}; a wider one is clipped to it and slides back and forth between its two
-     * ends, a round trip taking half a second per pixel of overflow, at least three seconds.
-     */
     private void renderScrollingString(PoseStack poseStack, int minX, int maxX, int buttonY, int buttonHeight, Component text, int color) {
         int textWidth = font.width(text);
         float textY = buttonY + (buttonHeight - 8) / 2;
@@ -271,7 +259,6 @@ public final class DebugOptionsScreen extends Screen {
         return component.withStyle(Style.EMPTY.withColor(TextColor.fromRgb(rgb)));
     }
 
-    /** 26.4 lays rows out in the row width minus the list's 2-pixel inset on each side. */
     private static int contentWidth(int rowWidth) {
         return rowWidth - 4;
     }
@@ -291,7 +278,6 @@ public final class DebugOptionsScreen extends Screen {
 
         @Override
         protected int getScrollbarPosition() {
-            // 26.4: the row's right edge, the 6-pixel scrollbar's width and 2 pixels.
             return width / 2 - ROW_WIDTH / 2 + ROW_WIDTH + SCROLLBAR_WIDTH + 2;
         }
 
@@ -311,7 +297,6 @@ public final class DebugOptionsScreen extends Screen {
             renderList(poseStack, getRowLeft(), y0 + 4 - (int) getScrollAmount(), mouseX, mouseY, partialTick);
             GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
-            // 26.4's header and footer separators, outside the list: a light row, then a dark one.
             GuiComponent.fill(poseStack, 0, y0 - 2, width, y0 - 1, SEPARATOR_LIGHT);
             GuiComponent.fill(poseStack, 0, y0 - 1, width, y0, SEPARATOR_DARK);
             GuiComponent.fill(poseStack, 0, y1, width, y1 + 1, SEPARATOR_DARK);
@@ -339,7 +324,6 @@ public final class DebugOptionsScreen extends Screen {
             clearEntries();
             // The focused row is gone; Tab would otherwise resume on its hidden buttons.
             setFocused(null);
-            // As 26.4: by category (screen text, then renderers), then by id, each heading once.
             DebugEntryCategory currentCategory = null;
             for (DebugEntryCategory category : DebugEntryCategory.values()) {
                 for (Map.Entry<ResourceLocation, DebugScreenEntry> entry : DebugScreenEntries.allEntries().entrySet()) {
@@ -453,7 +437,6 @@ public final class DebugOptionsScreen extends Screen {
             update(never, status == DebugScreenEntryStatus.NEVER, "options.off", 0xFFFFFF);
         }
 
-        /** The selected button is inactive and coloured, like 26.4's cycle buttons. */
         private void update(Button button, boolean selected, String translationKey, int selectedColor) {
             button.active = !selected;
             button.setMessage(colored(translationKey, selected ? selectedColor : UNSELECTED_COLOR));

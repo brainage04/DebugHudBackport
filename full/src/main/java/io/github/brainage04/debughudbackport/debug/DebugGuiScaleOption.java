@@ -30,13 +30,11 @@ public final class DebugGuiScaleOption {
         }
     }
 
-    /** The largest value the button offers, as 26.4's {@code ClampingLazyMaxIntRange}. */
     private static int max() {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.getWindow().calculateScale(0, minecraft.isEnforceUnicode());
     }
 
-    /** The next value, forwards or (with shift) backwards, wrapping like 26.4's cycle button. */
     public static int cycle(boolean backwards) {
         int min = DebugOverlayScale.UNCHANGED;
         int max = max();

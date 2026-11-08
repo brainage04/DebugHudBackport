@@ -18,10 +18,6 @@ import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * 26.4's {@code ChunkDebugRenderer} (visualize_chunks_on_server): per chunk within 12, whether the
- * client has it and the integrated server's ticket level and status, floating above the ground.
- */
 final class ChunkDebugRenderer implements DebugRenderer {
     private static final int RADIUS = 12;
 

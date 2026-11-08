@@ -6,11 +6,6 @@ import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.GLCapabilities;
 
-/**
- * 26.4's GPU utilization: the GPU time of one frame (from timestamp queries around the frame) as a
- * percentage of that frame's CPU time, averaged over the last three measured frames. Only measured
- * while the {@code gpu_utilization} entry is shown, as in 26.4.
- */
 public final class GpuUtilization {
     private static final int ROTATIONS = 3;
 

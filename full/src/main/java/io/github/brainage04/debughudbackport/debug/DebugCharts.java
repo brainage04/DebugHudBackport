@@ -31,7 +31,6 @@ public final class DebugCharts {
 
     private DebugCharts() {}
 
-    /** The width 26.4 gives a chart when it may use at most {@code maxWidth}. */
     public static int width(int maxWidth) {
         return Math.min(CAPACITY + 2, maxWidth);
     }

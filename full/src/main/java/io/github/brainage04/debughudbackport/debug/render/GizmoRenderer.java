@@ -183,7 +183,6 @@ public final class GizmoRenderer {
                 .endVertex();
     }
 
-    /** Projects camera-relative points to normalised device coordinates, like 26.4's line shader. */
     private static final class Projector {
         private final Matrix4f modelView;
         private final Matrix4f projection;
@@ -246,7 +245,6 @@ public final class GizmoRenderer {
             return view;
         }
 
-        /** Clip coordinates of a view-space point, shrunk towards the camera as 26.4's lines are. */
         private Vector4f toClip(Vector4f view, boolean shrink) {
             float factor = shrink ? VIEW_SHRINK : 1.0F;
             Vector4f clip = new Vector4f(view.x() * factor, view.y() * factor, view.z() * factor, 1.0F);

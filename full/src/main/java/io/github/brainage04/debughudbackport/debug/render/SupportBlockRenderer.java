@@ -65,7 +65,6 @@ final class SupportBlockRenderer implements DebugRenderer {
         }
     }
 
-    /** 26.4's {@code Entity.checkSupportingBlock} with {@code CollisionGetter.findSupportingBlock}. */
     static Optional<BlockPos> supportingBlock(Entity entity) {
         if (!entity.isOnGround()) {
             return Optional.empty();
@@ -101,7 +100,6 @@ final class SupportBlockRenderer implements DebugRenderer {
         return Optional.ofNullable(mainSupport);
     }
 
-    /** 26.4's {@code Entity.getOnPosLegacy} given the supporting block. */
     private static BlockPos onPosLegacy(Entity entity, BlockPos supporting) {
         BlockState belowState = entity.level.getBlockState(supporting);
         if (belowState.is(BlockTags.FENCES) || belowState.is(BlockTags.WALLS) || belowState.getBlock() instanceof FenceGateBlock) {

@@ -1,6 +1,5 @@
 package io.github.brainage04.debughudbackport.debug;
 
-/** The groups of 26.4 Snapshot 2, with its titles, accent colours and preferred columns. */
 public final class DebugGroups {
     public static final DebugGroup HELP = DebugGroup.titled("Help").build();
     public static final DebugGroup MISC = DebugGroup.titleless().build();
