@@ -7,7 +7,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.TextComponent;
 
-/** Builds a fact's value: {@link #value} parts are white, {@link #text} parts use the filler colour. */
 public final class DebugFact {
     private static final Style VALUE_STYLE = Style.EMPTY.withColor(TextColor.fromRgb(0xFFFFFF));
 

@@ -12,11 +12,9 @@ import net.minecraft.util.profiling.ProfileResults;
 import org.lwjgl.opengl.GL11;
 
 /**
- * The full edition's debug overlay as 26.4 draws it ({@code DebugScreenOverlay.extractRenderState}):
- * the entry text, the fps/tps charts, the server chunk map and the profiler pie, at the debug
- * overlay's GUI scale. Unlike 1.16.1's F3 screen it needs no world: {@link #renderOnTop} runs every
- * frame after the screen and the toasts, and every entry guards itself against a missing level,
- * player or camera.
+ * 26.4's {@code DebugScreenOverlay.extractRenderState}. Unlike 1.16.1's F3 screen it needs no world:
+ * {@link #renderOnTop} runs every frame after the screen and the toasts, and every entry guards itself
+ * against a missing level, player or camera.
  */
 public final class DebugOverlay {
     private static boolean gameLoadFinished;

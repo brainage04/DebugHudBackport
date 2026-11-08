@@ -27,7 +27,6 @@ public final class HeightMapRenderer implements DebugRenderer {
 
     private static final Set<ChunkAccess> primedChunks = Collections.newSetFromMap(new WeakHashMap<>());
 
-    /** Called after a chunk packet replaced a client chunk's blocks in place. */
     public static void chunkReplaced(ChunkAccess chunk) {
         primedChunks.remove(chunk);
     }

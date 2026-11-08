@@ -12,7 +12,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 
-/** The full edition: configurable entries and renderers, Always mode, 26.4's pie and debug keys. */
 public final class DebugHudBackportClient implements ClientModInitializer {
     public static final String MOD_ID = "debughudbackport";
 

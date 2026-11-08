@@ -16,10 +16,6 @@ public final class DebugCrosshairRenderer {
 
     private DebugCrosshairRenderer() {}
 
-    /**
-     * @param modelView the camera rotation of the frame's world pass
-     * @param hudProjection the projection the hand is drawn with
-     */
     public static void render(Matrix4f modelView, Matrix4f hudProjection, Camera camera) {
         Minecraft minecraft = Minecraft.getInstance();
         Vec3 cameraPos = camera.getPosition();

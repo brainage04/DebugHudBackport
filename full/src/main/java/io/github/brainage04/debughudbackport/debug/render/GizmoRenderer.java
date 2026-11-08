@@ -28,9 +28,6 @@ public final class GizmoRenderer {
     private GizmoRenderer() {}
 
     /**
-     * @param modelView the camera rotation, as passed to {@code LevelRenderer.renderLevel}
-     * @param projection the projection the gizmos are drawn with: the world projection, as passed to
-     *     {@code LevelRenderer.renderLevel}, or the HUD one for the 3D crosshair
      * @param fogged whether the lines and labels fade into the frame's fog; 26.4 draws its 3D crosshair
      *     with fog off
      */
@@ -194,7 +191,6 @@ public final class GizmoRenderer {
         private final float screenWidth;
         private final float screenHeight;
         final GizmoFog fog;
-        /** The projection's x and y scales: view-space offsets to clip-space offsets. */
         private final float projectionX;
         private final float projectionY;
 
@@ -322,7 +318,6 @@ public final class GizmoRenderer {
                                 startView.y() + (endView.y() - startView.y()) * t,
                                 startView.z() + (endView.z() - startView.z()) * t,
                                 1.0F);
-                // The vertex distances, interpolated along the line.
                 float nextFog = fog.value(
                         startSpherical + (endSpherical - startSpherical) * t,
                         startCylindrical + (endCylindrical - startCylindrical) * t);

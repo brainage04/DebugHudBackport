@@ -7,7 +7,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.network.chat.Component;
 
-/** The lines and facts one group collected this frame, and how they are drawn. */
 public final class DebugGroupContents {
     private static final int LINE_HEIGHT = 9;
     static final int MARGIN = 3;
@@ -46,7 +45,6 @@ public final class DebugGroupContents {
         return lines.isEmpty() && factNames.isEmpty();
     }
 
-    /** The group's width, from its title, lines and facts. */
     public int width(Font font) {
         int fullWidth = 0;
         for (String line : lines) {
@@ -60,7 +58,6 @@ public final class DebugGroupContents {
         return fullWidth;
     }
 
-    /** The height the group occupies, title included. */
     public int height(Font font) {
         int fullHeight = (lines.size() + factNames.size()) * LINE_HEIGHT;
         if (font.width(group.title()) > 0) {
@@ -77,7 +74,6 @@ public final class DebugGroupContents {
         return factNameWidth;
     }
 
-    /** Draws the group with its top edge at {@code top} and returns the height it occupies. */
     public int render(PoseStack poseStack, int top, Font font, DebugColumn.Side side, int scaledScreenWidth) {
         int fullWidth = width(font);
         int fullHeight = height(font);

@@ -5,11 +5,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/**
- * The conditions of vanilla 1.16.1's {@code DebugScreenOverlay.getGameInformation}, for entries in
- * {@link InfoParity#VANILLA} mode. The chunks they are given come from the renderer's vanilla
- * chunk cache (see {@link DebugScreenRenderer}).
- */
 public final class VanillaF3 {
     private VanillaF3() {}
 

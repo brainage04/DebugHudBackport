@@ -17,8 +17,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
  * 26.4's {@code ParticleEngine.countParticles()}: each render type's shorthand and particle count,
- * then {@code T} and the total, e.g. {@code SQ 109 T 109}. {@link InfoParity#VANILLA} shows only
- * the total, as 1.16.1's F3 does.
+ * then {@code T} and the total, e.g. {@code SQ 109 T 109}.
  */
 public final class DebugEntryParticleRenderStats implements DebugScreenEntry {
     private final InfoParity parity;

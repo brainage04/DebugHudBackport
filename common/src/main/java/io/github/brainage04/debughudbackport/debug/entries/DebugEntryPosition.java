@@ -20,7 +20,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class DebugEntryPosition implements DebugScreenEntry {
     private final InfoParity parity;
 
-    /** {@link InfoParity#VANILLA} leaves out the region file, which 1.16.1's F3 does not show. */
     public DebugEntryPosition(InfoParity parity) {
         this.parity = parity;
     }

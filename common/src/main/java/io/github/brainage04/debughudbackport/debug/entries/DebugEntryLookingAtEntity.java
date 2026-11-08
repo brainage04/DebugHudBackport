@@ -12,11 +12,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/** The entity under the crosshair. */
 public final class DebugEntryLookingAtEntity implements DebugScreenEntry {
     private final InfoParity parity;
 
-    /** {@link InfoParity#VANILLA} leaves out the entity's coordinates; 1.16.1's F3 shows only its type. */
     public DebugEntryLookingAtEntity(InfoParity parity) {
         this.parity = parity;
     }

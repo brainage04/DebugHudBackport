@@ -27,13 +27,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Replaces the two text columns of the 1.16.1 debug screen with the grouped layout. The fps/tps
- * charts that {@code DebugScreenOverlay.render} draws afterwards are left alone. When the renderer
- * leaves the screen to vanilla (the speedrun edition, when its groups would not fit), vanilla's
- * own columns are drawn instead; both read vanilla's chunk cache ({@link VanillaOverlay}).
- *
- * <p>For that edition the lines other mods add to vanilla's two lists are taken by running vanilla's
- * own {@code drawGameInformation} and {@code drawSystemInformation} with each list swapped for a
+ * The lines other mods add to vanilla's two lists are taken by running vanilla's own
+ * {@code drawGameInformation} and {@code drawSystemInformation} with each list swapped for a
  * {@link DiscardingList} as it is stored in their local variable: everything that happens to the
  * list before that point (a mod's redirect of the getter call, an injection into the getter) is in
  * the real list that is kept, and nothing is drawn, whichever way a mod draws the list.
@@ -148,7 +143,6 @@ public abstract class DebugScreenOverlayMixin implements VanillaOverlay {
         return VanillaLines.classify(minecraft, gameLines, systemLines, debughudbackport$targetBody(block, false), debughudbackport$targetBody(liquid, true));
     }
 
-    /** How many lines vanilla prints under a Targeted Block or Targeted Fluid heading. */
     @Unique
     private int debughudbackport$targetBody(@Nullable HitResult hit, boolean fluid) {
         if (hit == null || hit.getType() != HitResult.Type.BLOCK) {

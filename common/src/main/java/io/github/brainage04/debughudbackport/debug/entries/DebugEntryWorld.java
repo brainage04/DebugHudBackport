@@ -26,12 +26,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 
-/**
- * Entries describing the world at the camera entity's feet. In {@link InfoParity#VANILLA} mode
- * they follow vanilla 1.16.1's conditions: nothing until the camera's chunk has arrived on the
- * client (see {@link VanillaF3#showsBlockLines}). Their chunks come from the renderer's vanilla
- * chunk cache, which hands over the client chunk as the server chunk in multiplayer.
- */
 public final class DebugEntryWorld {
     private DebugEntryWorld() {}
 
@@ -70,11 +64,6 @@ public final class DebugEntryWorld {
         }
     }
 
-    /**
-     * {@link InfoParity#VANILLA} adds vanilla's Server Light, and shows "Outside of world..." or
-     * "Waiting for chunk..." where vanilla does instead of the per-block lines. Each of those four
-     * is its own vanilla line.
-     */
     public static final class Light implements DebugScreenEntry {
         private final InfoParity parity;
 
@@ -140,9 +129,8 @@ public final class DebugEntryWorld {
     }
 
     /**
-     * {@link InfoParity#VANILLA} shows {@code ??} for every server heightmap until the server chunk
-     * is known, as vanilla's SH line does. In multiplayer the renderer's vanilla chunk cache hands
-     * over the client chunk as the server chunk; the heightmaps the client is not sent then read -1.
+     * In multiplayer the renderer's vanilla chunk cache hands over the client chunk as the server
+     * chunk; the heightmaps the client is not sent then read -1.
      *
      * <p>Vanilla prints the client heightmaps on one line ({@code CH}) and the server ones on
      * another ({@code SH}); a type on both is one fact here. With only one of the two lines in

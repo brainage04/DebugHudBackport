@@ -30,7 +30,6 @@ public final class DebugScreenRenderer {
     private final DebugEntrySelection entries;
     private final Supplier<List<String>> helpLines;
     private final InfoParity chunkCaching;
-    /** Space kept between the two columns when checking whether the {@link InfoParity#VANILLA} layout fits. */
     private static final int COLUMN_GAP = 4;
     private final DebugColumn leftColumn = new DebugColumn(DebugColumn.Side.LEFT);
     private final DebugColumn rightColumn = new DebugColumn(DebugColumn.Side.RIGHT);
@@ -46,16 +45,10 @@ public final class DebugScreenRenderer {
     private int vanillaLayoutHeight = -1;
 
     /**
-     * @param helpLines the edition's Help group lines for this frame; empty to leave the group out
-     * @param chunkCaching how the client and server chunks handed to entries are looked up.
-     *     {@link InfoParity#MODERN} looks the client chunk up every frame and retries the server
-     *     chunk until it loads. {@link InfoParity#VANILLA} reads vanilla 1.16.1's own F3 cache
-     *     ({@link VanillaOverlay}): both are fetched once per chunk position (a dimension change
+     * @param chunkCaching {@link InfoParity#VANILLA} reads vanilla 1.16.1's own F3 cache
+     *     ({@link VanillaOverlay}): both chunks are fetched once per chunk position (a dimension change
      *     at the same chunk keeps them), only while full debug info is shown, the server chunk falls
      *     back to the client chunk without an integrated server, and vanilla empties it itself.
-     *     {@link InfoParity#VANILLA} also hands the screen to vanilla's own F3 text when the
-     *     groups would not fit ({@link #useVanillaLayout}), and shows the lines other mods add to
-     *     vanilla's F3 lists in their own group ({@link VanillaOverlay#debughudbackport$vanillaLines}).
      */
     public DebugScreenRenderer(
             Minecraft minecraft, DebugEntrySelection entries, Supplier<List<String>> helpLines, InfoParity chunkCaching) {
@@ -65,13 +58,6 @@ public final class DebugScreenRenderer {
         this.chunkCaching = chunkCaching;
     }
 
-    /**
-     * Draws the enabled entries; returns false when vanilla's own F3 text should be drawn instead
-     * (only for {@link InfoParity#VANILLA}).
-     *
-     * @param vanillaCache vanilla's F3 chunk cache; required for {@link InfoParity#VANILLA}, which
-     *     is only drawn from the debug overlay, and unused otherwise
-     */
     public boolean render(PoseStack poseStack, @Nullable VanillaOverlay vanillaCache) {
         List<ResourceLocation> visibleEntries = entries.getCurrentlyEnabled();
         if (visibleEntries.isEmpty()) {
@@ -86,7 +72,6 @@ public final class DebugScreenRenderer {
         minecraft.getProfiler().push("debug");
         updateChunkCache(vanillaCache);
 
-        // The lines other mods add to vanilla's F3 lists; they go in a group of their own, as they are.
         VanillaLines.Result vanillaLines = null;
         if (chunkCaching == InfoParity.VANILLA) {
             vanillaLines = vanillaCache.debughudbackport$vanillaLines(poseStack);
@@ -163,7 +148,6 @@ public final class DebugScreenRenderer {
             displayer.addToGroup(DebugGroups.MODS, vanillaLines.unaccounted());
         }
 
-        // The titleless miscellaneous group always goes after the titled ones.
         DebugGroupContents misc = groups.remove(DebugGroups.MISC);
         if (misc != null) {
             groups.put(DebugGroups.MISC, misc);
@@ -272,10 +256,6 @@ public final class DebugScreenRenderer {
         return tallest;
     }
 
-    /**
-     * Places the groups in the two columns as 26.4 does, drawing them unless {@code poseStack} is
-     * null; returns whether every group found room. {@code groups} is left unchanged.
-     */
     private boolean layout(
             DebugColumn left,
             DebugColumn right,
@@ -293,7 +273,6 @@ public final class DebugScreenRenderer {
             right.add(rightPriority, poseStack, minecraft.font, screenWidth);
         }
 
-        // Keep groups in the column they were in last frame.
         placePrevious(left, groups, poseStack, screenWidth, screenHeight);
         placePrevious(right, groups, poseStack, screenWidth, screenHeight);
 

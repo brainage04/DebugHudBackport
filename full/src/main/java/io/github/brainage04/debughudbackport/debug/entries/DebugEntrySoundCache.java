@@ -11,7 +11,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/** 26.4's sound cache line: how many decoded sounds are cached and their size in MiB. */
 public final class DebugEntrySoundCache implements DebugScreenEntry {
     @Override
     public void display(

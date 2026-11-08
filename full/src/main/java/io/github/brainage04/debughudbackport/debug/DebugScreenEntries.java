@@ -32,11 +32,6 @@ import java.util.TreeMap;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Every debug screen entry, keyed by the same ids 26.4 uses, and the built-in profiles: the screen
- * text entries and, as {@link DebugEntryNoop}s (or {@link DebugEntryRenderer}s, where another mod
- * can stop the renderer from drawing), the debug renderers they switch on.
- */
 public final class DebugScreenEntries {
     private static final Map<ResourceLocation, DebugScreenEntry> ENTRIES_BY_ID = new TreeMap<>();
 
@@ -122,7 +117,6 @@ public final class DebugScreenEntries {
         return id;
     }
 
-    /** All entries, sorted by id. */
     public static Map<ResourceLocation, DebugScreenEntry> allEntries() {
         return Collections.unmodifiableMap(ENTRIES_BY_ID);
     }

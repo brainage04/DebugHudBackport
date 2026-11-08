@@ -13,14 +13,12 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/** Entries describing client sound and rendering state. */
 public final class DebugEntryClientState {
     private DebugEntryClientState() {}
 
     public static final class SoundMood implements DebugScreenEntry {
         private final InfoParity parity;
 
-        /** {@link InfoParity#VANILLA} shows the mood as a whole percentage, as 1.16.1's F3 does. */
         public SoundMood(InfoParity parity) {
             this.parity = parity;
         }

@@ -13,7 +13,6 @@ public final class DebugFrustum {
     public static final int INTERSECT = -1;
     public static final int OUTSIDE = -3;
 
-    /** Six planes {@code a*x + b*y + c*z + d >= 0} in camera-relative world space. */
     private final double[][] planes = new double[6][4];
     private final double camX;
     private final double camY;

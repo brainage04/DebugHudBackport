@@ -14,12 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/**
- * Client and integrated-server chunk counts. {@link InfoParity#VANILLA} leaves out the server's
- * entity count, and the server line when debug info is reduced, as 1.16.1's F3 does. Each fact
- * comes from the vanilla line that carries it: the chunk cache lines, and the entity total that
- * vanilla prints on its {@code E:} line.
- */
 public final class DebugEntryChunkSourceStats implements DebugScreenEntry {
     /** Vanilla's {@code Client Chunk Cache: capacity, loaded}. */
     private static final Pattern CLIENT_STATISTICS = Pattern.compile("^Client Chunk Cache: (\\d+), (\\d+)$");

@@ -15,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Draws 26.4's 3D crosshair after the hand, as 26.4 does, instead of in the GUI. */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
     @Shadow

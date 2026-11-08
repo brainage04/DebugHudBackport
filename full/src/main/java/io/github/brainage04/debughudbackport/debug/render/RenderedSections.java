@@ -39,7 +39,6 @@ final class RenderedSections {
 
     @FunctionalInterface
     interface FaceVisibility {
-        /** Whether a face of the section can be seen through from another. */
         boolean canSee(Direction from, Direction to);
     }
 
@@ -48,14 +47,10 @@ final class RenderedSections {
          * @param sourceDirection the direction the path to this section came from (1.16.1's
          *     convention: the direction of the step that reached it, so the path leads back
          *     the other way); null at the camera's section
-         * @param step how many sections along the path
-         * @param hasRenderableLayers whether the section has any geometry to draw
-         * @param visibility its face to face visibility, null when unknown
          */
         void visit(BlockPos origin, @Nullable Direction sourceDirection, int step, boolean hasRenderableLayers, @Nullable FaceVisibility visibility);
     }
 
-    /** Why the sections cannot be listed (their section graph is not readable), or null when they can. */
     @Nullable
     static String unavailableReason() {
         if (SODIUM && !SodiumGraph.available) {
@@ -64,7 +59,6 @@ final class RenderedSections {
         return null;
     }
 
-    /** Why the section path renderer has nothing to draw, or null when it has. */
     @Nullable
     static String pathsUnavailableReason() {
         String reason = unavailableReason();
@@ -87,11 +81,8 @@ final class RenderedSections {
         }
     }
 
-    /** Sodium's {@code SodiumWorldRenderer} to {@code ChunkRenderManager}, by reflection. */
     private static final class SodiumGraph {
-        /** False when the classes are not as expected, or once a call into them has failed. */
         static boolean available;
-        /** Whether the sections' paths can be read, from the search's queue or the sections themselves. */
         static boolean hasPaths;
         private static Method getInstance;
         private static Field renderManager;
@@ -219,7 +210,6 @@ final class RenderedSections {
             }
         }
 
-        /** A section Sodium's last search reached, with the direction back to the section before it. */
         private static final class Reached {
             final int x;
             final int y;
@@ -227,7 +217,6 @@ final class RenderedSections {
             final Object container;
             @Nullable
             final Direction towardsParent;
-            /** The step along the path, or one of the two markers. */
             int step = UNKNOWN;
 
             Reached(int x, int y, int z, Object container, @Nullable Direction towardsParent) {

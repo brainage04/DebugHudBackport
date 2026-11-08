@@ -52,7 +52,6 @@ final class SearchBox extends EditBox {
         return isVisible() && mouseX >= x - PADDING && mouseX < x + width + PADDING && mouseY >= y && mouseY < y + height;
     }
 
-    /** Clicks on the 4-pixel padding count as clicks on the nearest text position. */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         double clampedX = isMouseOver(mouseX, mouseY) ? Mth.clamp(mouseX, x, x + width - 1) : mouseX;

@@ -60,7 +60,6 @@ final class GizmoFog {
         return new GizmoFog(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY);
     }
 
-    /** The fog for the frame being drawn, from the main camera. */
     static GizmoFog current(float partialTicks) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
@@ -153,12 +152,6 @@ final class GizmoFog {
                 linear(cylindricalDistance, renderDistanceStart, renderDistanceEnd));
     }
 
-    /**
-     * Where along a line (0 at its start, 1 at its end) the fog stops being linear, given the two
-     * distances at its ends, which are interpolated linearly along it: where either ramp starts or
-     * ends, and where the two ramps cross. Between consecutive values the fog is a straight line in
-     * the parameter, so colours worked out at them are exact. Starts with 0 and ends with 1.
-     */
     float[] splitPoints(float sphericalStart, float cylindricalStart, float sphericalEnd, float cylindricalEnd) {
         float[] candidates = new float[6];
         int count = 0;
@@ -199,7 +192,6 @@ final class GizmoFog {
         return count;
     }
 
-    /** The environmental ramp's fog minus the render distance ramp's at parameter {@code t} along a line. */
     private float rampDifference(float t, float sphericalStart, float cylindricalStart, float sphericalEnd, float cylindricalEnd) {
         return linear(sphericalStart + (sphericalEnd - sphericalStart) * t, environmentalStart, environmentalEnd)
                 - linear(cylindricalStart + (cylindricalEnd - cylindricalStart) * t, renderDistanceStart, renderDistanceEnd);

@@ -29,7 +29,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-/** The block or fluid under the crosshair (within 20 blocks): its state, or its tags. */
 public abstract class DebugEntryLookingAt implements DebugScreenEntry {
     private static final double RANGE = 20.0;
 

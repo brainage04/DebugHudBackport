@@ -10,7 +10,6 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/** 26.4's GPU utilization line: GPU time of a frame as a percentage of the frame's CPU time. */
 public final class DebugEntryGpuUtilization implements DebugScreenEntry {
     @Override
     public void display(

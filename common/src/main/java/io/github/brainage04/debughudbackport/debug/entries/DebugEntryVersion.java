@@ -14,10 +14,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class DebugEntryVersion implements DebugScreenEntry {
     private final InfoParity parity;
 
-    /**
-     * {@link InfoParity#VANILLA} appends the launcher's version type when it is not
-     * {@code release}, as 1.16.1's F3 does unless debug info is reduced.
-     */
     public DebugEntryVersion(InfoParity parity) {
         this.parity = parity;
     }

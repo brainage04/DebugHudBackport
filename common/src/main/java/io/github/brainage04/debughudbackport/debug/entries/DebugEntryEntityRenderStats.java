@@ -18,7 +18,6 @@ public final class DebugEntryEntityRenderStats implements DebugScreenEntry {
 
     private final InfoParity parity;
 
-    /** {@link InfoParity#VANILLA} adds 1.16.1's culled entity count ({@code B:} on its {@code E:} line). */
     public DebugEntryEntityRenderStats(InfoParity parity) {
         this.parity = parity;
     }

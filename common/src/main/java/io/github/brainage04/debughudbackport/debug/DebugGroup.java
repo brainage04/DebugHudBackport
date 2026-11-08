@@ -2,10 +2,8 @@ package io.github.brainage04.debughudbackport.debug;
 
 import javax.annotation.Nullable;
 
-/** A titled box on the debug screen, with an optional accent stripe and preferred column. */
 public final class DebugGroup {
     private final String title;
-    /** RGB without alpha, or -1 for none. */
     private final int accentColor;
     @Nullable
     private final DebugColumn.Side preferredColumn;

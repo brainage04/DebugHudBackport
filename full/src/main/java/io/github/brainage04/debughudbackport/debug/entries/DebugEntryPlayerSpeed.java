@@ -9,7 +9,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/** Distance the camera entity moved over the last tick. */
 public final class DebugEntryPlayerSpeed implements DebugScreenEntry {
     @Override
     public void display(

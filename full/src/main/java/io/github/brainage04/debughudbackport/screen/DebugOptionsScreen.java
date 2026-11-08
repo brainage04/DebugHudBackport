@@ -42,7 +42,6 @@ import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11;
 
-/** F3+F6: choose, per entry, whether it is shown always, only in the overlay, or never. */
 public final class DebugOptionsScreen extends Screen {
     private static final int HEADER_HEIGHT = 61;
     private static final int FOOTER_HEIGHT = 33;
@@ -70,7 +69,6 @@ public final class DebugOptionsScreen extends Screen {
     private Button guiScaleButton;
     private OptionList optionList;
     private EditBox searchBox;
-    /** The header as 26.4's layouts place it, in GUI pixels; see {@link #arrangeHeader()}. */
     private int headerTop;
     private int titleX;
     private int searchX;
@@ -196,7 +194,6 @@ public final class DebugOptionsScreen extends Screen {
         searchBox.tick();
     }
 
-    /** Re-reads every row's status, after a debug key such as F3+B changed an entry behind the screen's back. */
     public void refreshRows() {
         optionList.refreshEntries();
     }
@@ -237,7 +234,6 @@ public final class DebugOptionsScreen extends Screen {
         }
     }
 
-    /** 26.4's debug GUI scale cycle button caption, e.g. "GUI Scale: Auto". */
     private static Component guiScaleMessage() {
         return new TranslatableComponent("options.generic_value", GUI_SCALE, DebugGuiScaleOption.caption(DebugGuiScaleOption.get()));
     }

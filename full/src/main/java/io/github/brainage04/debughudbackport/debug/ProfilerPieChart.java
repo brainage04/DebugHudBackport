@@ -40,12 +40,10 @@ public final class ProfilerPieChart {
     /** 1.16.1's fps/tps charts: 60 pixels plus the min/avg/max line (26.4's getFullHeight()). */
     public static final int CHART_FULL_HEIGHT = 60 + 9;
     public static final int DEFAULT_BOTTOM_OFFSET = 10;
-    /** The caller's scissor box while the pie is clipped; only touched on the render thread. */
     private static final IntBuffer SAVED_SCISSOR_BOX = BufferUtils.createIntBuffer(4);
 
     private ProfilerPieChart() {}
 
-    /** Draws the chart for the node at {@code treePath} with its bottom edge {@code bottomOffset} above the screen bottom. */
     public static void render(
             PoseStack poseStack,
             Font font,
@@ -103,7 +101,6 @@ public final class ProfilerPieChart {
         }
     }
 
-    /** The slices as triangle fans, plus a darker 10-pixel rim along the front (lower) half. */
     private static void renderPie(PoseStack poseStack, List<ResultField> slices, int centerX, int centerY) {
         Matrix4f pose = poseStack.last().pose();
         Tesselator tesselator = Tesselator.getInstance();
@@ -177,7 +174,6 @@ public final class ProfilerPieChart {
         return wasEnabled;
     }
 
-    /** Restores the scissor state {@link #pushScissor} found. */
     private static void popScissor(boolean wasEnabled) {
         if (wasEnabled) {
             GL11.glScissor(SAVED_SCISSOR_BOX.get(0), SAVED_SCISSOR_BOX.get(1), SAVED_SCISSOR_BOX.get(2), SAVED_SCISSOR_BOX.get(3));

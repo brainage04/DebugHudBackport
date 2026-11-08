@@ -10,10 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * 26.4's {@code DebugRenderer}: the renderers whose entries are currently shown, rebuilt whenever
- * the shown entries change, run once per frame from {@code LevelRenderer.renderLevel}.
- */
+/** 26.4's {@code DebugRenderer}. */
 public final class DebugRenderers {
     private static final List<DebugRenderer> RENDERERS = new ArrayList<>();
     private static long lastEntriesVersion = -1;
@@ -65,7 +62,6 @@ public final class DebugRenderers {
         }
     }
 
-    /** Runs the renderers and draws what they emitted, in the world pass. */
     public static void render(Matrix4f modelView, Matrix4f projection, float partialTicks) {
         long version = DebugHudBackportClient.entries().getCurrentlyEnabledVersion();
         if (version != lastEntriesVersion) {

@@ -16,7 +16,6 @@ public final class DebugEntryMemory implements DebugScreenEntry {
     private final InfoParity parity;
     private final AllocationRateCalculator allocationRateCalculator = new AllocationRateCalculator();
 
-    /** {@link InfoParity#VANILLA} leaves out the allocation rate, which 1.16.1's F3 does not show. */
     public DebugEntryMemory(InfoParity parity) {
         this.parity = parity;
     }
@@ -62,7 +61,6 @@ public final class DebugEntryMemory implements DebugScreenEntry {
         return true;
     }
 
-    /** Heap growth per second between garbage collections, sampled every 500 ms. */
     private static final class AllocationRateCalculator {
         private static final int UPDATE_INTERVAL_MS = 500;
         private static final List<GarbageCollectorMXBean> GC_MBEANS = ManagementFactory.getGarbageCollectorMXBeans();

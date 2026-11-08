@@ -20,7 +20,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
-    /** 1.16.1's F3 screen; the overlay replaces it. */
     @Redirect(
             method = "render",
             at = @At(

@@ -26,10 +26,6 @@ import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * The speedrun edition's fixed entries: everything vanilla 1.16.1's F3 screen shows, and nothing
- * else. There is no configuration; entries are only drawn while F3 is open.
- */
 final class SpeedrunEntries implements DebugEntrySelection {
     private final Map<ResourceLocation, DebugScreenEntry> entries = new TreeMap<>();
     private final List<ResourceLocation> currentlyEnabled = new ArrayList<>();
@@ -64,7 +60,6 @@ final class SpeedrunEntries implements DebugEntrySelection {
         register("post_effects", new DebugEntryClientState.PostEffects());
     }
 
-    /** Every entry prints each fact only if vanilla's lists still have the line it comes from ({@code DebugScreenDisplayer#vanillaShows}). */
     private void register(String path, DebugScreenEntry entry) {
         entries.put(new ResourceLocation(path), entry);
     }
@@ -87,7 +82,6 @@ final class SpeedrunEntries implements DebugEntrySelection {
         return entries.get(id);
     }
 
-    /** Entries that reduced debug info hides come and go with it, as in vanilla. */
     private void refresh() {
         boolean reducedInfo = Minecraft.getInstance().showOnlyReducedInfo();
         if (built && reducedInfo == builtForReducedInfo) {

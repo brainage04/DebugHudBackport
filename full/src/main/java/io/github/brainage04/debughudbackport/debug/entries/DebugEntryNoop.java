@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/** A debug renderer's entry: it adds no text, it only switches its renderer on and off. */
 public final class DebugEntryNoop implements DebugScreenEntry {
     @Override
     public void display(

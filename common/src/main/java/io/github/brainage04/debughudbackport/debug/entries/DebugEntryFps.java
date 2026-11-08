@@ -15,10 +15,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class DebugEntryFps implements DebugScreenEntry {
     private final InfoParity parity;
 
-    /**
-     * {@link InfoParity#VANILLA} shows 1.16.1's own fps line (frame limit, VSync, graphics, clouds,
-     * biome blend) instead of 26.4's present mode and monitor refresh rate.
-     */
     public DebugEntryFps(InfoParity parity) {
         this.parity = parity;
     }

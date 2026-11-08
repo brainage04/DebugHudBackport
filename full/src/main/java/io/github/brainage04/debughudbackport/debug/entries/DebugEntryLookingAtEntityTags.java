@@ -12,7 +12,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/** The entity type tags of the entity under the crosshair. */
 public final class DebugEntryLookingAtEntityTags implements DebugScreenEntry {
     @Override
     public void display(

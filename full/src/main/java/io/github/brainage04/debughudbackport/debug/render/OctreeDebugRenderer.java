@@ -29,7 +29,6 @@ final class OctreeDebugRenderer implements DebugRenderer {
         octree.visitNodes((node, fullyVisible, depth, isClose) -> renderNode(node, depth, fullyVisible, count, isClose), frustum, 32);
     }
 
-    /** Whether the section's chunk is loaded and the section holds any block, as 26.4's octree requires. */
     static boolean hasBlocks(BlockPos origin) {
         LevelChunk chunk = Minecraft.getInstance().level.getChunkSource()
                 .getChunk(origin.getX() >> 4, origin.getZ() >> 4, false);

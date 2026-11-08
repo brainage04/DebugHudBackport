@@ -29,10 +29,6 @@ public final class DebugEntryChunkRenderStats implements DebugScreenEntry {
 
     private final InfoParity parity;
 
-    /**
-     * {@link InfoParity#VANILLA} adds what 1.16.1's {@code C:} line also shows: the smart-cull
-     * marker {@code (s)} and the pending upload count ({@code pU}).
-     */
     public DebugEntryChunkRenderStats(InfoParity parity) {
         this.parity = parity;
     }

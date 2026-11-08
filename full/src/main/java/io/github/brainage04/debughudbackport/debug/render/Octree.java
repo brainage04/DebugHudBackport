@@ -87,7 +87,6 @@ final class Octree {
 
     private final class Branch implements Node {
         private final Node[] nodes = new Node[8];
-        /** Inclusive block bounds: minX, minY, minZ, maxX, maxY, maxZ. */
         private final int[] box;
         private final int centerX;
         private final int centerY;

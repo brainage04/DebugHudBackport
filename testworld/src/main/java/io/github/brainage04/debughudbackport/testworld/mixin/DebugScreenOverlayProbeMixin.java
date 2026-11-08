@@ -10,10 +10,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Applies {@code -Ddhb.f3probe} ({@link F3Probe}) to vanilla's two F3 lists, as other mods change them,
- * and tells it where a debug overlay frame starts and ends.
- */
 @Mixin(DebugScreenOverlay.class)
 public abstract class DebugScreenOverlayProbeMixin {
     @Inject(method = "getGameInformation", at = @At("RETURN"))

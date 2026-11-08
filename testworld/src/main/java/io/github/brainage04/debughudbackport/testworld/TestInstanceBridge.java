@@ -42,29 +42,21 @@ public final class TestInstanceBridge {
     private static final long SERVER_TIMEOUT_SECONDS = 5;
     private static final long SCREENSHOT_TIMEOUT_SECONDS = 30;
 
-    /**
-     * The game side. {@code where} and {@code run} hand their work to the integrated server thread, the
-     * rest to the client (render) thread. A future's String result follows {@code ok} in the answer.
-     */
     public interface Game {
         CompletableFuture<String> where() throws Exception;
 
         CompletableFuture<?> run(String command) throws Exception;
 
-        /** {@code status} is {@code alwaysOn}, {@code inOverlay} or {@code never}. */
         CompletableFuture<?> debugSet(String id, String status) throws Exception;
 
         CompletableFuture<?> debugNone() throws Exception;
 
-        /** {@code profile} is {@code default} or {@code performance}. */
         CompletableFuture<?> debugProfile(String profile) throws Exception;
 
         CompletableFuture<?> overlay(boolean visible) throws Exception;
 
-        /** Completes once the PNG at {@code path} is written. */
         CompletableFuture<?> screenshot(String path) throws Exception;
 
-        /** Sets the GUI scale option and resizes the display; only the 1.16.1 mod supports it. */
         default CompletableFuture<?> guiScale(int scale) throws Exception {
             throw new UnsupportedOperationException("guiscale is only supported in the 1.16.1 instances");
         }

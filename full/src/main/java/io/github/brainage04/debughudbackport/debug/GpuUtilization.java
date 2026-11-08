@@ -30,7 +30,6 @@ public final class GpuUtilization {
         return utilization;
     }
 
-    /** At the start of a frame, before anything is drawn. */
     public static void beginFrame() {
         recordingFrame = false;
         if (!DebugHudBackportClient.entries().isCurrentlyEnabled(DebugScreenEntries.GPU_UTILIZATION) || !isSupported()) {
@@ -46,7 +45,6 @@ public final class GpuUtilization {
         }
     }
 
-    /** After the frame is drawn, before the buffers are swapped. */
     public static void endFrame() {
         if (recordingFrame && started) {
             GL33.glQueryCounter(queries[rotation * 2 + 1], GL33.GL_TIMESTAMP);

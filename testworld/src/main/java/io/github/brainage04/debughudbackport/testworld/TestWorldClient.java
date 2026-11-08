@@ -18,7 +18,6 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Starts the {@link TestInstanceBridge} in the 1.16.1 test instances. */
 public final class TestWorldClient implements ClientModInitializer {
     private static final String FULL_PACKAGE = "io.github.brainage04.debughudbackport.";
 
@@ -49,7 +48,6 @@ public final class TestWorldClient implements ClientModInitializer {
                 return onClient(() -> {
                     ResourceLocation location = new ResourceLocation(id);
                     if (!entryIds().contains(location)) {
-                        // Entries the edition does not have yet (it simply has nothing to show for them).
                         return "unregistered";
                     }
                     setStatus(location, status);
@@ -128,7 +126,6 @@ public final class TestWorldClient implements ClientModInitializer {
         });
     }
 
-    /** Runs the task on the client (render) thread at the next opportunity. */
     private static <T> CompletableFuture<T> onClient(Callable<T> task) {
         CompletableFuture<T> future = new CompletableFuture<>();
         Minecraft.getInstance().execute(() -> {

@@ -145,7 +145,6 @@ public final class DebugScreenEntryList implements DebugEntrySelection {
         return true;
     }
 
-    /** Whether the debug overlay (F3) is open. 1.16.1 keeps this in {@code Options.renderDebug}. */
     public boolean isOverlayVisible() {
         return Minecraft.getInstance().options.renderDebug;
     }

@@ -15,7 +15,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class DebugEntrySystemSpecs implements DebugScreenEntry {
     private final InfoParity parity;
 
-    /** {@link InfoParity#VANILLA} leaves out the window size and pixel density, which 1.16.1's F3 does not show. */
     public DebugEntrySystemSpecs(InfoParity parity) {
         this.parity = parity;
     }
@@ -33,7 +32,6 @@ public final class DebugEntrySystemSpecs implements DebugScreenEntry {
             displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "Java", fact -> {
                 fact.value(System.getProperty("java.version"));
                 if (parity == InfoParity.VANILLA) {
-                    // Vanilla: "Java: <version> <64|32>bit".
                     fact.text(" ").value(Minecraft.getInstance().is64Bit() ? "64bit" : "32bit");
                 }
             });

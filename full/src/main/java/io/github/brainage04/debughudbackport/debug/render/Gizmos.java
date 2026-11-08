@@ -24,7 +24,6 @@ public final class Gizmos {
         this.emitter = emitter;
     }
 
-    /** Drains the gizmos collected this frame into {@code standard} and {@code alwaysOnTop}. */
     static void drain(Primitives standard, Primitives onTop) {
         for (Gizmos gizmo : COLLECTED) {
             gizmo.emitter.emit(gizmo.alwaysOnTop ? onTop : standard);
@@ -38,7 +37,6 @@ public final class Gizmos {
         return gizmo;
     }
 
-    /** Draws this gizmo over everything else, as 26.4's {@code setAlwaysOnTop}. */
     public Gizmos setAlwaysOnTop() {
         alwaysOnTop = true;
         return this;

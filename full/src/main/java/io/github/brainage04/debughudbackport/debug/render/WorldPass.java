@@ -4,7 +4,6 @@ import com.mojang.math.Matrix4f;
 import javax.annotation.Nullable;
 import net.minecraft.client.Camera;
 
-/** The camera and view rotation of the frame's world pass, for drawing after it. */
 public final class WorldPass {
     @Nullable
     private static Matrix4f modelView;

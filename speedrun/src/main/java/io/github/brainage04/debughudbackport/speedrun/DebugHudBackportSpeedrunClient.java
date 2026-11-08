@@ -8,10 +8,6 @@ import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.Minecraft;
 
-/**
- * The speedrun edition: vanilla 1.16.1's F3 information in the 26.4 layout, drawn only while F3
- * is open. Vanilla's profiler pie, fps/tps charts and debug keys are left untouched.
- */
 public final class DebugHudBackportSpeedrunClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {

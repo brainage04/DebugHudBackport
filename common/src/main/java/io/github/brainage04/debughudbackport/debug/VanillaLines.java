@@ -27,7 +27,6 @@ import net.minecraft.client.Minecraft;
  * value comes from is the one case that is not covered.
  */
 public final class VanillaLines {
-    /** The kinds of line vanilla prints, each at most once per list. */
     public enum Line {
         VERSION, FPS, SERVER, CHUNK_STATISTICS, ENTITY_STATISTICS, PARTICLES, CLIENT_CHUNK_CACHE, SERVER_CHUNK_CACHE,
         FORCED_CHUNKS, XYZ, BLOCK, CHUNK, FACING, WAITING_FOR_CHUNK, OUTSIDE_OF_WORLD, CLIENT_LIGHT, SERVER_LIGHT,
@@ -36,7 +35,6 @@ public final class VanillaLines {
         TARGETED_FLUID, TARGETED_ENTITY
     }
 
-    /** What the lists hold: the lines no entry accounts for, and the kinds of line that are there. */
     public static final class Result {
         private final List<String> unaccounted;
         private final Set<Line> present;
@@ -46,16 +44,10 @@ public final class VanillaLines {
             this.present = present;
         }
 
-        /** The non-empty lines that are not vanilla's own or that repeat one, game list first. */
         public List<String> unaccounted() {
             return unaccounted;
         }
 
-        /**
-         * Whether the lists have a line of this kind. An entry prints each fact only when the
-         * line vanilla prints it on is there; a line vanilla lacks naturally (no integrated
-         * server, a chunk that has not arrived) is the entry's own business, not this.
-         */
         public boolean shows(Line line) {
             return present.contains(line);
         }
@@ -71,13 +63,6 @@ public final class VanillaLines {
 
     private VanillaLines() {}
 
-    /**
-     * @param game the lines of the game information list, in order
-     * @param system the lines of the system information list, in order
-     * @param blockBody how many lines vanilla prints under {@code Targeted Block}: the block id,
-     *     its properties and its tags
-     * @param fluidBody the same for {@code Targeted Fluid}
-     */
     public static Result classify(Minecraft minecraft, List<String> game, List<String> system, int blockBody, int fluidBody) {
         List<String> unaccounted = new ArrayList<>();
         Set<Line> present = EnumSet.noneOf(Line.class);

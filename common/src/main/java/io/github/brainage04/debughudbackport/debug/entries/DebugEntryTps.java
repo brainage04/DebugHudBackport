@@ -19,7 +19,6 @@ public final class DebugEntryTps implements DebugScreenEntry {
 
     private final InfoParity parity;
 
-    /** {@link InfoParity#VANILLA} rounds the tick time to whole milliseconds, as 1.16.1's F3 does. */
     public DebugEntryTps(InfoParity parity) {
         this.parity = parity;
     }

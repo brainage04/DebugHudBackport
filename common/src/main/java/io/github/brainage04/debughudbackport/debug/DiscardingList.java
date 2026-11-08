@@ -15,7 +15,6 @@ public final class DiscardingList extends ArrayList<String> {
 
     private final List<String> added = new ArrayList<>();
 
-    /** The lines added after the real list was swapped out, in order. */
     public List<String> added() {
         return added;
     }

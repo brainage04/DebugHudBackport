@@ -23,13 +23,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Adds 26.4's debug key combinations: F3+1 toggles the profiler chart, F3+2 the fps (and tps)
- * charts. F3+B and F3+G switch the entity_hitboxes and chunk_borders entries, as in 26.4, instead
- * of 1.16.1's own hitboxes and chunk borders. Shift+F3 and Alt+F3 keep working. F3+F6 opens the
- * debug options screen ({@link KeyboardHandlerDebugOptionsMixin}). The combinations 26.4 also runs
- * over screens do so here too.
- */
 @Mixin(KeyboardHandler.class)
 public abstract class KeyboardHandlerMixin {
     @Shadow
@@ -198,7 +191,6 @@ public abstract class KeyboardHandlerMixin {
         }
     }
 
-    /** Lists F3+F6 in the F3+Q help, before its last line. */
     @Inject(method = "handleDebugKeys", at = @At(value = "CONSTANT", args = "stringValue=debug.gamemodes.help"))
     private void debughudbackport$addOptionsHelp(int key, CallbackInfoReturnable<Boolean> cir) {
         minecraft.gui.getChat().addMessage(new TranslatableComponent("debug.options.help"));

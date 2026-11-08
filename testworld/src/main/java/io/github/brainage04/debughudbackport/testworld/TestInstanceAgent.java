@@ -140,7 +140,6 @@ public final class TestInstanceAgent {
         return ((Map<?, ?>) Class.forName(DEBUG + "DebugScreenEntries").getMethod("allEntries").invoke(null)).keySet();
     }
 
-    /** The enum constant of {@code className} whose serialized name (alwaysOn, default, ...) is {@code name}. */
     private static Object constant(String className, String name) throws Exception {
         for (Object value : Class.forName(className).getEnumConstants()) {
             if (name.equals(call(value, "getSerializedName"))) {
@@ -154,7 +153,6 @@ public final class TestInstanceAgent {
         call(entryList(), "setStatus", id, constant(DEBUG + "DebugScreenEntryStatus", status));
     }
 
-    /** Runs the task on the client (render) thread at the next opportunity. */
     private static CompletableFuture<Object> onClient(ServerTask task) throws Exception {
         CompletableFuture<Object> future = new CompletableFuture<>();
         Runnable runnable = () -> {
@@ -205,7 +203,6 @@ public final class TestInstanceAgent {
         return (CompletableFuture<T>) server.getClass().getMethod("submit", Supplier.class).invoke(server, supplier);
     }
 
-    /** Calls the public method {@code name} that takes {@code args.length} arguments. */
     private static Object call(Object target, String name, Object... args) throws Exception {
         for (Method method : target.getClass().getMethods()) {
             if (method.getName().equals(name) && method.getParameterCount() == args.length) {

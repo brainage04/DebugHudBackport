@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Reads and writes 26.4's {@code debugGuiScale} in {@code options.txt}. */
 @Mixin(Options.class)
 public abstract class OptionsMixin {
     private static final String KEY = "debugGuiScale";
