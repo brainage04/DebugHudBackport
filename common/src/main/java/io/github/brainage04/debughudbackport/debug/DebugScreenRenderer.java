@@ -214,7 +214,8 @@ public final class DebugScreenRenderer {
      */
     private boolean coversVanillaCharts(DebugColumn column, int width, int height) {
         if (minecraft.options.renderDebugCharts) {
-            // 1.16.1's pie background, drawn in window pixels: 352 wide, 10 from the right, 432 tall.
+            // 1.16.1's pie background, in window pixels: from width - 346, 352 wide (6 past the
+            // right edge) and 432 tall from height - 432.
             Window window = minecraft.getWindow();
             double scale = window.getGuiScale();
             int x0 = (int) Math.floor((window.getWidth() - 346) / scale);
