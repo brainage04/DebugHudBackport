@@ -35,8 +35,9 @@ public final class RendererAvailability {
     /**
      * Whether the light engine reports sections' states. Vanilla's block light engine always
      * exists, so its states are there for the player's own section; a replaced light engine has
-     * none and answers {@code n/a}. The sky light engine is left out of the question: vanilla has
-     * none in dimensions without a sky (the Nether, the End), where 26.4 too prints {@code n/a}.
+     * none and answers {@code n/a}. The sky light engine is left out of the question: 1.16.1 has no
+     * sky light in the Nether or the End, while 26.4 has it in the End, so only the block engine
+     * reads the same in both versions.
      */
     static boolean lightSectionStates() {
         Minecraft minecraft = Minecraft.getInstance();
