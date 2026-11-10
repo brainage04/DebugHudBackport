@@ -176,9 +176,9 @@ public final class DebugEntryWorld {
             boolean clientLine = displayer.vanillaShows(Line.CLIENT_HEIGHTMAPS);
             boolean serverLine = displayer.vanillaShows(Line.SERVER_HEIGHTMAPS);
             for (Heightmap.Types type : Heightmap.Types.values()) {
-                // 1.16.1 chunks only keep the heightmaps they need: clients have the ones sent to
-                // them and full server chunks drop the worldgen-only (WG) ones, so reading any other
-                // type would hit a missing heightmap.
+                // 1.16.1's full chunk creates the four heightmaps a full chunk has, but the client
+                // is sent only the two sendToClient ones (the others read -1), and the worldgen-only
+                // (WG) types are never created, so reading one would hit a missing heightmap.
                 boolean onClient = type.sendToClient() && clientLine;
                 boolean onServer = serverChunk != null && type.keepAfterWorldgen() && serverLine;
                 // Vanilla's SH line prints ?? for every server heightmap while the server chunk is unknown.
