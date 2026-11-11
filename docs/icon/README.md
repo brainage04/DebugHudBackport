@@ -1,18 +1,18 @@
 # DebugHudBackport icons
 
-## What this is
+## Overview
 
-* `icon.png` — the DebugHudBackport icon, 1024 x 1024 PNG, SHA-256
+* `icon.png`: the DebugHudBackport icon, 1024 x 1024 PNG, SHA-256
   `c914a07ee8977cdb2aa9475358642aa6a640cd43efb8bc480b5ee9d8b780895b`. Shipped as
   `full/src/main/resources/assets/debughudbackport/icon.png`.
-* `icon-speedrun.png` — the DebugHudBackport (Speedrun) icon: the same image with the vanilla clock
+* `icon-speedrun.png`: the DebugHudBackport (Speedrun) icon, the same image with the vanilla clock
   item added, 1024 x 1024 PNG, SHA-256
   `195828de1b383be10b3e52da78ca901eb2c383b30769f723681bf153f1c0800c`. Shipped as
   `speedrun/src/main/resources/assets/debughudbackport/icon.png`.
 
 ## How it was made
 
-An in-game capture of the full edition, not a mock-up or a re-drawing.
+An in-game capture of the full edition, from a real client rather than a mock-up or a re-drawing.
 
 * Client: the full edition jar (`debughudbackport-1.0.0.jar`, SHA-256
   `b36af20e58e8166e1642b391f941c4053b93f3233bc4c721cfb6bf90ee0c03a9`, built from commit `0173de8`)
@@ -55,8 +55,8 @@ through `nix shell nixpkgs#imagemagick`).
 
 ## Provenance files
 
-* `capture.sh` — teleports the spectator camera to a biome and takes the screenshot.
-* `compose.sh` — crop, 4x enlargement and clock badge.
-* `debughudbackport.json` — the full edition's entry configuration used for the capture.
-* `capture-jungle-p75.png` — the unedited 512 x 512 capture.
-* `assets/clock_00.png` — the vanilla clock texture.
+* `capture.sh`: teleports the spectator camera to a biome and takes the screenshot.
+* `compose.sh`: crop, 4x enlargement and clock badge.
+* `debughudbackport.json`: the full edition's entry configuration used for the capture.
+* `capture-jungle-p75.png`: the unedited 512 x 512 capture.
+* `assets/clock_00.png`: the vanilla clock texture.
