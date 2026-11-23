@@ -33,7 +33,8 @@ import java.util.concurrent.TimeoutException;
  * <li>{@code guiscale <n>}: sets the GUI scale option (0 is auto) and resizes the display, to move the
  * speedrun edition between its boxes and vanilla's text without relaunching (1.16.1 only);</li>
  * <li>{@code geometry <absolute path>}: writes the open screen's widgets as JSON, one object per widget with
- * its type, x, y, width, height and message, plus the screen and window size (1.16.1 only; empty elsewhere);</li>
+ * its type, x, y, width, height and message, plus the screen and window size (1.16.1 only; an error elsewhere,
+ * because the 26.4 agent does not implement it);</li>
  * <li>{@code f3text <absolute path>}: writes every string the last completed debug overlay frame
  * drew, one per line as {@code y<TAB>x<TAB>text} in drawing order (1.16.1 only; empty elsewhere).</li>
  * </ul>

@@ -45,10 +45,13 @@ import org.lwjgl.opengl.GL11;
 public final class DebugOptionsScreen extends Screen {
     private static final int HEADER_HEIGHT = 61;
     private static final int FOOTER_HEIGHT = 33;
+    private static final int FOOTER_HEIGHT_TWO_ROWS = 57;
     private static final int ROW_WIDTH = 350;
+    // Vanilla's own footer: LinearLayout.horizontal().spacing(4) and Done at width(60)
+    // (26.3 DebugOptionsScreen.java:70, 76).
     private static final int FOOTER_GAP = 4;
     private static final int DONE_WIDTH = 60;
-    private static final int PROFILE_BUTTON_MIN_WIDTH = 80;
+    private static final int PROFILE_BUTTON_PADDING = 12;
     private static final int GUI_SCALE_MIN_WIDTH = 90;
     private static final int WARNING_COLOR = 0xDF5050;
     private static final int TITLE_ROW_HEIGHT = 20;
@@ -92,32 +95,50 @@ public final class DebugOptionsScreen extends Screen {
         searchBox = new SearchBox(font, searchX, headerTop, ROW_WIDTH / 3, TITLE_ROW_HEIGHT, SEARCH);
         searchBox.setValue(previousSearch);
 
-        optionList = new OptionList(minecraft, width, height, HEADER_HEIGHT, height - FOOTER_HEIGHT);
+        // The footer sits on the rows' content column, so its buttons line up with the rows above them.
+        int footerLeft = width / 2 - ROW_WIDTH / 2 + 2;
+        int footerWidth = contentWidth(ROW_WIDTH);
+        // A profile button is never narrower than its own label: 1.16.1 draws a button label with no scissor
+        // (AbstractWidget.java:114), so a narrower button spills its label into the gap and over its neighbour.
+        int defaultWidth = profileButtonWidth(DebugScreenProfile.DEFAULT);
+        int performanceWidth = profileButtonWidth(DebugScreenProfile.PERFORMANCE);
+        int guiScaleWidth = footerWidth - defaultWidth - performanceWidth - FOOTER_GAP * 3 - DONE_WIDTH;
+        if (guiScaleWidth < GUI_SCALE_MIN_WIDTH) {
+            // The caption gives way first, down to its floor, and scrolls whatever does not fit.
+            int shortfall = GUI_SCALE_MIN_WIDTH - guiScaleWidth;
+            int defaultSlack = defaultWidth - profileLabelWidth(DebugScreenProfile.DEFAULT);
+            int performanceSlack = performanceWidth - profileLabelWidth(DebugScreenProfile.PERFORMANCE);
+            int fromDefault = Math.min(defaultSlack, shortfall / 2);
+            int fromPerformance = Math.min(performanceSlack, shortfall - fromDefault);
+            fromDefault = Math.min(defaultSlack, shortfall - fromPerformance);
+            defaultWidth -= fromDefault;
+            performanceWidth -= fromPerformance;
+            guiScaleWidth = footerWidth - defaultWidth - performanceWidth - FOOTER_GAP * 3 - DONE_WIDTH;
+        }
+        // Four buttons cannot share one row in a few languages even with an empty caption, so the footer
+        // takes a second row: the profiles above, the caption and Done below.
+        boolean twoRows = guiScaleWidth < GUI_SCALE_MIN_WIDTH;
+        int footerHeight = twoRows ? FOOTER_HEIGHT_TWO_ROWS : FOOTER_HEIGHT;
+        if (twoRows) {
+            defaultWidth = (footerWidth - FOOTER_GAP) / 2;
+            performanceWidth = footerWidth - FOOTER_GAP - defaultWidth;
+            guiScaleWidth = footerWidth - FOOTER_GAP - DONE_WIDTH;
+        }
+
+        optionList = new OptionList(minecraft, width, height, HEADER_HEIGHT, height - footerHeight);
         optionList.updateSearch(previousSearch);
         searchBox.setResponder(optionList::updateSearch);
         addWidget(searchBox);
         children.add(optionList);
 
-        // The footer sits on the list's row column, so its buttons line up with the rows above them. Each
-        // profile button is as wide as its own label needs, and the GUI scale button takes what is left.
-        int footerLeft = width / 2 - ROW_WIDTH / 2;
-        int y = height - FOOTER_HEIGHT + 7;
-        int defaultWidth = profileButtonWidth(DebugScreenProfile.DEFAULT);
-        int performanceWidth = profileButtonWidth(DebugScreenProfile.PERFORMANCE);
-        int guiScaleWidth = Math.max(
-                GUI_SCALE_MIN_WIDTH, ROW_WIDTH - defaultWidth - performanceWidth - FOOTER_GAP * 3 - DONE_WIDTH);
-        // The GUI scale caption is the longest, so the profile buttons give up the width it needs.
-        int overflow = defaultWidth + performanceWidth + guiScaleWidth + FOOTER_GAP * 3 + DONE_WIDTH - ROW_WIDTH;
-        if (overflow > 0) {
-            int share = overflow / 2;
-            defaultWidth = Math.max(PROFILE_BUTTON_MIN_WIDTH, defaultWidth - share);
-            performanceWidth = Math.max(PROFILE_BUTTON_MIN_WIDTH, performanceWidth - (overflow - share));
-            guiScaleWidth = ROW_WIDTH - defaultWidth - performanceWidth - FOOTER_GAP * 3 - DONE_WIDTH;
-        }
+        int y = height - footerHeight + 7;
+        int secondRowY = y + 20 + FOOTER_GAP;
         addProfileButton(DebugScreenProfile.DEFAULT, footerLeft, y, defaultWidth);
         addProfileButton(DebugScreenProfile.PERFORMANCE, footerLeft + defaultWidth + FOOTER_GAP, y, performanceWidth);
+        int captionX = twoRows ? footerLeft : footerLeft + defaultWidth + performanceWidth + FOOTER_GAP * 2;
+        int captionY = twoRows ? secondRowY : y;
         guiScaleButton = addButton(new Button(
-                footerLeft + defaultWidth + performanceWidth + FOOTER_GAP * 2, y, guiScaleWidth, 20, guiScaleMessage(),
+                captionX, captionY, guiScaleWidth, 20, guiScaleMessage(),
                 button -> cycleGuiScale(Screen.hasShiftDown())) {
             /** Set while the vanilla button draws its background, so that it leaves the caption to {@link #renderScrollingString}. */
             private boolean drawingBackground;
@@ -150,8 +171,8 @@ public final class DebugOptionsScreen extends Screen {
             }
         });
         addButton(new Button(
-                footerLeft + ROW_WIDTH - DONE_WIDTH, y, DONE_WIDTH, 20, CommonComponents.GUI_DONE,
-                button -> onClose()));
+                footerLeft + footerWidth - DONE_WIDTH, twoRows ? secondRowY : y, DONE_WIDTH, 20,
+                CommonComponents.GUI_DONE, button -> onClose()));
         setInitialFocus(searchBox);
     }
 
@@ -165,13 +186,14 @@ public final class DebugOptionsScreen extends Screen {
         int titleWidth = font.width(TITLE);
         warningLines = font.split(WARNING, ROW_WIDTH);
         int columnHeight = TITLE_ROW_HEIGHT + HEADER_SPACING + warningLines.size() * LINE_HEIGHT;
-        int columnLeft = width / 2 - ROW_WIDTH / 2;
+        int columnLeft = width / 2 - ROW_WIDTH / 2 + 2;
+        int columnWidth = contentWidth(ROW_WIDTH);
         headerTop = Math.round(0.5F * (Math.max(HEADER_HEIGHT, columnHeight) - columnHeight));
         int titleRowWidth = thirdOfRow + HEADER_SPACING + titleWidth + HEADER_SPACING + thirdOfRow;
-        int titleRowLeft = columnLeft + (ROW_WIDTH - titleRowWidth) / 2;
+        int titleRowLeft = columnLeft + (columnWidth - titleRowWidth) / 2;
         titleX = titleRowLeft + thirdOfRow + HEADER_SPACING;
         searchX = titleX + titleWidth + HEADER_SPACING;
-        warningMidX = columnLeft + ROW_WIDTH / 2;
+        warningMidX = columnLeft + columnWidth / 2;
     }
 
     private void cycleGuiScale(boolean backwards) {
@@ -180,9 +202,13 @@ public final class DebugOptionsScreen extends Screen {
         guiScaleButton.setMessage(guiScaleMessage());
     }
 
-    /** Wide enough for the label in this language, so a longer translation is not clipped. */
+    private int profileLabelWidth(DebugScreenProfile profile) {
+        return font.width(new TranslatableComponent(profile.translationKey()));
+    }
+
+    /** The label plus its padding, so the button never cuts the label it draws. */
     private int profileButtonWidth(DebugScreenProfile profile) {
-        return Math.max(PROFILE_BUTTON_MIN_WIDTH, font.width(new TranslatableComponent(profile.translationKey())) + 12);
+        return profileLabelWidth(profile) + PROFILE_BUTTON_PADDING;
     }
 
     private void addProfileButton(DebugScreenProfile profile, int x, int y, int buttonWidth) {
