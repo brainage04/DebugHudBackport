@@ -46,6 +46,10 @@ public final class DebugOptionsScreen extends Screen {
     private static final int HEADER_HEIGHT = 61;
     private static final int FOOTER_HEIGHT = 33;
     private static final int ROW_WIDTH = 350;
+    private static final int FOOTER_GAP = 4;
+    private static final int DONE_WIDTH = 60;
+    private static final int PROFILE_BUTTON_MIN_WIDTH = 80;
+    private static final int GUI_SCALE_MIN_WIDTH = 90;
     private static final int WARNING_COLOR = 0xDF5050;
     private static final int TITLE_ROW_HEIGHT = 20;
     private static final int HEADER_SPACING = 8;
@@ -94,12 +98,26 @@ public final class DebugOptionsScreen extends Screen {
         addWidget(searchBox);
         children.add(optionList);
 
-        int footerWidth = 120 + 4 + 120 + 4 + 110 + 4 + 60;
-        int x = width / 2 - footerWidth / 2;
+        // The footer sits on the list's row column, so its buttons line up with the rows above them. Each
+        // profile button is as wide as its own label needs, and the GUI scale button takes what is left.
+        int footerLeft = width / 2 - ROW_WIDTH / 2;
         int y = height - FOOTER_HEIGHT + 7;
-        addProfileButton(DebugScreenProfile.DEFAULT, x, y);
-        addProfileButton(DebugScreenProfile.PERFORMANCE, x + 124, y);
-        guiScaleButton = addButton(new Button(x + 248, y, 110, 20, guiScaleMessage(),
+        int defaultWidth = profileButtonWidth(DebugScreenProfile.DEFAULT);
+        int performanceWidth = profileButtonWidth(DebugScreenProfile.PERFORMANCE);
+        int guiScaleWidth = Math.max(
+                GUI_SCALE_MIN_WIDTH, ROW_WIDTH - defaultWidth - performanceWidth - FOOTER_GAP * 3 - DONE_WIDTH);
+        // The GUI scale caption is the longest, so the profile buttons give up the width it needs.
+        int overflow = defaultWidth + performanceWidth + guiScaleWidth + FOOTER_GAP * 3 + DONE_WIDTH - ROW_WIDTH;
+        if (overflow > 0) {
+            int share = overflow / 2;
+            defaultWidth = Math.max(PROFILE_BUTTON_MIN_WIDTH, defaultWidth - share);
+            performanceWidth = Math.max(PROFILE_BUTTON_MIN_WIDTH, performanceWidth - (overflow - share));
+            guiScaleWidth = ROW_WIDTH - defaultWidth - performanceWidth - FOOTER_GAP * 3 - DONE_WIDTH;
+        }
+        addProfileButton(DebugScreenProfile.DEFAULT, footerLeft, y, defaultWidth);
+        addProfileButton(DebugScreenProfile.PERFORMANCE, footerLeft + defaultWidth + FOOTER_GAP, y, performanceWidth);
+        guiScaleButton = addButton(new Button(
+                footerLeft + defaultWidth + performanceWidth + FOOTER_GAP * 2, y, guiScaleWidth, 20, guiScaleMessage(),
                 button -> cycleGuiScale(Screen.hasShiftDown())) {
             /** Set while the vanilla button draws its background, so that it leaves the caption to {@link #renderScrollingString}. */
             private boolean drawingBackground;
@@ -131,35 +149,29 @@ public final class DebugOptionsScreen extends Screen {
                 return true;
             }
         });
-        addButton(new Button(x + 362, y, 60, 20, CommonComponents.GUI_DONE, button -> onClose()));
+        addButton(new Button(
+                footerLeft + ROW_WIDTH - DONE_WIDTH, y, DONE_WIDTH, 20, CommonComponents.GUI_DONE,
+                button -> onClose()));
         setInitialFocus(searchBox);
     }
 
     /**
-     * Places the header the way 26.4's {@code HeaderAndFooterLayout} does. The title row (a third
-     * of the list's row width of nothing, the title, the search box a third wide, 8 pixels apart)
-     * and the warning are two rows of a column, 8 pixels apart, each centred in it; the column is
-     * centred in the header frame. Horizontal offsets truncate, vertical ones round half up, so
-     * this is not {@code width / 2 - size / 2}.
+     * Places the header on the list's row column, so the title row and the warning share the rows' left and right
+     * edges. The title row is the search box a third of the column wide, the title, and the search box again, 8
+     * pixels apart; the warning is centred in the same column.
      */
     private void arrangeHeader() {
         int thirdOfRow = ROW_WIDTH / 3;
         int titleWidth = font.width(TITLE);
         warningLines = font.split(WARNING, ROW_WIDTH);
-        int warningWidth = 0;
-        for (FormattedText line : warningLines) {
-            warningWidth = Math.max(warningWidth, font.width(line));
-        }
-        warningWidth = Math.min(ROW_WIDTH, warningWidth);
-        int titleRowWidth = thirdOfRow + HEADER_SPACING + titleWidth + HEADER_SPACING + thirdOfRow;
-        int columnWidth = Math.max(titleRowWidth, warningWidth);
         int columnHeight = TITLE_ROW_HEIGHT + HEADER_SPACING + warningLines.size() * LINE_HEIGHT;
-        int columnLeft = (int) (0.5F * (Math.max(width, columnWidth) - columnWidth));
+        int columnLeft = width / 2 - ROW_WIDTH / 2;
         headerTop = Math.round(0.5F * (Math.max(HEADER_HEIGHT, columnHeight) - columnHeight));
-        int titleRowLeft = columnLeft + (int) (0.5F * (columnWidth - titleRowWidth));
+        int titleRowWidth = thirdOfRow + HEADER_SPACING + titleWidth + HEADER_SPACING + thirdOfRow;
+        int titleRowLeft = columnLeft + (ROW_WIDTH - titleRowWidth) / 2;
         titleX = titleRowLeft + thirdOfRow + HEADER_SPACING;
         searchX = titleX + titleWidth + HEADER_SPACING;
-        warningMidX = columnLeft + (int) (0.5F * (columnWidth - warningWidth)) + warningWidth / 2;
+        warningMidX = columnLeft + ROW_WIDTH / 2;
     }
 
     private void cycleGuiScale(boolean backwards) {
@@ -168,8 +180,13 @@ public final class DebugOptionsScreen extends Screen {
         guiScaleButton.setMessage(guiScaleMessage());
     }
 
-    private void addProfileButton(DebugScreenProfile profile, int x, int y) {
-        Button button = addButton(new Button(x, y, 120, 20, new TranslatableComponent(profile.translationKey()), pressed -> {
+    /** Wide enough for the label in this language, so a longer translation is not clipped. */
+    private int profileButtonWidth(DebugScreenProfile profile) {
+        return Math.max(PROFILE_BUTTON_MIN_WIDTH, font.width(new TranslatableComponent(profile.translationKey())) + 12);
+    }
+
+    private void addProfileButton(DebugScreenProfile profile, int x, int y, int buttonWidth) {
+        Button button = addButton(new Button(x, y, buttonWidth, 20, new TranslatableComponent(profile.translationKey()), pressed -> {
             entries.loadProfile(profile);
             entries.save();
             optionList.refreshEntries();
