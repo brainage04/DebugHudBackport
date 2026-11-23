@@ -7,11 +7,18 @@ its neighbour. This script computes each footer button's width the way `DebugOpt
 does, and fails if any label is wider than the button that draws it, or if two adjacent labels
 overlap.
 
-Widths come from the 1.16.1 font, not from a render: the bitmap atlases give
-`(int)(0.5 + q * f) + 1` (`BitmapProvider.java:118-121`), the unicode fallback gives
-`(right - left) / 2 + 1` (`LegacyUnicodeBitmapsProvider.java:247`), and a space is 4
-(`FontSet.java:29`). The model reproduces the en_us screenshot: "Default profile" 74 px and
-"Performance profile" 103 px, against 73 and 102 px of ink.
+Widths come from the 1.16.1 font, not from a render. The providers, their codepoints and their
+declared cell heights are read from `font/default.json`; each bitmap glyph's advance is
+`(int)(0.5 + q * f) + 1` with `f = height / cellHeight` (`BitmapProvider.java:118-121`), where `q`
+is the rightmost column with non-zero alpha. `accented.png` and `nonlatin_european.png` are
+palette images, so alpha is the `tRNS` entry for the pixel's palette index, not the index itself.
+The unicode fallback gives `(right - left) / 2 + 1` (`LegacyUnicodeBitmapsProvider.java:247`), and
+a space is 4 (`FontSet.java:29`).
+
+The model is pinned to three renders, each 1 px under the ink because the last glyph's right side
+bearing is not drawn: en_us "Default profile" 74 against 73, "Performance profile" 103 against 102;
+ga_ie "Próifíl réamhshocraithe" 119 against 118, "Próifíl feidhmíochta" 97 against 96; ru_ru
+"По умолчанию" 72 against 71, "Отладка быстродействия" 132 against 131.
 
 Inputs (defaults suit the checkout):
   --lang-dir   the mod's language files (default full/src/main/resources/assets/debughudbackport/lang)
@@ -36,20 +43,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCREEN = ROOT / "full/src/main/java/io/github/brainage04/debughudbackport/screen/DebugOptionsScreen.java"
 
-ASCII = list(range(0, 256))
-ACCENTED = list(range(0xC0, 0x180))
-NONLATIN = list(range(0x400, 0x460)) + list(range(0x490, 0x500))
+# The providers, in the order font/default.json lists them; a later provider wins, as in the game.
+FONT_JSON = "font/default.json"
 
 
 def read_png(path):
     data = open(path, "rb").read()
     pos, idat, width, height, colour_type = 8, b"", 0, 0, 0
+    palette, transparency = None, None
     while pos < len(data):
         length = struct.unpack(">I", data[pos:pos + 4])[0]
         kind = data[pos + 4:pos + 8]
         chunk = data[pos + 8:pos + 8 + length]
         if kind == b"IHDR":
             width, height, _, colour_type = struct.unpack(">IIBB", chunk[:10])
+        elif kind == b"PLTE":
+            palette = chunk
+        elif kind == b"tRNS":
+            transparency = chunk
         elif kind == b"IDAT":
             idat += chunk
         elif kind == b"IEND":
@@ -87,13 +98,31 @@ def read_png(path):
                 line[i] = (line[i] + nearest) & 255
         out[y * stride:(y + 1) * stride] = line
         previous = line
-    return width, height, channels, bytes(out)
+    return width, height, colour_type, channels, bytes(out), palette, transparency
 
 
-def bitmap_advances(path, codepoints):
-    width, height, channels, pixels = read_png(path)
-    cell_width, cell_height = width // 16, height // 16
-    scale = cell_height / (height // 16)
+def alpha_at(colour_type, channels, pixels, palette, transparency, x, y, width):
+    """The pixel's alpha, which for a palette image is the tRNS entry for its index."""
+    offset = (y * width + x) * channels
+    if colour_type == 3:
+        index = pixels[offset]
+        if transparency is None:
+            return 255
+        return transparency[index] if index < len(transparency) else 255
+    if colour_type == 6:
+        return pixels[offset + 3]
+    if colour_type == 4:
+        return pixels[offset + 1]
+    return 255 if pixels[offset] != 0 else 0
+
+
+def bitmap_advances(path, codepoints, declared_height, columns):
+    width, height, colour_type, channels, pixels, palette, transparency = read_png(path)
+    # BitmapProvider: cell width = image width / the row's length, cell height = image height / rows.
+    cell_width = width // columns
+    cell_height = height // (len(codepoints) // columns)
+    # BitmapProvider: f = declared height / cell height, advance = (int)(0.5 + q * f) + 1.
+    scale = declared_height / cell_height
     advances = {}
     for index, codepoint in enumerate(codepoints):
         if codepoint in (0, 32):
@@ -105,7 +134,7 @@ def bitmap_advances(path, codepoints):
             for o in range(cell_height):
                 x = column * cell_width + m
                 y = row * cell_height + o
-                if pixels[(y * width + x) * channels + (channels - 1)] != 0:
+                if alpha_at(colour_type, channels, pixels, palette, transparency, x, y, width) != 0:
                     hit = True
                     break
             if hit:
@@ -116,10 +145,21 @@ def bitmap_advances(path, codepoints):
 
 
 def load_font(assets):
+    """Every bitmap provider font/default.json declares, then the unicode fallback."""
+    definition = json.loads((assets / FONT_JSON).read_text())
     advances = {}
-    advances.update(bitmap_advances(assets / "textures/font/ascii.png", ASCII))
-    advances.update(bitmap_advances(assets / "textures/font/accented.png", ACCENTED))
-    advances.update(bitmap_advances(assets / "textures/font/nonlatin_european.png", NONLATIN))
+    for provider in definition["providers"]:
+        if provider["type"] != "bitmap":
+            continue
+        name = provider["file"].split("/")[-1]
+        codepoints = [ord(character) for row in provider["chars"] for character in row]
+        columns = len(provider["chars"][0])
+        # A provider without a declared height uses its cell height, which is the image height / rows.
+        declared = provider.get("height")
+        if declared is None:
+            _, image_height, _, _, _, _, _ = read_png(assets / "textures/font" / name)
+            declared = image_height // len(provider["chars"])
+        advances.update(bitmap_advances(assets / "textures/font" / name, codepoints, declared, columns))
     sizes = (assets / "font/glyph_sizes.bin").read_bytes()
 
     def width(text):
@@ -150,7 +190,8 @@ def find_assets(explicit):
                 if "assets/minecraft/font/glyph_sizes.bin" in archive.namelist():
                     target = ROOT / "build/gridlines-font"
                     for name in ("textures/font/ascii.png", "textures/font/accented.png",
-                                 "textures/font/nonlatin_european.png", "font/glyph_sizes.bin"):
+                                 "textures/font/nonlatin_european.png", "font/glyph_sizes.bin",
+                                 "font/default.json"):
                         member = "assets/minecraft/" + name
                         out = target / name
                         out.parent.mkdir(parents=True, exist_ok=True)
@@ -170,33 +211,44 @@ def read_layout():
     # The old code floors a profile button at PROFILE_BUTTON_MIN_WIDTH; the fix floors it at its label.
     floors_at_min = "Math.max(PROFILE_BUTTON_MIN_WIDTH, defaultWidth - share)" in source
     two_rows = "FOOTER_HEIGHT_TWO_ROWS" in source
-    return constants, floors_at_min, two_rows
+    # The column the footer is laid out over, read from the code: bd86e19 used the 350 px row box,
+    # the fix uses the rows' content column (rowWidth - 4).
+    if "contentWidth(ROW_WIDTH)" in source:
+        column = constants["ROW_WIDTH"] - 4
+    else:
+        column = constants["ROW_WIDTH"]
+    return constants, floors_at_min, two_rows, column
 
 
 def footer_widths(width, default_label, performance_label, layout):
-    constants, floors_at_min, two_rows = layout
-    row_width = constants["ROW_WIDTH"]
+    constants, floors_at_min, two_rows, content = layout
     gap = constants["FOOTER_GAP"]
     done = constants["DONE_WIDTH"]
     caption_floor = constants["GUI_SCALE_MIN_WIDTH"]
     padding = constants.get("PROFILE_BUTTON_PADDING", 12)
-    content = row_width - 4
     default_width = width(default_label) + padding
     performance_width = width(performance_label) + padding
     if floors_at_min:
         default_width = max(constants["PROFILE_BUTTON_MIN_WIDTH"], default_width)
         performance_width = max(constants["PROFILE_BUTTON_MIN_WIDTH"], performance_width)
-    gui_scale_width = max(caption_floor, content - default_width - performance_width - gap * 3 - done)
-    overflow = default_width + performance_width + gui_scale_width + gap * 3 + done - content
-    if overflow > 0:
-        share = overflow // 2
+    # The code's order: the caption takes the remainder; if that is under its floor, the profile buttons give
+    # back padding only, never their labels; a caption still under its floor moves the footer to two rows.
+    gui_scale_width = content - default_width - performance_width - gap * 3 - done
+    if gui_scale_width < caption_floor:
+        shortfall = caption_floor - gui_scale_width
         if floors_at_min:
             floor = constants["PROFILE_BUTTON_MIN_WIDTH"]
+            share = shortfall // 2
             default_width = max(floor, default_width - share)
-            performance_width = max(floor, performance_width - (overflow - share))
+            performance_width = max(floor, performance_width - (shortfall - share))
         else:
-            default_width -= min(default_width - width(default_label), share)
-            performance_width -= min(performance_width - width(performance_label), overflow - share)
+            default_slack = default_width - width(default_label)
+            performance_slack = performance_width - width(performance_label)
+            from_default = min(default_slack, shortfall // 2)
+            from_performance = min(performance_slack, shortfall - from_default)
+            from_default = min(default_slack, shortfall - from_performance)
+            default_width -= from_default
+            performance_width -= from_performance
         gui_scale_width = content - default_width - performance_width - gap * 3 - done
     if two_rows and gui_scale_width < caption_floor:
         default_width = (content - gap) // 2

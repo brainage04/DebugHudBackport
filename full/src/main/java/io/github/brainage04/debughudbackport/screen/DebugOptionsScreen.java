@@ -52,7 +52,10 @@ public final class DebugOptionsScreen extends Screen {
     private static final int FOOTER_GAP = 4;
     private static final int DONE_WIDTH = 60;
     private static final int PROFILE_BUTTON_PADDING = 12;
-    private static final int GUI_SCALE_MIN_WIDTH = 90;
+    // The widest caption any shipped language draws is 79 px ("GUI Scale : Auto" in fr_fr and fr_ca), so 75
+    // keeps every caption whole in the languages that fit one row. Vanilla's 110 (26.3 DebugOptionsScreen.java:74)
+    // would push 85 of 122 languages to a second row for a caption that already scrolls.
+    private static final int GUI_SCALE_MIN_WIDTH = 75;
     private static final int WARNING_COLOR = 0xDF5050;
     private static final int TITLE_ROW_HEIGHT = 20;
     private static final int HEADER_SPACING = 8;
@@ -115,8 +118,8 @@ public final class DebugOptionsScreen extends Screen {
             performanceWidth -= fromPerformance;
             guiScaleWidth = footerWidth - defaultWidth - performanceWidth - FOOTER_GAP * 3 - DONE_WIDTH;
         }
-        // Four buttons cannot share one row in a few languages even with an empty caption, so the footer
-        // takes a second row: the profiles above, the caption and Done below.
+        // The caption keeps its floor, so a language whose labels leave less than that takes a second row:
+        // the profiles above, the caption and Done below. At 75 that is 18 of 122 languages.
         boolean twoRows = guiScaleWidth < GUI_SCALE_MIN_WIDTH;
         int footerHeight = twoRows ? FOOTER_HEIGHT_TWO_ROWS : FOOTER_HEIGHT;
         if (twoRows) {
@@ -186,10 +189,9 @@ public final class DebugOptionsScreen extends Screen {
         int titleWidth = font.width(TITLE);
         warningLines = font.split(WARNING, ROW_WIDTH);
         int columnHeight = TITLE_ROW_HEIGHT + HEADER_SPACING + warningLines.size() * LINE_HEIGHT;
-        // Below the row width the column is clamped to the screen edge, as 01aab36 did, so the header
-        // does not run off both sides at a 320-unit GUI.
+        // The same column the footer and the rows use, so all three share one left edge at every width.
         int columnWidth = contentWidth(ROW_WIDTH);
-        int columnLeft = Math.max(0, width / 2 - ROW_WIDTH / 2 + 2);
+        int columnLeft = width / 2 - ROW_WIDTH / 2 + 2;
         headerTop = Math.round(0.5F * (Math.max(HEADER_HEIGHT, columnHeight) - columnHeight));
         int titleRowWidth = thirdOfRow + HEADER_SPACING + titleWidth + HEADER_SPACING + thirdOfRow;
         int titleRowLeft = columnLeft + (columnWidth - titleRowWidth) / 2;

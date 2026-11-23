@@ -64,6 +64,9 @@ PY
 
 python3 .gridlines/check.py "$OUT/geometry.json"
 CHECK=$?
+# Every footer label must fit its button in every shipped language; this is the check the P1 regression
+# needed, and it fails on bd86e19.
+python3 .gridlines/check-labels.py || CHECK=1
 kill $GAME 2>/dev/null
 sleep 3
 kill $XVFB 2>/dev/null
