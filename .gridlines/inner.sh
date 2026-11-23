@@ -55,6 +55,11 @@ def send(req):
     return r
 for req in (f'screenshot {out}/screen.png', f'geometry {out}/geometry.json', f'f3text {out}/f3.txt'):
     print(req, '->', send(req))
+# The two languages the review named: ga_ie has the widest default label, ru_ru the widest performance one.
+for code in ('ga_ie', 'ru_ru'):
+    print('language', code, '->', send(f'language {code}'))
+    print('screenshot', '->', send(f'screenshot {out}/screen-{code}.png'))
+    print('geometry', '->', send(f'geometry {out}/geometry-{code}.json'))
 PY
 
 python3 .gridlines/check.py "$OUT/geometry.json"

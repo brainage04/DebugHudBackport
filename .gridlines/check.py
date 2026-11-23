@@ -10,8 +10,10 @@ widgets = [w for w in geo['widgets'] if w['width'] > 0]
 footers = [w for w in widgets if w['y'] >= geo['guiHeight'] - 33]
 if len(footers) != 4:
     sys.exit("expected 4 footer buttons, found %d" % len(footers))
-left = geo['guiWidth'] // 2 - 350 // 2
-right = left + 350
+# The rows' content column: getRowLeft() adds 2 to the row box, and the content is rowWidth - 4
+# (AbstractSelectionList.java:443-445, DebugOptionsScreen.contentWidth).
+left = geo['guiWidth'] // 2 - 350 // 2 + 2
+right = left + 350 - 4
 first = min(w['x'] for w in footers)
 last = max(w['x'] + w['width'] for w in footers)
 if first != left or last != right:

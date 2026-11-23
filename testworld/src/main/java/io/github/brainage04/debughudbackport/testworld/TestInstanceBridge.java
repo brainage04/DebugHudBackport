@@ -32,6 +32,8 @@ import java.util.concurrent.TimeoutException;
  * for none, so one launch can try every way of changing vanilla's F3 lists;</li>
  * <li>{@code guiscale <n>}: sets the GUI scale option (0 is auto) and resizes the display, to move the
  * speedrun edition between its boxes and vanilla's text without relaunching (1.16.1 only);</li>
+ * <li>{@code language <code>}: switches the game's language and reopens the open screen, so one launch can
+ * screenshot several translations (1.16.1 only; an error elsewhere);</li>
  * <li>{@code geometry <absolute path>}: writes the open screen's widgets as JSON, one object per widget with
  * its type, x, y, width, height and message, plus the screen and window size (1.16.1 only; an error elsewhere,
  * because the 26.4 agent does not implement it);</li>
@@ -66,6 +68,10 @@ public final class TestInstanceBridge {
 
         default CompletableFuture<?> geometry(String path) throws Exception {
             throw new UnsupportedOperationException("geometry is only supported in the 1.16.1 instances");
+        }
+
+        default CompletableFuture<?> language(String code) throws Exception {
+            throw new UnsupportedOperationException("language is only supported in the 1.16.1 instances");
         }
     }
 
@@ -124,6 +130,8 @@ public final class TestInstanceBridge {
                 response = "ok";
             } else if (request != null && request.startsWith("guiscale ")) {
                 response = ok(await(game.guiScale(Integer.parseInt(request.substring("guiscale ".length()).trim())), SERVER_TIMEOUT_SECONDS));
+            } else if (request != null && request.startsWith("language ")) {
+                response = ok(await(game.language(request.substring("language ".length()).trim()), SERVER_TIMEOUT_SECONDS));
             } else if (request != null && request.startsWith("geometry ")) {
                 await(game.geometry(request.substring("geometry ".length()).trim()), SERVER_TIMEOUT_SECONDS);
                 response = "ok";

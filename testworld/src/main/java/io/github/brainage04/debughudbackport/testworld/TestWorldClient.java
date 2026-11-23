@@ -130,6 +130,31 @@ public final class TestWorldClient implements ClientModInitializer {
             }
 
             @Override
+            public CompletableFuture<?> language(String code) {
+                return onClient(() -> {
+                    Minecraft minecraft = Minecraft.getInstance();
+                    minecraft.options.languageCode = code;
+                    // The dev instance's vanilla pack.mcmeta has no language section, so the manager lists only
+                    // en_us and a resource reload would fall back to it. Load the language the way the manager
+                    // does, inject it, and rebuild the screen so its buttons measure the new labels.
+                    net.minecraft.client.resources.language.LanguageInfo info =
+                            minecraft.getLanguageManager().getLanguage(code);
+                    if (info == null) {
+                        info = new net.minecraft.client.resources.language.LanguageInfo(code, code, code, false);
+                    }
+                    minecraft.getLanguageManager().setSelected(info);
+                    net.minecraft.locale.Language.inject(
+                            net.minecraft.client.resources.language.ClientLanguage.loadFrom(
+                                    minecraft.getResourceManager(), java.util.Collections.singletonList(info)));
+                    Class<?> optionsScreen = Class.forName(FULL_PACKAGE + "screen.DebugOptionsScreen");
+                    if (optionsScreen.isInstance(minecraft.screen)) {
+                        minecraft.setScreen((Screen) optionsScreen.getConstructor().newInstance());
+                    }
+                    return "";
+                });
+            }
+
+            @Override
             public CompletableFuture<?> geometry(String path) {
                 return onClient(() -> {
                     Minecraft minecraft = Minecraft.getInstance();

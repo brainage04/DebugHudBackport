@@ -186,8 +186,10 @@ public final class DebugOptionsScreen extends Screen {
         int titleWidth = font.width(TITLE);
         warningLines = font.split(WARNING, ROW_WIDTH);
         int columnHeight = TITLE_ROW_HEIGHT + HEADER_SPACING + warningLines.size() * LINE_HEIGHT;
-        int columnLeft = width / 2 - ROW_WIDTH / 2 + 2;
+        // Below the row width the column is clamped to the screen edge, as 01aab36 did, so the header
+        // does not run off both sides at a 320-unit GUI.
         int columnWidth = contentWidth(ROW_WIDTH);
+        int columnLeft = Math.max(0, width / 2 - ROW_WIDTH / 2 + 2);
         headerTop = Math.round(0.5F * (Math.max(HEADER_HEIGHT, columnHeight) - columnHeight));
         int titleRowWidth = thirdOfRow + HEADER_SPACING + titleWidth + HEADER_SPACING + thirdOfRow;
         int titleRowLeft = columnLeft + (columnWidth - titleRowWidth) / 2;
