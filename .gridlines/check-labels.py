@@ -5,7 +5,8 @@
 (`AbstractWidget.java:114`), so a label wider than its button spills into the 4 px gap and over
 its neighbour. This script computes each footer button's width the way `DebugOptionsScreen.init`
 does, and fails if any label is wider than the button that draws it, or if two adjacent labels
-overlap.
+overlap. It also fails if en_us's default caption, "GUI Scale: Auto", scrolls: the screen draws the
+caption 2 px inside each edge of its button and scrolls it when it is wider than that.
 
 Widths come from the 1.16.1 font, not from a render. The providers, their codepoints and their
 declared cell heights are read from `font/default.json`; each bitmap glyph's advance is
@@ -22,9 +23,10 @@ ga_ie "Próifíl réamhshocraithe" 119 against 118, "Próifíl feidhmíochta" 97
 
 Inputs (defaults suit the checkout):
   --lang-dir   the mod's language files (default full/src/main/resources/assets/debughudbackport/lang)
-  --assets     a directory holding `assets/minecraft/textures/font/*.png` and
-               `assets/minecraft/font/glyph_sizes.bin` from the 1.16.1 client jar
-               (default: the Loom cache, else the merged jar)
+  --assets     a directory holding `textures/font/*.png`, `font/default.json`,
+               `font/glyph_sizes.bin` and `lang/en_us.json` from the 1.16.1 client jar's
+               `assets/minecraft/` (default: extracted from the Loom cache)
+  --loom-cache the Loom cache holding the 1.16.1 client jar (default ~/.gradle/caches/fabric-loom)
 
 Exits non-zero with the first violation, so the harness fails on the old layout.
 """
@@ -43,7 +45,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCREEN = ROOT / "full/src/main/java/io/github/brainage04/debughudbackport/screen/DebugOptionsScreen.java"
 
-# The providers, in the order font/default.json lists them; a later provider wins, as in the game.
+# The providers, in the order font/default.json lists them. The first provider that has a glyph wins: FontManager
+# reads them last to first (FontManager.java:78), reverses that list (:173), and FontSet.getRaw returns the first
+# provider with the glyph (FontSet.java:102-109).
 FONT_JSON = "font/default.json"
 
 
@@ -127,7 +131,7 @@ def bitmap_advances(path, codepoints, declared_height, columns):
     for index, codepoint in enumerate(codepoints):
         if codepoint in (0, 32):
             continue
-        column, row = index % 16, index // 16
+        column, row = index % columns, index // columns
         rightmost = 0
         for m in range(cell_width - 1, -1, -1):
             hit = False
@@ -154,12 +158,10 @@ def load_font(assets):
         name = provider["file"].split("/")[-1]
         codepoints = [ord(character) for row in provider["chars"] for character in row]
         columns = len(provider["chars"][0])
-        # A provider without a declared height uses its cell height, which is the image height / rows.
-        declared = provider.get("height")
-        if declared is None:
-            _, image_height, _, _, _, _, _ = read_png(assets / "textures/font" / name)
-            declared = image_height // len(provider["chars"])
-        advances.update(bitmap_advances(assets / "textures/font" / name, codepoints, declared, columns))
+        # BitmapProvider.java:68 defaults the height to 8.
+        declared = provider.get("height", 8)
+        for codepoint, advance in bitmap_advances(assets / "textures/font" / name, codepoints, declared, columns).items():
+            advances.setdefault(codepoint, advance)
     sizes = (assets / "font/glyph_sizes.bin").read_bytes()
 
     def width(text):
@@ -180,10 +182,10 @@ def load_font(assets):
     return width
 
 
-def find_assets(explicit):
+def find_assets(explicit, loom_cache):
     if explicit:
         return Path(explicit)
-    cache = Path.home() / ".gradle/caches/fabric-loom"
+    cache = Path(loom_cache)
     for jar in sorted(cache.glob("1.16.1/*.jar")) + sorted(cache.glob("minecraftMaven/**/minecraft-merged-1.16.1*.jar")):
         try:
             with zipfile.ZipFile(jar) as archive:
@@ -191,7 +193,7 @@ def find_assets(explicit):
                     target = ROOT / "build/gridlines-font"
                     for name in ("textures/font/ascii.png", "textures/font/accented.png",
                                  "textures/font/nonlatin_european.png", "font/glyph_sizes.bin",
-                                 "font/default.json"):
+                                 "font/default.json", "lang/en_us.json"):
                         member = "assets/minecraft/" + name
                         out = target / name
                         out.parent.mkdir(parents=True, exist_ok=True)
@@ -250,22 +252,28 @@ def footer_widths(width, default_label, performance_label, layout):
             default_width -= from_default
             performance_width -= from_performance
         gui_scale_width = content - default_width - performance_width - gap * 3 - done
-    if two_rows and gui_scale_width < caption_floor:
+    two_row_footer = two_rows and gui_scale_width < caption_floor
+    if two_row_footer:
         default_width = (content - gap) // 2
         performance_width = content - gap - default_width
         gui_scale_width = content - gap - done
-    return default_width, performance_width, gui_scale_width
+    return default_width, performance_width, gui_scale_width, two_row_footer
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--lang-dir", default=str(ROOT / "full/src/main/resources/assets/debughudbackport/lang"))
     parser.add_argument("--assets")
+    parser.add_argument("--loom-cache", default=str(Path.home() / ".gradle/caches/fabric-loom"))
     args = parser.parse_args()
 
-    width = load_font(find_assets(args.assets))
+    assets = find_assets(args.assets, args.loom_cache)
+    width = load_font(assets)
     layout = read_layout()
     base = json.load(open(os.path.join(args.lang_dir, "en_us.json")))
+    vanilla = json.loads((assets / "lang/en_us.json").read_text())
+    # The caption is options.generic_value over vanilla's options.guiScale and options.guiScale.auto.
+    caption = base["options.generic_value"] % (vanilla["options.guiScale"], vanilla["options.guiScale.auto"])
 
     def translate(table, key):
         value = table.get(key)
@@ -275,14 +283,19 @@ def main():
 
     failures = []
     checked = 0
+    two_row_languages = 0
     for path in sorted(glob.glob(os.path.join(args.lang_dir, "*.json"))):
         code = os.path.basename(path)[:-5]
         table = json.load(open(path))
         default_label = translate(table, "debug.options.profile.default")
         performance_label = translate(table, "debug.options.profile.performance")
-        default_width, performance_width, gui_scale_width = footer_widths(
+        default_width, performance_width, gui_scale_width, two_row_footer = footer_widths(
             width, default_label, performance_label, layout)
         checked += 1
+        two_row_languages += two_row_footer
+        if code == "en_us" and width(caption) > gui_scale_width - 4:
+            failures.append("en_us: '%s' is %d px, and its %d px button shows %d px without scrolling"
+                            % (caption, width(caption), gui_scale_width, gui_scale_width - 4))
         for label, button in ((default_label, default_width), (performance_label, performance_width)):
             if width(label) > button:
                 failures.append("%s: '%s' is %d px in a %d px button" % (code, label, width(label), button))
@@ -295,8 +308,8 @@ def main():
     if failures:
         print("\n".join(failures[:20]))
         languages = sorted({line.split(":")[0] for line in failures})
-        sys.exit("%d of %d languages put a label outside its button" % (len(languages), checked))
-    print("every label fits its button in %d languages" % checked)
+        sys.exit("the footer fails in %d of %d languages" % (len(languages), checked))
+    print("every label fits its button in %d languages, %d of them on two rows" % (checked, two_row_languages))
 
 
 if __name__ == "__main__":
