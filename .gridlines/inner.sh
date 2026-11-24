@@ -8,6 +8,10 @@ mkdir -p "$OUT/instance"
 printf 'tutorialStep:none\nonboardAccessibility:false\nskipMultiplayerWarning:true\nfullscreen:false\nguiScale:2\npauseOnLostFocus:false\n' > "$OUT/instance/options.txt"
 # The repo's own instance task generates the world, copies it in, adds the mods and starts the bridge.
 
+# The footer guard needs no game, so it runs first and a failure still lets the renders below happen.
+CHECK=0
+python3 .gridlines/check-labels.py || CHECK=1
+
 DISP=:97
 Xvfb $DISP -screen 0 1280x720x24 >/dev/null 2>&1 &
 XVFB=$!
@@ -62,11 +66,7 @@ for code in ('ga_ie', 'ru_ru'):
     print('geometry', '->', send(f'geometry {out}/geometry-{code}.json'))
 PY
 
-python3 .gridlines/check.py "$OUT/geometry.json"
-CHECK=$?
-# Every footer label must fit its button in every shipped language; this is the check the P1 regression
-# needed, and it fails on bd86e19.
-python3 .gridlines/check-labels.py || CHECK=1
+python3 .gridlines/check.py "$OUT/geometry.json" || CHECK=1
 kill $GAME 2>/dev/null
 sleep 3
 kill $XVFB 2>/dev/null

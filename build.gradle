@@ -141,4 +141,15 @@ tasks.named('build') {
 	dependsOn tasks.named('collectReleaseArtifacts')
 }
 
+// The footer guard reads only the lang files and the 1.16.1 font from Loom's cache, so it runs with every build.
+tasks.register('checkFooterLabels', Exec) {
+	group = 'verification'
+	description = 'Fails if a debug options footer label does not fit its button in a shipped language.'
+	commandLine 'python3', '.gridlines/check-labels.py', '--loom-cache', "${gradle.gradleUserHomeDir}/caches/fabric-loom"
+}
+
+tasks.named('check') {
+	dependsOn tasks.named('checkFooterLabels')
+}
+
 apply from: 'gradle/test-instances.gradle'

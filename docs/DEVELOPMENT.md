@@ -13,6 +13,7 @@ The two editions are Gradle subprojects that each compile `common/` into their o
 
 Commands:
   - `./gradlew --no-daemon build` builds both JARs (`full/build/libs/debughudbackport-<version>.jar`, `speedrun/build/libs/debughudbackport-speedrun-<version>.jar`), compiled for Java 8, and collects only their remapped release JARs in root `build/libs`. `./gradlew --no-daemon :full:build` or `:speedrun:build` builds one.
+  - `./gradlew --no-daemon checkFooterLabels` (part of `check`, so of `build`) runs `.gridlines/check-labels.py` with `python3`. It fails if a Debug Options footer label is wider than its button in any shipped language, or if en_us's "GUI Scale: Auto" caption would scroll. It reads the 1.16.1 font and vanilla `en_us.json` from Loom's cache, so it needs no game launch.
   - `./gradlew :full:runClient` (or `:speedrun:runClient`) launches a development client. It runs on Java 17 because Loom passes the classpath in an argument file that the Java 8 launcher cannot read.
   - `./gradlew :full:runProductionClient` (or `:speedrun:runProductionClient`) launches the release JAR the way a launcher does: the obfuscated vanilla client and Fabric Loader (plus Fabric API for the full edition), on Java 8. `-PproductionRunDir=<dir>` changes its game directory.
   - Gradle itself needs Java 21 or newer (Loom 1.16.3 is built for Java 21); `.java-version` selects Java 25, matching CI. Foojay downloads missing Java 8 and 17 toolchains for compilation/production and development clients respectively.

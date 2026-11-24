@@ -52,10 +52,12 @@ public final class DebugOptionsScreen extends Screen {
     private static final int FOOTER_GAP = 4;
     private static final int DONE_WIDTH = 60;
     private static final int PROFILE_BUTTON_PADDING = 12;
-    // The widest caption any shipped language draws is 79 px ("GUI Scale : Auto" in fr_fr and fr_ca), so 75
-    // keeps every caption whole in the languages that fit one row. Vanilla's 110 (26.3 DebugOptionsScreen.java:74)
-    // would push 85 of 122 languages to a second row for a caption that already scrolls.
-    private static final int GUI_SCALE_MIN_WIDTH = 75;
+    // The caption is drawn in the player's language, 2 px inside each edge of its button. 87 leaves the en_us
+    // "GUI Scale: Auto" label (75 px) about 6 px each side. Longer captions scroll, as vanilla's do (26.3
+    // AbstractButton.java:39-41). .gridlines/check-labels.py fails if the en_us caption would scroll.
+    // At 87, 35 of 122 languages take a second footer row. Vanilla's 110 (26.3 DebugOptionsScreen.java:74) would
+    // make it 85.
+    private static final int GUI_SCALE_MIN_WIDTH = 87;
     private static final int WARNING_COLOR = 0xDF5050;
     private static final int TITLE_ROW_HEIGHT = 20;
     private static final int HEADER_SPACING = 8;
@@ -119,7 +121,7 @@ public final class DebugOptionsScreen extends Screen {
             guiScaleWidth = footerWidth - defaultWidth - performanceWidth - FOOTER_GAP * 3 - DONE_WIDTH;
         }
         // The caption keeps its floor, so a language whose labels leave less than that takes a second row:
-        // the profiles above, the caption and Done below. At 75 that is 18 of 122 languages.
+        // the profiles above, the caption and Done below.
         boolean twoRows = guiScaleWidth < GUI_SCALE_MIN_WIDTH;
         int footerHeight = twoRows ? FOOTER_HEIGHT_TWO_ROWS : FOOTER_HEIGHT;
         if (twoRows) {
