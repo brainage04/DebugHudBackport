@@ -45,7 +45,19 @@ import org.lwjgl.opengl.GL11;
 public final class DebugOptionsScreen extends Screen {
     private static final int HEADER_HEIGHT = 61;
     private static final int FOOTER_HEIGHT = 33;
+    private static final int FOOTER_HEIGHT_TWO_ROWS = 57;
     private static final int ROW_WIDTH = 350;
+    // Vanilla's own footer: LinearLayout.horizontal().spacing(4) and Done at width(60)
+    // (26.3 DebugOptionsScreen.java:70, 76).
+    private static final int FOOTER_GAP = 4;
+    private static final int DONE_WIDTH = 60;
+    private static final int PROFILE_BUTTON_PADDING = 12;
+    // The caption is drawn in the player's language, 2 px inside each edge of its button. 87 leaves the en_us
+    // "GUI Scale: Auto" label (75 px) about 6 px each side. Longer captions scroll, as vanilla's do (26.3
+    // AbstractButton.java:39-41). .gridlines/check-labels.py fails if the en_us caption would scroll.
+    // At 87, 35 of 122 languages take a second footer row. Vanilla's 110 (26.3 DebugOptionsScreen.java:74) would
+    // make it 85.
+    private static final int GUI_SCALE_MIN_WIDTH = 87;
     private static final int WARNING_COLOR = 0xDF5050;
     private static final int TITLE_ROW_HEIGHT = 20;
     private static final int HEADER_SPACING = 8;
@@ -88,18 +100,50 @@ public final class DebugOptionsScreen extends Screen {
         searchBox = new SearchBox(font, searchX, headerTop, ROW_WIDTH / 3, TITLE_ROW_HEIGHT, SEARCH);
         searchBox.setValue(previousSearch);
 
-        optionList = new OptionList(minecraft, width, height, HEADER_HEIGHT, height - FOOTER_HEIGHT);
+        // The footer sits on the rows' content column, so its buttons line up with the rows above them.
+        int footerLeft = width / 2 - ROW_WIDTH / 2 + 2;
+        int footerWidth = contentWidth(ROW_WIDTH);
+        // A profile button is never narrower than its own label: 1.16.1 draws a button label with no scissor
+        // (AbstractWidget.java:114), so a narrower button spills its label into the gap and over its neighbour.
+        int defaultWidth = profileButtonWidth(DebugScreenProfile.DEFAULT);
+        int performanceWidth = profileButtonWidth(DebugScreenProfile.PERFORMANCE);
+        int guiScaleWidth = footerWidth - defaultWidth - performanceWidth - FOOTER_GAP * 3 - DONE_WIDTH;
+        if (guiScaleWidth < GUI_SCALE_MIN_WIDTH) {
+            // The caption gives way first, down to its floor, and scrolls whatever does not fit.
+            int shortfall = GUI_SCALE_MIN_WIDTH - guiScaleWidth;
+            int defaultSlack = defaultWidth - profileLabelWidth(DebugScreenProfile.DEFAULT);
+            int performanceSlack = performanceWidth - profileLabelWidth(DebugScreenProfile.PERFORMANCE);
+            int fromDefault = Math.min(defaultSlack, shortfall / 2);
+            int fromPerformance = Math.min(performanceSlack, shortfall - fromDefault);
+            fromDefault = Math.min(defaultSlack, shortfall - fromPerformance);
+            defaultWidth -= fromDefault;
+            performanceWidth -= fromPerformance;
+            guiScaleWidth = footerWidth - defaultWidth - performanceWidth - FOOTER_GAP * 3 - DONE_WIDTH;
+        }
+        // The caption keeps its floor, so a language whose labels leave less than that takes a second row:
+        // the profiles above, the caption and Done below.
+        boolean twoRows = guiScaleWidth < GUI_SCALE_MIN_WIDTH;
+        int footerHeight = twoRows ? FOOTER_HEIGHT_TWO_ROWS : FOOTER_HEIGHT;
+        if (twoRows) {
+            defaultWidth = (footerWidth - FOOTER_GAP) / 2;
+            performanceWidth = footerWidth - FOOTER_GAP - defaultWidth;
+            guiScaleWidth = footerWidth - FOOTER_GAP - DONE_WIDTH;
+        }
+
+        optionList = new OptionList(minecraft, width, height, HEADER_HEIGHT, height - footerHeight);
         optionList.updateSearch(previousSearch);
         searchBox.setResponder(optionList::updateSearch);
         addWidget(searchBox);
         children.add(optionList);
 
-        int footerWidth = 120 + 4 + 120 + 4 + 110 + 4 + 60;
-        int x = width / 2 - footerWidth / 2;
-        int y = height - FOOTER_HEIGHT + 7;
-        addProfileButton(DebugScreenProfile.DEFAULT, x, y);
-        addProfileButton(DebugScreenProfile.PERFORMANCE, x + 124, y);
-        guiScaleButton = addButton(new Button(x + 248, y, 110, 20, guiScaleMessage(),
+        int y = height - footerHeight + 7;
+        int secondRowY = y + 20 + FOOTER_GAP;
+        addProfileButton(DebugScreenProfile.DEFAULT, footerLeft, y, defaultWidth);
+        addProfileButton(DebugScreenProfile.PERFORMANCE, footerLeft + defaultWidth + FOOTER_GAP, y, performanceWidth);
+        int captionX = twoRows ? footerLeft : footerLeft + defaultWidth + performanceWidth + FOOTER_GAP * 2;
+        int captionY = twoRows ? secondRowY : y;
+        guiScaleButton = addButton(new Button(
+                captionX, captionY, guiScaleWidth, 20, guiScaleMessage(),
                 button -> cycleGuiScale(Screen.hasShiftDown())) {
             /** Set while the vanilla button draws its background, so that it leaves the caption to {@link #renderScrollingString}. */
             private boolean drawingBackground;
@@ -131,35 +175,31 @@ public final class DebugOptionsScreen extends Screen {
                 return true;
             }
         });
-        addButton(new Button(x + 362, y, 60, 20, CommonComponents.GUI_DONE, button -> onClose()));
+        addButton(new Button(
+                footerLeft + footerWidth - DONE_WIDTH, twoRows ? secondRowY : y, DONE_WIDTH, 20,
+                CommonComponents.GUI_DONE, button -> onClose()));
         setInitialFocus(searchBox);
     }
 
     /**
-     * Places the header the way 26.4's {@code HeaderAndFooterLayout} does. The title row (a third
-     * of the list's row width of nothing, the title, the search box a third wide, 8 pixels apart)
-     * and the warning are two rows of a column, 8 pixels apart, each centred in it; the column is
-     * centred in the header frame. Horizontal offsets truncate, vertical ones round half up, so
-     * this is not {@code width / 2 - size / 2}.
+     * Places the header on the list's row column, so the title row and the warning share the rows' left and right
+     * edges. The title row is the search box a third of the column wide, the title, and the search box again, 8
+     * pixels apart; the warning is centred in the same column.
      */
     private void arrangeHeader() {
         int thirdOfRow = ROW_WIDTH / 3;
         int titleWidth = font.width(TITLE);
         warningLines = font.split(WARNING, ROW_WIDTH);
-        int warningWidth = 0;
-        for (FormattedText line : warningLines) {
-            warningWidth = Math.max(warningWidth, font.width(line));
-        }
-        warningWidth = Math.min(ROW_WIDTH, warningWidth);
-        int titleRowWidth = thirdOfRow + HEADER_SPACING + titleWidth + HEADER_SPACING + thirdOfRow;
-        int columnWidth = Math.max(titleRowWidth, warningWidth);
         int columnHeight = TITLE_ROW_HEIGHT + HEADER_SPACING + warningLines.size() * LINE_HEIGHT;
-        int columnLeft = (int) (0.5F * (Math.max(width, columnWidth) - columnWidth));
+        // The same column the footer and the rows use, so all three share one left edge at every width.
+        int columnWidth = contentWidth(ROW_WIDTH);
+        int columnLeft = width / 2 - ROW_WIDTH / 2 + 2;
         headerTop = Math.round(0.5F * (Math.max(HEADER_HEIGHT, columnHeight) - columnHeight));
-        int titleRowLeft = columnLeft + (int) (0.5F * (columnWidth - titleRowWidth));
+        int titleRowWidth = thirdOfRow + HEADER_SPACING + titleWidth + HEADER_SPACING + thirdOfRow;
+        int titleRowLeft = columnLeft + (columnWidth - titleRowWidth) / 2;
         titleX = titleRowLeft + thirdOfRow + HEADER_SPACING;
         searchX = titleX + titleWidth + HEADER_SPACING;
-        warningMidX = columnLeft + (int) (0.5F * (columnWidth - warningWidth)) + warningWidth / 2;
+        warningMidX = columnLeft + columnWidth / 2;
     }
 
     private void cycleGuiScale(boolean backwards) {
@@ -168,8 +208,17 @@ public final class DebugOptionsScreen extends Screen {
         guiScaleButton.setMessage(guiScaleMessage());
     }
 
-    private void addProfileButton(DebugScreenProfile profile, int x, int y) {
-        Button button = addButton(new Button(x, y, 120, 20, new TranslatableComponent(profile.translationKey()), pressed -> {
+    private int profileLabelWidth(DebugScreenProfile profile) {
+        return font.width(new TranslatableComponent(profile.translationKey()));
+    }
+
+    /** The label plus its padding, so the button never cuts the label it draws. */
+    private int profileButtonWidth(DebugScreenProfile profile) {
+        return profileLabelWidth(profile) + PROFILE_BUTTON_PADDING;
+    }
+
+    private void addProfileButton(DebugScreenProfile profile, int x, int y, int buttonWidth) {
+        Button button = addButton(new Button(x, y, buttonWidth, 20, new TranslatableComponent(profile.translationKey()), pressed -> {
             entries.loadProfile(profile);
             entries.save();
             optionList.refreshEntries();

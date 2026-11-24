@@ -5,6 +5,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +16,9 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -123,7 +128,95 @@ public final class TestWorldClient implements ClientModInitializer {
                     return "";
                 });
             }
+
+            @Override
+            public CompletableFuture<?> language(String code) {
+                return onClient(() -> {
+                    Minecraft minecraft = Minecraft.getInstance();
+                    minecraft.options.languageCode = code;
+                    // The dev instance's vanilla pack.mcmeta has no language section, so the manager lists only
+                    // en_us and a resource reload would fall back to it. Load the language the way the manager
+                    // does, inject it, and rebuild the screen so its buttons measure the new labels.
+                    net.minecraft.client.resources.language.LanguageInfo info =
+                            minecraft.getLanguageManager().getLanguage(code);
+                    if (info == null) {
+                        info = new net.minecraft.client.resources.language.LanguageInfo(code, code, code, false);
+                    }
+                    minecraft.getLanguageManager().setSelected(info);
+                    net.minecraft.locale.Language.inject(
+                            net.minecraft.client.resources.language.ClientLanguage.loadFrom(
+                                    minecraft.getResourceManager(), java.util.Collections.singletonList(info)));
+                    Class<?> optionsScreen = Class.forName(FULL_PACKAGE + "screen.DebugOptionsScreen");
+                    if (optionsScreen.isInstance(minecraft.screen)) {
+                        minecraft.setScreen((Screen) optionsScreen.getConstructor().newInstance());
+                    }
+                    return "";
+                });
+            }
+
+            @Override
+            public CompletableFuture<?> geometry(String path) {
+                return onClient(() -> {
+                    Minecraft minecraft = Minecraft.getInstance();
+                    Screen screen = minecraft.screen;
+                    if (screen == null) {
+                        throw new IllegalStateException("no screen is open");
+                    }
+                    StringBuilder json = new StringBuilder();
+                    json.append("{\n  \"guiWidth\": ").append(screen.width)
+                            .append(",\n  \"guiHeight\": ").append(screen.height)
+                            .append(",\n  \"guiScale\": ").append(minecraft.getWindow().getGuiScale())
+                            .append(",\n  \"windowWidth\": ").append(minecraft.getWindow().getWidth())
+                            .append(",\n  \"windowHeight\": ").append(minecraft.getWindow().getHeight())
+                            .append(",\n  \"widgets\": [");
+                    boolean first = true;
+                    for (GuiEventListener listener : screen.children()) {
+                        if (!(listener instanceof AbstractWidget)) {
+                            continue;
+                        }
+                        AbstractWidget widget = (AbstractWidget) listener;
+                        json.append(first ? "\n" : ",\n");
+                        first = false;
+                        json.append("    {\"type\": \"").append(widget.getClass().getSimpleName())
+                                .append("\", \"x\": ").append(widget.x)
+                                .append(", \"y\": ").append(widget.y)
+                                .append(", \"width\": ").append(widget.getWidth())
+                                .append(", \"height\": ").append(widget.getHeight())
+                                .append(", \"message\": \"").append(escape(widget.getMessage().getString()))
+                                .append("\"}");
+                    }
+                    json.append("\n  ]\n}\n");
+                    File file = new File(path);
+                    File parent = file.getAbsoluteFile().getParentFile();
+                    if (!parent.isDirectory() && !parent.mkdirs()) {
+                        throw new IllegalStateException("cannot create " + parent);
+                    }
+                    Files.write(file.toPath(), json.toString().getBytes(StandardCharsets.UTF_8));
+                    return "";
+                });
+            }
         });
+    }
+
+    private static String escape(String text) {
+        StringBuilder out = new StringBuilder(text.length() + 8);
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            switch (c) {
+                case '"': out.append("\\\""); break;
+                case '\\': out.append("\\\\"); break;
+                case '\n': out.append("\\n"); break;
+                case '\r': out.append("\\r"); break;
+                case '\t': out.append("\\t"); break;
+                default:
+                    if (c < 0x20) {
+                        out.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        out.append(c);
+                    }
+            }
+        }
+        return out.toString();
     }
 
     private static <T> CompletableFuture<T> onClient(Callable<T> task) {
