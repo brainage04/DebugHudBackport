@@ -40,7 +40,7 @@ Entries and renderers use 1.16.1's data where 26.4's does not exist. [docs/FULL-
 
 ## Speedrun edition
 
-Built to be eligible for speedrun.com's legal-mods review. It is not on the legal-mods list (`legal-builds.csv`) unless that list says so; until then it is not allowed in leaderboard runs.
+Built to be eligible for speedrun.com's legal-mods review. It is not on the legal-mods list (`legal-builds.csv`) unless that list says so. Until then it is not allowed in leaderboard runs.
 
 - It needs only Fabric Loader. Speedrun rules ban Fabric API (rule A.8.2.c), so its few strings are built in instead of loaded from a language file.
 - It shows exactly the information vanilla 1.16.1's F3 screen shows, in the 26.4 layout, and only while F3 is open. There is no Debug Options screen, no `Always` mode and no configuration file.
