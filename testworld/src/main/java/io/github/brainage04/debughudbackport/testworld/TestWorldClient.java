@@ -24,6 +24,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class TestWorldClient implements ClientModInitializer {
+
+    private static final int FIRST_PRINTABLE_CHAR = 0x20;
     private static final String FULL_PACKAGE = "io.github.brainage04.debughudbackport.";
 
     @Override
@@ -285,7 +287,7 @@ public final class TestWorldClient implements ClientModInitializer {
                     out.append("\\t");
                     break;
                 default:
-                    if (c < 0x20) {
+                    if (c < FIRST_PRINTABLE_CHAR) {
                         out.append(String.format("\\u%04x", (int) c));
                     } else {
                         out.append(c);

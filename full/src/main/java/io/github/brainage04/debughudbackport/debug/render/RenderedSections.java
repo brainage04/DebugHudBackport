@@ -29,6 +29,8 @@ import org.jetbrains.annotations.Nullable;
  * visibility query can be used (another version), the sections come without paths.
  */
 final class RenderedSections {
+
+    private static final int SECTION_SHIFT = 4;
     private static final boolean SODIUM = FabricLoader.getInstance().isModLoaded("sodium");
 
     /** 1.16.1's worlds are 16 sections tall. */
@@ -304,11 +306,11 @@ final class RenderedSections {
             final int distance = minecraft.options.renderDistance;
             final List<Reached> reached = new ArrayList<>();
             final Long2ObjectOpenHashMap<Reached> byPosition = new Long2ObjectOpenHashMap<>();
-            for (int x = (camera.getX() >> 4) - distance;
-                    x <= (camera.getX() >> 4) + distance;
+            for (int x = (camera.getX() >> SECTION_SHIFT) - distance;
+                    x <= (camera.getX() >> SECTION_SHIFT) + distance;
                     x++) {
-                for (int z = (camera.getZ() >> 4) - distance;
-                        z <= (camera.getZ() >> 4) + distance;
+                for (int z = (camera.getZ() >> SECTION_SHIFT) - distance;
+                        z <= (camera.getZ() >> SECTION_SHIFT) + distance;
                         z++) {
                     for (int y = 0; y < SECTIONS_HIGH; y++) {
                         if (!(Boolean) isChunkVisible.invoke(manager, x, y, z)) {
@@ -381,7 +383,7 @@ final class RenderedSections {
                 throws ReflectiveOperationException {
             final Object data = getData.invoke(container);
             visitor.visit(
-                    new BlockPos(x << 4, y << 4, z << 4),
+                    new BlockPos(x << SECTION_SHIFT, y << SECTION_SHIFT, z << SECTION_SHIFT),
                     sourceDirection,
                     step,
                     !(Boolean) isEmpty.invoke(data),

@@ -18,6 +18,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 public final class DebugEntryPosition implements IDebugScreenEntry {
+
+    private static final int SECTION_SHIFT = 4;
     private final EnumInfoParity parity;
 
     public DebugEntryPosition(final EnumInfoParity parity) {
@@ -77,7 +79,7 @@ public final class DebugEntryPosition implements IDebugScreenEntry {
             displayer.addFactToGroup(DebugGroups.POSITION, "Chunk", fact -> {
                 fact.value(chunkPos.x)
                         .text(" ")
-                        .value(feetPos.getY() >> 4)
+                        .value(feetPos.getY() >> SECTION_SHIFT)
                         .text(" ")
                         .value(chunkPos.z);
                 if (this.parity == EnumInfoParity.MODERN) {

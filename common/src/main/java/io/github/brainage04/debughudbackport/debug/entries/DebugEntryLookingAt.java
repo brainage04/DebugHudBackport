@@ -30,6 +30,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 public abstract class DebugEntryLookingAt implements IDebugScreenEntry {
+
+    private static final int TRUE_COLOR = 0x00FF00;
+    private static final int FALSE_COLOR = 0xFF0000;
     private static final double RANGE = 20.0;
 
     private final boolean fluids;
@@ -91,9 +94,9 @@ public abstract class DebugEntryLookingAt implements IDebugScreenEntry {
             final String valueName = Util.getPropertyName((Property) entry.getKey(), value);
             displayer.addFactToGroup(group, entry.getKey().getName(), fact -> {
                 if (Boolean.TRUE.equals(value)) {
-                    fact.text(new TextComponent("true").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x00FF00))));
+                    fact.text(new TextComponent("true").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(TRUE_COLOR))));
                 } else if (Boolean.FALSE.equals(value)) {
-                    fact.text(new TextComponent("false").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xFF0000))));
+                    fact.text(new TextComponent("false").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(FALSE_COLOR))));
                 } else {
                     fact.value(valueName);
                 }

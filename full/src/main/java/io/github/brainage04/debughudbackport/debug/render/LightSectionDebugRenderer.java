@@ -18,6 +18,8 @@ import org.jetbrains.annotations.Nullable;
  * data, 1 light only, 2 empty.
  */
 final class LightSectionDebugRenderer implements IDebugRenderer {
+
+    private static final int SECTION_SIZE = 16;
     private static final Duration REFRESH_INTERVAL = Duration.ofMillis(500L);
     private static final int RADIUS = 10;
     private static final int LIGHT_AND_BLOCKS_COLOR = Argb.colorFromFloat(0.25F, 1.0F, 1.0F, 0.0F);
@@ -79,13 +81,13 @@ final class LightSectionDebugRenderer implements IDebugRenderer {
                 (x0, y0, z0, x1, y1, z1) ->
                         Gizmos.line(
                                 new Vec3(
-                                        (x0 + minSection.getX()) * 16,
-                                        (y0 + minSection.getY()) * 16,
-                                        (z0 + minSection.getZ()) * 16),
+                                        (x0 + minSection.getX()) * SECTION_SIZE,
+                                        (y0 + minSection.getY()) * SECTION_SIZE,
+                                        (z0 + minSection.getZ()) * SECTION_SIZE),
                                 new Vec3(
-                                        (x1 + minSection.getX()) * 16,
-                                        (y1 + minSection.getY()) * 16,
-                                        (z1 + minSection.getZ()) * 16),
+                                        (x1 + minSection.getX()) * SECTION_SIZE,
+                                        (y1 + minSection.getY()) * SECTION_SIZE,
+                                        (z1 + minSection.getZ()) * SECTION_SIZE),
                                 Argb.opaque(color)),
                 true);
     }

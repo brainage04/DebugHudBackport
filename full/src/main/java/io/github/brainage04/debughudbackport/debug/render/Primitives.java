@@ -5,6 +5,9 @@ import java.util.List;
 import net.minecraft.world.phys.Vec3;
 
 final class Primitives {
+
+    private static final int OPAQUE_ALPHA = 255;
+
     interface IEmitter {
         void emit(Primitives primitives);
     }
@@ -86,7 +89,7 @@ final class Primitives {
     final Group translucent = new Group(false);
 
     private Group group(final int color) {
-        return Argb.alpha(color) < 255 ? this.translucent : this.opaque;
+        return Argb.alpha(color) < OPAQUE_ALPHA ? this.translucent : this.opaque;
     }
 
     void addLine(final Vec3 start, final Vec3 end, final int color, final float width) {

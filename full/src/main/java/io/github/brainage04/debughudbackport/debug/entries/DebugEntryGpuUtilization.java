@@ -11,6 +11,10 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 
 public final class DebugEntryGpuUtilization implements IDebugScreenEntry {
+
+    private static final int OVERLOAD_COLOR = 0xFF0000;
+    private static final double FULL_UTILIZATION_PERCENT = 100.0;
+
     @Override
     public void display(
             final IDebugScreenDisplayer displayer,
@@ -22,13 +26,14 @@ public final class DebugEntryGpuUtilization implements IDebugScreenEntry {
                 DebugGroups.MISC,
                 "GPU Utilization",
                 fact -> {
-                    if (utilization > 100.0) {
+                    if (utilization > FULL_UTILIZATION_PERCENT) {
                         fact.text(
                                 new TextComponent("100%")
                                         .withStyle(
                                                 style ->
                                                         style.withColor(
-                                                                TextColor.fromRgb(0xFF0000))));
+                                                                TextColor.fromRgb(
+                                                                        OVERLOAD_COLOR))));
                     } else {
                         fact.value((int) Math.round(utilization)).text("%");
                     }

@@ -28,6 +28,20 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * position.
  */
 final class SupportBlockRenderer implements IDebugRenderer {
+
+    private static final double BIAS_SEED_OFFSET = 0.132453657;
+    private static final int PLAYER_HIGHLIGHT_COLOR = 0xFFFF0000;
+    private static final int ENTITY_HIGHLIGHT_COLOR = 0xFF00FF00;
+    private static final int EFFECT_HIGHLIGHT_COLOR = 0xFF00FFFF;
+    private static final double BIAS_STEPS_DOUBLE = 1000.0;
+    private static final double UPDATE_INTERVAL_NANOS = 1.0E8;
+    private static final double SEARCH_RADIUS = 16.0;
+    private static final double SUPPORT_HEIGHT_OFFSET = 0.02;
+    private static final double EFFECT_HEIGHT_OFFSET = 0.04;
+    private static final float SUPPORT_PROBE_DEPTH = 0.2F;
+    private static final double BIAS_SCALE = 0.02;
+    private static final int BIAS_STEPS = 1000;
+    private static final float STROKE_ALPHA = 0.4F;
     private double lastUpdateTime = Double.MIN_VALUE;
     private List<Entity> surroundEntities = Collections.emptyList();
 
@@ -40,20 +54,20 @@ final class SupportBlockRenderer implements IDebugRenderer {
             final float partialTicks) {
         final Minecraft minecraft = Minecraft.getInstance();
         final double time = Util.getNanos();
-        if (time - this.lastUpdateTime > 1.0E8) {
+        if (time - this.lastUpdateTime > UPDATE_INTERVAL_NANOS) {
             this.lastUpdateTime = time;
             final Entity cameraEntity = minecraft.getCameraEntity();
             this.surroundEntities =
                     cameraEntity.level.getEntities(
-                            cameraEntity, cameraEntity.getBoundingBox().inflate(16.0));
+                            cameraEntity, cameraEntity.getBoundingBox().inflate(SEARCH_RADIUS));
         }
         final Player player = minecraft.player;
         if (player != null) {
-            drawHighlights(player, () -> 0.0, 0xFFFF0000);
+            drawHighlights(player, () -> 0.0, PLAYER_HIGHLIGHT_COLOR);
         }
         for (Entity entity : this.surroundEntities) {
             if (entity != player && !entity.isInvisible()) {
-                drawHighlights(entity, () -> bias(entity), 0xFF00FF00);
+                drawHighlights(entity, () -> bias(entity), ENTITY_HIGHLIGHT_COLOR);
             }
         }
     }
@@ -66,10 +80,11 @@ final class SupportBlockRenderer implements IDebugRenderer {
         }
         final double bias = biasGetter.getAsDouble();
         final BlockPos supportingBlock = supporting.get();
-        highlightPosition(entity.level, supportingBlock, 0.02 + bias, color);
+        highlightPosition(entity.level, supportingBlock, SUPPORT_HEIGHT_OFFSET + bias, color);
         final BlockPos effect = onPosLegacy(entity, supportingBlock);
         if (!effect.equals(supportingBlock)) {
-            highlightPosition(entity.level, effect, 0.04 + bias, 0xFF00FFFF);
+            highlightPosition(
+                    entity.level, effect, EFFECT_HEIGHT_OFFSET + bias, EFFECT_HIGHLIGHT_COLOR);
         }
     }
 
@@ -122,11 +137,16 @@ final class SupportBlockRenderer implements IDebugRenderer {
                 || belowState.getBlock() instanceof FenceGateBlock) {
             return supporting;
         }
-        return new BlockPos(supporting.getX(), Mth.floor(entity.getY() - 0.2F), supporting.getZ());
+        return new BlockPos(
+                supporting.getX(),
+                Mth.floor(entity.getY() - SUPPORT_PROBE_DEPTH),
+                supporting.getZ());
     }
 
     private static double bias(final Entity entity) {
-        return 0.02 * (String.valueOf(entity.getId() + 0.132453657).hashCode() % 1000) / 1000.0;
+        return BIAS_SCALE
+                * (String.valueOf(entity.getId() + BIAS_SEED_OFFSET).hashCode() % BIAS_STEPS)
+                / BIAS_STEPS_DOUBLE;
     }
 
     private static void highlightPosition(
@@ -139,7 +159,7 @@ final class SupportBlockRenderer implements IDebugRenderer {
         final double toZ = fromZ + 1.0 + 4.0 * offset;
         Gizmos.cuboid(
                 new AABB(fromX, fromY, fromZ, toX, toY, toZ),
-                GizmoStyle.stroke(Argb.color(0.4F, color)));
+                GizmoStyle.stroke(Argb.color(STROKE_ALPHA, color)));
         final VoxelShape shape =
                 level.getBlockState(pos)
                         .getCollisionShape(level, pos, CollisionContext.empty())

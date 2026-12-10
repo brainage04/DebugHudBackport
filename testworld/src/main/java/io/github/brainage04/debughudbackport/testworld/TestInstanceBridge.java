@@ -50,6 +50,9 @@ import java.util.concurrent.TimeoutException;
  * agent.
  */
 public final class TestInstanceBridge {
+
+    private static final int SOCKET_TIMEOUT_MILLIS = 10_000;
+    private static final int SERVER_BACKLOG = 4;
     public static final String PORT_FILE = "test-instance-bridge.port";
     private static final long SERVER_TIMEOUT_SECONDS = 5;
     private static final long SCREENSHOT_TIMEOUT_SECONDS = 30;
@@ -95,7 +98,8 @@ public final class TestInstanceBridge {
     }
 
     private static void serve(final File gameDir, final IGame game) {
-        try (ServerSocket server = new ServerSocket(0, 4, InetAddress.getLoopbackAddress())) {
+        try (ServerSocket server =
+                new ServerSocket(0, SERVER_BACKLOG, InetAddress.getLoopbackAddress())) {
             final File portFile = new File(gameDir, PORT_FILE);
             Files.write(
                     portFile.toPath(),
@@ -114,7 +118,7 @@ public final class TestInstanceBridge {
     }
 
     private static void handle(final Socket socket, final IGame game) throws IOException {
-        socket.setSoTimeout(10_000);
+        socket.setSoTimeout(SOCKET_TIMEOUT_MILLIS);
         final BufferedReader in =
                 new BufferedReader(
                         new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));

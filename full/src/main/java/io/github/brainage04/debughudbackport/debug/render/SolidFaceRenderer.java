@@ -11,6 +11,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 final class SolidFaceRenderer implements IDebugRenderer {
+
+    private static final int SEARCH_RADIUS = 6;
     private static final int COLOR = 0x80FF0000;
 
     @Override
@@ -23,7 +25,9 @@ final class SolidFaceRenderer implements IDebugRenderer {
         final BlockGetter level = Minecraft.getInstance().player.level;
         final BlockPos playerPos = new BlockPos(camX, camY, camZ);
         for (BlockPos blockPos :
-                BlockPos.betweenClosed(playerPos.offset(-6, -6, -6), playerPos.offset(6, 6, 6))) {
+                BlockPos.betweenClosed(
+                        playerPos.offset(-SEARCH_RADIUS, -SEARCH_RADIUS, -SEARCH_RADIUS),
+                        playerPos.offset(SEARCH_RADIUS, SEARCH_RADIUS, SEARCH_RADIUS))) {
             final BlockState blockState = level.getBlockState(blockPos);
             if (!blockState.is(Blocks.AIR)) {
                 final VoxelShape shape = blockState.getShape(level, blockPos);

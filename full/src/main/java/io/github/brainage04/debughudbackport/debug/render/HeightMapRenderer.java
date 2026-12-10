@@ -22,6 +22,14 @@ import net.minecraft.world.phys.AABB;
  * #chunkReplaced}).
  */
 public final class HeightMapRenderer implements IDebugRenderer {
+
+    private static final float QUAD_MINIMUM = 0.25F;
+    private static final float QUAD_MAXIMUM = 0.75F;
+    private static final float STRONG_CHANNEL = 0.7F;
+    private static final float MEDIUM_CHANNEL = 0.5F;
+    private static final float WEAK_CHANNEL = 0.3F;
+    private static final int CHUNK_RADIUS = 2;
+    private static final int CHUNK_SIZE = 16;
     private static final float BOX_HEIGHT = 0.09375F;
     private static final Set<Heightmap.Types> CLIENT_ONLY_IN_26_4 =
             EnumSet.of(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES);
@@ -42,8 +50,8 @@ public final class HeightMapRenderer implements IDebugRenderer {
             final float partialTicks) {
         final Level level = Minecraft.getInstance().level;
         final BlockPos playerPos = new BlockPos(camX, 0.0, camZ);
-        for (int chunkX = -2; chunkX <= 2; chunkX++) {
-            for (int chunkZ = -2; chunkZ <= 2; chunkZ++) {
+        for (int chunkX = -CHUNK_RADIUS; chunkX <= CHUNK_RADIUS; chunkX++) {
+            for (int chunkZ = -CHUNK_RADIUS; chunkZ <= CHUNK_RADIUS; chunkZ++) {
                 final ChunkAccess chunk =
                         level.getChunk(playerPos.offset(chunkX * 16, 0, chunkZ * 16));
                 if (primedChunks.add(chunk)) {
@@ -59,20 +67,20 @@ public final class HeightMapRenderer implements IDebugRenderer {
                     final Heightmap.Types type = heightmapEntry.getKey();
                     final ChunkPos chunkPos = chunk.getPos();
                     final float[] color = color(type);
-                    for (int relativeX = 0; relativeX < 16; relativeX++) {
-                        for (int relativeZ = 0; relativeZ < 16; relativeZ++) {
+                    for (int relativeX = 0; relativeX < CHUNK_SIZE; relativeX++) {
+                        for (int relativeZ = 0; relativeZ < CHUNK_SIZE; relativeZ++) {
                             final int xx = chunkPos.x * 16 + relativeX;
                             final int zz = chunkPos.z * 16 + relativeZ;
                             final float height =
                                     level.getHeight(type, xx, zz) + type.ordinal() * BOX_HEIGHT;
                             Gizmos.cuboid(
                                     new AABB(
-                                            xx + 0.25F,
+                                            xx + QUAD_MINIMUM,
                                             height,
-                                            zz + 0.25F,
-                                            xx + 0.75F,
+                                            zz + QUAD_MINIMUM,
+                                            xx + QUAD_MAXIMUM,
                                             height + BOX_HEIGHT,
-                                            zz + 0.75F),
+                                            zz + QUAD_MAXIMUM),
                                     GizmoStyle.fill(
                                             Argb.colorFromFloat(
                                                     1.0F, color[0], color[1], color[2])));
@@ -90,14 +98,14 @@ public final class HeightMapRenderer implements IDebugRenderer {
             case OCEAN_FLOOR_WG:
                 return new float[] {1.0F, 0.0F, 1.0F};
             case WORLD_SURFACE:
-                return new float[] {0.0F, 0.7F, 0.0F};
+                return new float[] {0.0F, STRONG_CHANNEL, 0.0F};
             case OCEAN_FLOOR:
-                return new float[] {0.0F, 0.0F, 0.5F};
+                return new float[] {0.0F, 0.0F, MEDIUM_CHANNEL};
             case MOTION_BLOCKING:
-                return new float[] {0.0F, 0.3F, 0.3F};
+                return new float[] {0.0F, WEAK_CHANNEL, WEAK_CHANNEL};
             case MOTION_BLOCKING_NO_LEAVES:
             default:
-                return new float[] {0.0F, 0.5F, 0.5F};
+                return new float[] {0.0F, MEDIUM_CHANNEL, MEDIUM_CHANNEL};
         }
     }
 }

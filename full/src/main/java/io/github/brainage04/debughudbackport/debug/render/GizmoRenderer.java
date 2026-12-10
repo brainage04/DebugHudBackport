@@ -20,6 +20,10 @@ import org.lwjgl.opengl.GL11;
  * camera-facing billboards. Always-on-top gizmos are drawn last without the depth test.
  */
 public final class GizmoRenderer {
+
+    private static final float PARALLEL_EPSILON = 1.0E-9F;
+    private static final float ZERO_LENGTH_EPSILON = 1.0E-6F;
+
     /**
      * 26.4's line shader pulls lines 1/256 towards the camera so they win against faces they lie
      * on.
@@ -335,7 +339,7 @@ public final class GizmoRenderer {
             }
             if (startBehind || endBehind) {
                 final float denominator = endView.z() - startView.z();
-                if (Math.abs(denominator) < 1.0E-9F) {
+                if (Math.abs(denominator) < PARALLEL_EPSILON) {
                     return;
                 }
                 final float t =
@@ -420,7 +424,7 @@ public final class GizmoRenderer {
             final float dx = (x1 - x0) * this.screenWidth;
             final float dy = (y1 - y0) * this.screenHeight;
             final float length = (float) Math.sqrt(dx * dx + dy * dy);
-            if (length < 1.0E-6F) {
+            if (length < ZERO_LENGTH_EPSILON) {
                 return;
             }
             float offsetX = -dy / length * width / this.screenWidth;

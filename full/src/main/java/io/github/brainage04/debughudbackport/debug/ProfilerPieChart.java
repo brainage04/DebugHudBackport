@@ -27,6 +27,12 @@ import org.lwjgl.opengl.GL11;
  * in GUI coordinates so it follows the GUI scale, instead of 1.16.1's window-pixel pie.
  */
 public final class ProfilerPieChart {
+
+    private static final double PERCENT_SCALE = 100.0;
+    private static final float PIE_DEPTH_SQUASH = 0.5F;
+    private static final int OPAQUE_ALPHA = 255;
+    private static final int PERCENTAGE_RIGHT_MARGIN = 50;
+    private static final int SCISSOR_HEIGHT_INDEX = 3;
     private static final DecimalFormat PERCENTAGE_FORMAT =
             new DecimalFormat("##0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
     private static final int RADIUS = 105;
@@ -124,7 +130,11 @@ public final class ProfilerPieChart {
             font.drawShadow(poseStack, prefix + result.name, left, textY, color);
             final String percentage = PERCENTAGE_FORMAT.format(result.percentage) + "%";
             font.drawShadow(
-                    poseStack, percentage, right - 50 - font.width(percentage), textY, color);
+                    poseStack,
+                    percentage,
+                    right - PERCENTAGE_RIGHT_MARGIN - font.width(percentage),
+                    textY,
+                    color);
             final String global = PERCENTAGE_FORMAT.format(result.globalPercentage) + "%";
             font.drawShadow(poseStack, global, right - font.width(global), textY, color);
         }
@@ -152,15 +162,15 @@ public final class ProfilerPieChart {
             final int b = color & 0xFF;
 
             buffer.begin(GL11.GL_TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
-            buffer.vertex(pose, centerX, centerY, 0.0F).color(r, g, b, 255).endVertex();
+            buffer.vertex(pose, centerX, centerY, 0.0F).color(r, g, b, OPAQUE_ALPHA).endVertex();
             for (int j = steps; j >= 0; j--) {
                 final float angle = angle(startPercentage, slicePercentage, j, steps);
                 buffer.vertex(
                                 pose,
                                 centerX + Mth.sin(angle) * RADIUS,
-                                centerY + Mth.cos(angle) * RADIUS * 0.5F,
+                                centerY + Mth.cos(angle) * RADIUS * PIE_DEPTH_SQUASH,
                                 0.0F)
-                        .color(r, g, b, 255)
+                        .color(r, g, b, OPAQUE_ALPHA)
                         .endVertex();
             }
             tesselator.end();
@@ -175,16 +185,16 @@ public final class ProfilerPieChart {
                 final float y1 = Mth.cos(angle1) * RADIUS * 0.5F;
                 if ((y0 + y1) / 2.0F >= 0.0F) {
                     buffer.vertex(pose, x0, centerY + y0, 0.0F)
-                            .color(r / 2, g / 2, b / 2, 255)
+                            .color(r / 2, g / 2, b / 2, OPAQUE_ALPHA)
                             .endVertex();
                     buffer.vertex(pose, x0, centerY + y0 + PIE_CHART_THICKNESS, 0.0F)
-                            .color(r / 2, g / 2, b / 2, 255)
+                            .color(r / 2, g / 2, b / 2, OPAQUE_ALPHA)
                             .endVertex();
                     buffer.vertex(pose, x1, centerY + y1 + PIE_CHART_THICKNESS, 0.0F)
-                            .color(r / 2, g / 2, b / 2, 255)
+                            .color(r / 2, g / 2, b / 2, OPAQUE_ALPHA)
                             .endVertex();
                     buffer.vertex(pose, x1, centerY + y1, 0.0F)
-                            .color(r / 2, g / 2, b / 2, 255)
+                            .color(r / 2, g / 2, b / 2, OPAQUE_ALPHA)
                             .endVertex();
                 }
             }
@@ -211,7 +221,10 @@ public final class ProfilerPieChart {
             left = Math.max(left, SAVED_SCISSOR_BOX.get(0));
             bottom = Math.max(bottom, SAVED_SCISSOR_BOX.get(1));
             right = Math.min(right, SAVED_SCISSOR_BOX.get(0) + SAVED_SCISSOR_BOX.get(2));
-            top = Math.min(top, SAVED_SCISSOR_BOX.get(1) + SAVED_SCISSOR_BOX.get(3));
+            top =
+                    Math.min(
+                            top,
+                            SAVED_SCISSOR_BOX.get(1) + SAVED_SCISSOR_BOX.get(SCISSOR_HEIGHT_INDEX));
         } else {
             GL11.glEnable(GL11.GL_SCISSOR_TEST);
         }
@@ -225,7 +238,7 @@ public final class ProfilerPieChart {
                     SAVED_SCISSOR_BOX.get(0),
                     SAVED_SCISSOR_BOX.get(1),
                     SAVED_SCISSOR_BOX.get(2),
-                    SAVED_SCISSOR_BOX.get(3));
+                    SAVED_SCISSOR_BOX.get(SCISSOR_HEIGHT_INDEX));
         } else {
             GL11.glDisable(GL11.GL_SCISSOR_TEST);
         }
@@ -236,7 +249,10 @@ public final class ProfilerPieChart {
             final double slicePercentage,
             final int step,
             final int steps) {
-        return (float) ((startPercentage + slicePercentage * step / steps) * (Math.PI * 2) / 100.0);
+        return (float)
+                ((startPercentage + slicePercentage * step / steps)
+                        * (Math.PI * 2)
+                        / PERCENT_SCALE);
     }
 
     private static List<String> splitNodeName(

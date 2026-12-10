@@ -3,6 +3,8 @@ package io.github.brainage04.debughudbackport.debug;
 import org.jetbrains.annotations.Nullable;
 
 public final class DebugGroup {
+
+    private static final int RGB_MASK = 0xFFFFFF;
     private final String title;
     private final int accentColor;
     @Nullable
@@ -50,7 +52,7 @@ public final class DebugGroup {
         }
 
         public Builder withAccentColor(final int rgb) {
-            this.accentColor = rgb & 0xFFFFFF;
+            this.accentColor = rgb & RGB_MASK;
             return this;
         }
 

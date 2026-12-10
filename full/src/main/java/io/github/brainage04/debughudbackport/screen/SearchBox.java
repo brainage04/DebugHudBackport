@@ -8,6 +8,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 final class SearchBox extends EditBox {
+
+    private static final int UNFOCUSED_BORDER_COLOR = 0xFFA0A0A0;
+    private static final int BACKGROUND_COLOR = 0xFF000000;
+    private static final int HINT_COLOR = 0xFFFFFF;
     private static final int PADDING = 4;
     private final Font font;
     private final Component hint;
@@ -43,11 +47,17 @@ final class SearchBox extends EditBox {
                 this.y,
                 right,
                 this.y + this.height,
-                this.isFocused() ? 0xFFFFFFFF : 0xFFA0A0A0);
-        fill(poseStack, left + 1, this.y + 1, right - 1, this.y + this.height - 1, 0xFF000000);
+                this.isFocused() ? 0xFFFFFFFF : UNFOCUSED_BORDER_COLOR);
+        fill(
+                poseStack,
+                left + 1,
+                this.y + 1,
+                right - 1,
+                this.y + this.height - 1,
+                BACKGROUND_COLOR);
         final int textY = this.y + (this.height - 8) / 2;
         if (this.getValue().isEmpty() && !this.isFocused()) {
-            this.font.drawShadow(poseStack, this.hint, this.x, textY, 0xFFFFFF);
+            this.font.drawShadow(poseStack, this.hint, this.x, textY, HINT_COLOR);
         }
         // The unbordered renderer draws at this.y; shift it to the vertically centred text line.
         final int widgetY = this.y;

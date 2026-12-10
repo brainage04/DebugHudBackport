@@ -19,6 +19,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 final class ChunkDebugRenderer implements IDebugRenderer {
+
+    private static final double UPDATE_INTERVAL_NANOS = 3.0E9;
+    private static final float LABEL_SCALE = 2.4F;
+    private static final int SECTION_SIZE = 16;
+    private static final int SECTION_HALF = 8;
     private static final int RADIUS = 12;
 
     private double lastUpdateTime = Double.MIN_VALUE;
@@ -33,7 +38,7 @@ final class ChunkDebugRenderer implements IDebugRenderer {
             final float partialTicks) {
         final Minecraft minecraft = Minecraft.getInstance();
         final double time = Util.getNanos();
-        if (time - this.lastUpdateTime > 3.0E9) {
+        if (time - this.lastUpdateTime > UPDATE_INTERVAL_NANOS) {
             this.lastUpdateTime = time;
             final IntegratedServer server = minecraft.getSingleplayerServer();
             this.data = server != null ? new ChunkData(minecraft, server, camX, camZ) : null;
@@ -53,8 +58,11 @@ final class ChunkDebugRenderer implements IDebugRenderer {
             for (String part : value.split("\n")) {
                 Gizmos.billboardText(
                                 part,
-                                new Vec3(pos.x * 16 + 8, y + yOffset, pos.z * 16 + 8),
-                                TextStyle.whiteAndCentered().withScale(2.4F))
+                                new Vec3(
+                                        pos.x * SECTION_SIZE + SECTION_HALF,
+                                        y + yOffset,
+                                        pos.z * SECTION_SIZE + SECTION_HALF),
+                                TextStyle.whiteAndCentered().withScale(LABEL_SCALE))
                         .setAlwaysOnTop();
                 yOffset -= 2;
             }

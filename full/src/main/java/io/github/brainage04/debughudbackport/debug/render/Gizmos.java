@@ -11,6 +11,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class Gizmos {
+
+    private static final int RED_CORNER_TINT = 0xFFFF7777;
+    private static final int GREEN_CORNER_TINT = 0xFF77FF77;
+    private static final int BLUE_CORNER_TINT = 0xFF7777FF;
+    private static final float OPPOSITE_DIRECTION_EPSILON = 1.0E-6F;
+    private static final float DEFAULT_LINE_WIDTH = 3.0F;
+    private static final float DEFAULT_ARROW_WIDTH = 2.5F;
+    private static final int LAST_CORNER_INDEX = 3;
     private static final List<Gizmos> COLLECTED = new ArrayList<>();
 
     private final Primitives.IEmitter emitter;
@@ -39,7 +47,7 @@ public final class Gizmos {
     }
 
     public static Gizmos line(final Vec3 start, final Vec3 end, final int argb) {
-        return line(start, end, argb, 3.0F);
+        return line(start, end, argb, DEFAULT_LINE_WIDTH);
     }
 
     public static Gizmos line(final Vec3 start, final Vec3 end, final int argb, final float width) {
@@ -62,7 +70,7 @@ public final class Gizmos {
     public static Gizmos rect(
             final Vec3 cornerA, final Vec3 cornerB, final Direction face, final GizmoStyle style) {
         final Vec3[] corners = faceCorners(cornerA, cornerB, face);
-        return rect(corners[0], corners[1], corners[2], corners[3], style);
+        return rect(corners[0], corners[1], corners[2], corners[LAST_CORNER_INDEX], style);
     }
 
     public static Gizmos rect(
@@ -86,7 +94,7 @@ public final class Gizmos {
     }
 
     public static Gizmos arrow(final Vec3 start, final Vec3 end, final int argb) {
-        return arrow(start, end, argb, 2.5F);
+        return arrow(start, end, argb, DEFAULT_ARROW_WIDTH);
     }
 
     public static Gizmos arrow(
@@ -178,17 +186,17 @@ public final class Gizmos {
             primitives.addLine(
                     new Vec3(x0, y0, z0),
                     new Vec3(x1, y0, z0),
-                    coloredCorner ? Argb.multiply(color, 0xFFFF7777) : color,
+                    coloredCorner ? Argb.multiply(color, RED_CORNER_TINT) : color,
                     width);
             primitives.addLine(
                     new Vec3(x0, y0, z0),
                     new Vec3(x0, y1, z0),
-                    coloredCorner ? Argb.multiply(color, 0xFF77FF77) : color,
+                    coloredCorner ? Argb.multiply(color, GREEN_CORNER_TINT) : color,
                     width);
             primitives.addLine(
                     new Vec3(x0, y0, z0),
                     new Vec3(x0, y0, z1),
-                    coloredCorner ? Argb.multiply(color, 0xFF7777FF) : color,
+                    coloredCorner ? Argb.multiply(color, BLUE_CORNER_TINT) : color,
                     width);
             primitives.addLine(new Vec3(x1, y0, z0), new Vec3(x1, y1, z0), color, width);
             primitives.addLine(new Vec3(x1, y1, z0), new Vec3(x0, y1, z0), color, width);
@@ -252,7 +260,7 @@ public final class Gizmos {
 
     private static Quaternion rotationTo(final Vector3f from, final Vector3f to) {
         final float dot = from.dot(to);
-        if (dot < -1.0F + 1.0E-6F) {
+        if (dot < -1.0F + OPPOSITE_DIRECTION_EPSILON) {
             // Opposite directions: rotate half a turn around any perpendicular axis.
             return new Quaternion(0.0F, 1.0F, 0.0F, 0.0F);
         }

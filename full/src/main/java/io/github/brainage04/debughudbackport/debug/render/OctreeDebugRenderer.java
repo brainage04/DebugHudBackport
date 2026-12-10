@@ -13,6 +13,17 @@ import net.minecraft.world.phys.AABB;
  * 26.4's octree only holds sections with blocks, so empty (all-air) sections are left out here too.
  */
 final class OctreeDebugRenderer implements IDebugRenderer {
+
+    private static final float LABEL_SCALE = 4.8F;
+    private static final float FULLY_VISIBLE_ALPHA = 0.4F;
+    private static final float RED_MULTIPLIER = 0.3F;
+    private static final float GREEN_MULTIPLIER = 0.8F;
+    private static final float BLUE_MULTIPLIER = 0.5F;
+    private static final float COLOR_RANGE = 0.9F;
+    private static final float COLOR_MINIMUM = 0.1F;
+    private static final double DEPTH_DEFLATE_STEP = 0.1;
+    private static final int CLOSE_DISTANCE = 32;
+
     @Override
     public void emitGizmos(
             final double camX,
@@ -38,7 +49,7 @@ final class OctreeDebugRenderer implements IDebugRenderer {
                 (node, fullyVisible, depth, isClose) ->
                         renderNode(node, depth, fullyVisible, count, isClose),
                 frustum,
-                32);
+                CLOSE_DISTANCE);
     }
 
     static boolean hasBlocks(final BlockPos origin) {
@@ -68,20 +79,20 @@ final class OctreeDebugRenderer implements IDebugRenderer {
             Gizmos.billboardText(
                     String.valueOf(number),
                     aabb.getCenter(),
-                    TextStyle.forColorAndCentered(color).withScale(4.8F));
+                    TextStyle.forColorAndCentered(color).withScale(LABEL_SCALE));
         }
         final long colorNum = size + 5L;
         Gizmos.cuboid(
-                aabb.deflate(0.1 * depth),
+                aabb.deflate(DEPTH_DEFLATE_STEP * depth),
                 GizmoStyle.stroke(
                         Argb.colorFromFloat(
-                                fullyVisible ? 0.4F : 1.0F,
-                                component(colorNum, 0.3F),
-                                component(colorNum, 0.8F),
-                                component(colorNum, 0.5F))));
+                                fullyVisible ? FULLY_VISIBLE_ALPHA : 1.0F,
+                                component(colorNum, RED_MULTIPLIER),
+                                component(colorNum, GREEN_MULTIPLIER),
+                                component(colorNum, BLUE_MULTIPLIER))));
     }
 
     private static float component(final long size, final float multiplier) {
-        return Mth.frac(multiplier * (float) size) * 0.9F + 0.1F;
+        return Mth.frac(multiplier * (float) size) * COLOR_RANGE + COLOR_MINIMUM;
     }
 }

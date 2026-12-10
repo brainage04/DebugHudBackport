@@ -7,6 +7,8 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.gui.Font;
 
 public final class DebugColumn {
+
+    private static final int BOX_MAX_Y_INDEX = 3;
     private static final int MARGIN_TOP = 2;
     private static final int GROUP_SPACING = 9;
 
@@ -63,7 +65,7 @@ public final class DebugColumn {
 
     public boolean overlaps(final int x0, final int y0, final int x1, final int y1) {
         for (int[] box : this.boxes) {
-            if (box[0] < x1 && x0 < box[2] && box[1] < y1 && y0 < box[3]) {
+            if (box[0] < x1 && x0 < box[2] && box[1] < y1 && y0 < box[BOX_MAX_Y_INDEX]) {
                 return true;
             }
         }

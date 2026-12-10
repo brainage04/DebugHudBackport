@@ -15,6 +15,10 @@ import net.minecraft.world.level.chunk.ChunkStatus;
 import org.jetbrains.annotations.Nullable;
 
 public final class ChunkLoadStatusMap {
+
+    private static final int CENTER_COLOR = 0xFFFF0000;
+    private static final int OPAQUE_ALPHA_MASK = 0xFF000000;
+
     /**
      * 26.4 shows 16 chunks plus the full-chunk generation radius around the player; that radius is
      * 11 in both versions (1.16.1's {@code ChunkStatus.maxDistance()}).
@@ -61,7 +65,7 @@ public final class ChunkLoadStatusMap {
                 yCenter - centerWidth,
                 xCenter + centerWidth,
                 yCenter + centerWidth,
-                0xFFFF0000);
+                CENTER_COLOR);
         for (int x = 0; x < diameter; x++) {
             for (int z = 0; z < diameter; z++) {
                 final ChunkStatus status = statuses[x][z];
@@ -73,7 +77,7 @@ public final class ChunkLoadStatusMap {
                         yCellStart,
                         xCellStart + SIZE,
                         yCellStart + SIZE,
-                        LevelLoadingScreen.COLORS.getInt(status) | 0xFF000000);
+                        LevelLoadingScreen.COLORS.getInt(status) | OPAQUE_ALPHA_MASK);
             }
         }
     }

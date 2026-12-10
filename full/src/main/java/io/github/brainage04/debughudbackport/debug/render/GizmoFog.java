@@ -29,6 +29,16 @@ import net.minecraft.world.level.material.FluidState;
  * the one 1.16.1 computed for this frame.
  */
 final class GizmoFog {
+
+    private static final float OVERWORLD_FOG_END = 1024.0F;
+    private static final float FLUID_FOG_START = 8.0F;
+    private static final float QUARTER_FACTOR = 0.25F;
+    private static final float FOG_END_LIMIT = 96.0F;
+    private static final float NETHER_FOG_START = 10.0F;
+    private static final float SPECTATOR_LAVA_FOG_FACTOR = 0.5F;
+    private static final float LAVA_RESISTANT_FOG_END = 5.0F;
+    private static final float RAIN_FOG_LERP = 0.2F;
+    private static final int CANDIDATE_COUNT = 6;
     private static final float RAIN_FOG_START_OFFSET = -160.0F;
     private static final float RAIN_FOG_END_OFFSET = -256.0F;
     private static final float MIN_RAIN_FOG_SKY_LIGHT = 8.0F;
@@ -86,40 +96,40 @@ final class GizmoFog {
                 living == null ? null : living.getEffect(MobEffects.BLINDNESS);
         if (fluid.is(FluidTags.LAVA)) {
             if (entity.isSpectator()) {
-                start = -8.0F;
-                end = renderDistance * 0.5F;
+                start = -FLUID_FOG_START;
+                end = renderDistance * SPECTATOR_LAVA_FOG_FACTOR;
             } else if (living != null && living.hasEffect(MobEffects.FIRE_RESISTANCE)) {
                 start = 0.0F;
-                end = 5.0F;
+                end = LAVA_RESISTANT_FOG_END;
             } else {
-                start = 0.25F;
+                start = QUARTER_FACTOR;
                 end = 1.0F;
             }
         } else if (blindness != null) {
             final float distance =
                     Mth.lerp(Math.min(1.0F, blindness.getDuration() / 20.0F), renderDistance, 5.0F);
-            start = distance * 0.25F;
+            start = distance * QUARTER_FACTOR;
             end = distance;
         } else if (fluid.is(FluidTags.WATER)) {
-            start = -8.0F;
-            end = 96.0F;
+            start = -FLUID_FOG_START;
+            end = FOG_END_LIMIT;
             if (entity instanceof LocalPlayer) {
-                end *= Math.max(0.25F, ((LocalPlayer) entity).getWaterVision());
+                end *= Math.max(QUARTER_FACTOR, ((LocalPlayer) entity).getWaterVision());
             }
         } else {
             if (level != null && level.dimension() == Level.NETHER) {
-                start = 10.0F;
-                end = 96.0F;
+                start = NETHER_FOG_START;
+                end = FOG_END_LIMIT;
             } else {
                 start = 0.0F;
-                end = 1024.0F;
+                end = OVERWORLD_FOG_END;
             }
             final float rain = updateRainFogMultiplier(minecraft, level, camera, partialTicks);
             start += RAIN_FOG_START_OFFSET * rain;
-            end = Math.max(Math.min(96.0F, end), end + RAIN_FOG_END_OFFSET * rain);
+            end = Math.max(Math.min(FOG_END_LIMIT, end), end + RAIN_FOG_END_OFFSET * rain);
             if (minecraft.gui.getBossOverlay().shouldCreateWorldFog()) {
-                start = Math.min(start, 10.0F);
-                end = Math.min(end, 96.0F);
+                start = Math.min(start, NETHER_FOG_START);
+                end = Math.min(end, FOG_END_LIMIT);
             }
         }
 
@@ -153,7 +163,7 @@ final class GizmoFog {
                         1.0F);
         final float target =
                 level.getRainLevel(partialTicks) * skyLight * (rainsInBiome ? 1.0F : 0.5F);
-        rainFogMultiplier += (target - rainFogMultiplier) * deltaTicks * 0.2F;
+        rainFogMultiplier += (target - rainFogMultiplier) * deltaTicks * RAIN_FOG_LERP;
         return rainFogMultiplier;
     }
 
@@ -181,7 +191,7 @@ final class GizmoFog {
             final float cylindricalStart,
             final float sphericalEnd,
             final float cylindricalEnd) {
-        final float[] candidates = new float[6];
+        final float[] candidates = new float[CANDIDATE_COUNT];
         int count = 0;
         count =
                 addRampEdges(
@@ -227,11 +237,12 @@ final class GizmoFog {
 
     private static int addRampEdges(
             final float[] into,
-            final int count,
+            final int startCount,
             final float distanceStart,
             final float distanceEnd,
             final float rampStart,
             final float rampEnd) {
+        int count = startCount;
         if (distanceStart == distanceEnd) {
             return count;
         }

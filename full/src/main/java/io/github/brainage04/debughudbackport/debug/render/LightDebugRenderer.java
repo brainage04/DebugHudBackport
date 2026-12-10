@@ -10,6 +10,15 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 
 final class LightDebugRenderer implements IDebugRenderer {
+
+    private static final int LABEL_COLOR = 0xFFFF0000;
+    private static final float LABEL_SCALE = 4.8F;
+    private static final double QUARTER_BLOCK = 0.25;
+    private static final int SEARCH_RADIUS = 10;
+    private static final double HALF_BLOCK = 0.5;
+    private static final int SECTION_SIZE = 16;
+    private static final int MAX_LIGHT_LEVEL = 15;
+    private static final int SECTION_HALF = 8;
     private final boolean showBlockLight;
     private final boolean showSkyLight;
 
@@ -33,7 +42,8 @@ final class LightDebugRenderer implements IDebugRenderer {
         final LongSet sections = new LongOpenHashSet();
         for (BlockPos blockPos :
                 BlockPos.betweenClosed(
-                        playerPos.offset(-10, -10, -10), playerPos.offset(10, 10, 10))) {
+                        playerPos.offset(-SEARCH_RADIUS, -SEARCH_RADIUS, -SEARCH_RADIUS),
+                        playerPos.offset(SEARCH_RADIUS, SEARCH_RADIUS, SEARCH_RADIUS))) {
             final int skyBrightness = level.getBrightness(LightLayer.SKY, blockPos);
             final long sectionNode = SectionPos.blockToSection(blockPos.asLong());
             if (sections.add(sectionNode) && sectionStates) {
@@ -42,19 +52,19 @@ final class LightDebugRenderer implements IDebugRenderer {
                                 .getLightEngine()
                                 .getDebugData(LightLayer.SKY, SectionPos.of(sectionNode)),
                         new Vec3(
-                                SectionPos.x(sectionNode) * 16 + 8,
-                                SectionPos.y(sectionNode) * 16 + 8,
-                                SectionPos.z(sectionNode) * 16 + 8),
-                        TextStyle.forColorAndCentered(0xFFFF0000).withScale(4.8F));
+                                SectionPos.x(sectionNode) * SECTION_SIZE + SECTION_HALF,
+                                SectionPos.y(sectionNode) * SECTION_SIZE + SECTION_HALF,
+                                SectionPos.z(sectionNode) * SECTION_SIZE + SECTION_HALF),
+                        TextStyle.forColorAndCentered(LABEL_COLOR).withScale(LABEL_SCALE));
             }
-            if (skyBrightness != 15 && this.showSkyLight) {
+            if (skyBrightness != MAX_LIGHT_LEVEL && this.showSkyLight) {
                 final int color = Argb.srgbLerp(skyBrightness / 15.0F, 0xFF0000FF, 0xFF00FFFF);
                 Gizmos.billboardText(
                         String.valueOf(skyBrightness),
                         new Vec3(
-                                blockPos.getX() + 0.5,
-                                blockPos.getY() + 0.25,
-                                blockPos.getZ() + 0.5),
+                                blockPos.getX() + HALF_BLOCK,
+                                blockPos.getY() + QUARTER_BLOCK,
+                                blockPos.getZ() + HALF_BLOCK),
                         TextStyle.forColorAndCentered(color));
             }
             if (this.showBlockLight) {
@@ -65,9 +75,9 @@ final class LightDebugRenderer implements IDebugRenderer {
                     Gizmos.billboardText(
                             String.valueOf(blockBrightness),
                             new Vec3(
-                                    blockPos.getX() + 0.5,
-                                    blockPos.getY() + 0.5,
-                                    blockPos.getZ() + 0.5),
+                                    blockPos.getX() + HALF_BLOCK,
+                                    blockPos.getY() + HALF_BLOCK,
+                                    blockPos.getZ() + HALF_BLOCK),
                             TextStyle.forColorAndCentered(color));
                 }
             }

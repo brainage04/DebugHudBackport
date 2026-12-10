@@ -13,6 +13,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 public final class DebugEntryMemory implements IDebugScreenEntry {
+
+    private static final long BYTES_PER_KIBIBYTE = 1024L;
+    private static final long PERCENT = 100L;
     private final EnumInfoParity parity;
     private final AllocationRateCalculator allocationRateCalculator = new AllocationRateCalculator();
 
@@ -31,7 +34,7 @@ public final class DebugEntryMemory implements IDebugScreenEntry {
         final long free = Runtime.getRuntime().freeMemory();
         final long used = total - free;
         if (displayer.vanillaShows(EnumLine.MEMORY)) {
-            displayer.addFactToGroup(DebugGroups.MEMORY, "Used", fact -> fact.formattedValue("%2d", used * 100L / max)
+            displayer.addFactToGroup(DebugGroups.MEMORY, "Used", fact -> fact.formattedValue("%2d", used * PERCENT / max)
                     .text("% ")
                     .formattedValue("%03d", bytesToMebibytes(used))
                     .text("/")
@@ -45,7 +48,7 @@ public final class DebugEntryMemory implements IDebugScreenEntry {
                     .text("MiB/s"));
         }
         if (displayer.vanillaShows(EnumLine.ALLOCATED)) {
-            displayer.addFactToGroup(DebugGroups.MEMORY, "Allocated", fact -> fact.formattedValue("%2d", total * 100L / max)
+            displayer.addFactToGroup(DebugGroups.MEMORY, "Allocated", fact -> fact.formattedValue("%2d", total * PERCENT / max)
                     .text("% ")
                     .formattedValue("%03d", bytesToMebibytes(total))
                     .text("MiB"));
@@ -53,7 +56,7 @@ public final class DebugEntryMemory implements IDebugScreenEntry {
     }
 
     static long bytesToMebibytes(final long bytes) {
-        return bytes / 1024L / 1024L;
+        return bytes / BYTES_PER_KIBIBYTE / BYTES_PER_KIBIBYTE;
     }
 
     @Override

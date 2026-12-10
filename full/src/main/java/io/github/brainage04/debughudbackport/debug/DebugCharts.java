@@ -19,6 +19,21 @@ import net.minecraft.util.Mth;
  * tick method part is stacked on it.
  */
 public final class DebugCharts {
+
+    private static final double NANOS_PER_MILLI = 1_000_000.0;
+    private static final int LIMIT_LINE_COLOR = 0xFF00FFFF;
+    private static final int GREEN = 0xFF00FF00;
+    private static final int YELLOW = 0xFFFFFF00;
+    private static final int RED = 0xFFFF0000;
+    private static final float MILLIS_PER_SECOND = 1000.0F;
+    private static final double NANOS_PER_SECOND = 1.0E9;
+    private static final double YELLOW_TICK_FACTOR = 1.125;
+    private static final double RED_TICK_FACTOR = 1.25;
+    private static final double YELLOW_FRAME_MILLIS = 28.0;
+    private static final double RED_FRAME_MILLIS = 56.0;
+    private static final int MAX_FRAMERATE_LIMIT = 250;
+    private static final int SIXTY_FPS_LINE_OFFSET = 30;
+    private static final int TEXT_BACKGROUND_HEIGHT = 9;
     private static final int CHART_HEIGHT = 60;
 
     /** 26.4's sample storages and 1.16.1's frame timers both hold 240 samples. */
@@ -46,16 +61,16 @@ public final class DebugCharts {
             final int bottom) {
         render(poseStack, font, timer, left, width, bottom, false);
         shadedString(poseStack, font, "30 fps", left + 1, bottom - CHART_HEIGHT + 1);
-        shadedString(poseStack, font, "60 fps", left + 1, bottom - 30 + 1);
-        horizontalLine(poseStack, left, left + width - 1, bottom - 30, WHITE);
+        shadedString(poseStack, font, "60 fps", left + 1, bottom - SIXTY_FPS_LINE_OFFSET + 1);
+        horizontalLine(poseStack, left, left + width - 1, bottom - SIXTY_FPS_LINE_OFFSET, WHITE);
         final int framerateLimit = Minecraft.getInstance().options.framerateLimit;
-        if (framerateLimit > 0 && framerateLimit <= 250) {
+        if (framerateLimit > 0 && framerateLimit <= MAX_FRAMERATE_LIMIT) {
             horizontalLine(
                     poseStack,
                     left,
                     left + width - 1,
-                    bottom - sampleHeight(1.0E9 / framerateLimit, false) - 1,
-                    0xFF00FFFF);
+                    bottom - sampleHeight(NANOS_PER_SECOND / framerateLimit, false) - 1,
+                    LIMIT_LINE_COLOR);
         }
     }
 
@@ -70,7 +85,7 @@ public final class DebugCharts {
         shadedString(
                 poseStack,
                 font,
-                String.format(Locale.ROOT, "%.1f tps", 1000.0F / MS_PER_TICK),
+                String.format(Locale.ROOT, "%.1f tps", MILLIS_PER_SECOND / MS_PER_TICK),
                 left + 1,
                 bottom - CHART_HEIGHT + 1);
     }
@@ -141,12 +156,12 @@ public final class DebugCharts {
     }
 
     private static String displayString(final double nanos) {
-        return String.format(Locale.ROOT, "%d ms", (int) Math.round(nanos / 1_000_000.0));
+        return String.format(Locale.ROOT, "%d ms", (int) Math.round(nanos / NANOS_PER_MILLI));
     }
 
     private static int sampleHeight(final double nanos, final boolean ticks) {
         final double top = ticks ? MS_PER_TICK : FPS_CHART_TOP_MS;
-        return (int) Math.round(nanos / 1_000_000.0 * CHART_HEIGHT / top);
+        return (int) Math.round(nanos / NANOS_PER_MILLI * CHART_HEIGHT / top);
     }
 
     private static int sampleColor(final long nanos, final boolean ticks) {
@@ -155,23 +170,23 @@ public final class DebugCharts {
                 ? sampleColor(
                         ms,
                         MS_PER_TICK,
-                        0xFF00FF00,
-                        MS_PER_TICK * 1.125,
-                        0xFFFFFF00,
-                        MS_PER_TICK * 1.25,
-                        0xFFFF0000)
-                : sampleColor(ms, 0.0, 0xFF00FF00, 28.0, 0xFFFFFF00, 56.0, 0xFFFF0000);
+                        GREEN,
+                        MS_PER_TICK * YELLOW_TICK_FACTOR,
+                        YELLOW,
+                        MS_PER_TICK * RED_TICK_FACTOR,
+                        RED)
+                : sampleColor(ms, 0.0, GREEN, YELLOW_FRAME_MILLIS, YELLOW, RED_FRAME_MILLIS, RED);
     }
 
     private static int sampleColor(
-            final double sample,
+            final double rawSample,
             final double min,
             final int minColor,
             final double mid,
             final int midColor,
             final double max,
             final int maxColor) {
-        sample = Mth.clamp(sample, min, max);
+        final double sample = Mth.clamp(rawSample, min, max);
         return sample < mid
                 ? Argb.srgbLerp((float) ((sample - min) / (mid - min)), minColor, midColor)
                 : Argb.srgbLerp((float) ((sample - mid) / (max - mid)), midColor, maxColor);
@@ -183,7 +198,8 @@ public final class DebugCharts {
             final String text,
             final int x,
             final int y) {
-        GuiComponent.fill(poseStack, x, y, x + font.width(text) + 1, y + 9, BACKGROUND);
+        GuiComponent.fill(
+                poseStack, x, y, x + font.width(text) + 1, y + TEXT_BACKGROUND_HEIGHT, BACKGROUND);
         font.draw(poseStack, text, x + 1, y + 1, TEXT_COLOR);
     }
 

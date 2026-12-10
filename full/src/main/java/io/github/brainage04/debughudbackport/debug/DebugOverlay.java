@@ -57,7 +57,7 @@ public final class DebugOverlay {
         // render type tests depth (LEQUAL) whatever is set here, and the screen and the toasts
         // (drawn 800 nearer) leave depth behind, so clear it with writes on: the overlay is on top.
         RenderSystem.depthMask(true);
-        RenderSystem.clear(256, Minecraft.ON_OSX);
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         RenderSystem.enableDepthTest();
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
         RenderSystem.enableBlend();

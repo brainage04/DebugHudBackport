@@ -43,6 +43,20 @@ import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11;
 
 public final class DebugOptionsScreen extends Screen {
+
+    private static final int OPAQUE_BLACK = 0xFF000000;
+    private static final int SCROLLBAR_THUMB_COLOR = 0xFF808080;
+    private static final int SCROLLBAR_THUMB_HIGHLIGHT_COLOR = 0xFFC0C0C0;
+    private static final int ENABLED_TEXT_COLOR = 0xFFFFFF;
+    private static final int INACTIVE_TEXT_COLOR = 0xA0A0A0;
+    private static final float ALPHA_SCALE = 255.0F;
+    private static final float CENTER_FACTOR = 0.5F;
+    private static final int WIDGET_ROW_HEIGHT = 20;
+    private static final int ALPHA_SHIFT = 24;
+    private static final int SEARCH_WIDTH_DIVISOR = 3;
+    private static final int FOOTER_GAP_COUNT = 3;
+    private static final int LIST_PADDING = 4;
+    private static final int NAME_TEXT_TOP_OFFSET = 5;
     private static final int HEADER_HEIGHT = 61;
     private static final int FOOTER_HEIGHT = 33;
     private static final int FOOTER_HEIGHT_TWO_ROWS = 57;
@@ -107,7 +121,7 @@ public final class DebugOptionsScreen extends Screen {
                         this.font,
                         this.searchX,
                         this.headerTop,
-                        ROW_WIDTH / 3,
+                        ROW_WIDTH / SEARCH_WIDTH_DIVISOR,
                         TITLE_ROW_HEIGHT,
                         SEARCH);
         this.searchBox.setValue(previousSearch);
@@ -123,7 +137,11 @@ public final class DebugOptionsScreen extends Screen {
         int defaultWidth = this.profileButtonWidth(EnumDebugScreenProfile.DEFAULT);
         int performanceWidth = this.profileButtonWidth(EnumDebugScreenProfile.PERFORMANCE);
         int guiScaleWidth =
-                footerWidth - defaultWidth - performanceWidth - FOOTER_GAP * 3 - DONE_WIDTH;
+                footerWidth
+                        - defaultWidth
+                        - performanceWidth
+                        - FOOTER_GAP * FOOTER_GAP_COUNT
+                        - DONE_WIDTH;
         if (guiScaleWidth < GUI_SCALE_MIN_WIDTH) {
             // The caption gives way first, down to its floor, and scrolls whatever does not fit.
             final int shortfall = GUI_SCALE_MIN_WIDTH - guiScaleWidth;
@@ -137,7 +155,11 @@ public final class DebugOptionsScreen extends Screen {
             defaultWidth -= fromDefault;
             performanceWidth -= fromPerformance;
             guiScaleWidth =
-                    footerWidth - defaultWidth - performanceWidth - FOOTER_GAP * 3 - DONE_WIDTH;
+                    footerWidth
+                            - defaultWidth
+                            - performanceWidth
+                            - FOOTER_GAP * FOOTER_GAP_COUNT
+                            - DONE_WIDTH;
         }
         // The caption keeps its floor, so a language whose labels leave less than that takes a
         // second row:
@@ -181,7 +203,7 @@ public final class DebugOptionsScreen extends Screen {
                                 captionX,
                                 captionY,
                                 guiScaleWidth,
-                                20,
+                                WIDGET_ROW_HEIGHT,
                                 guiScaleMessage(),
                                 button ->
                                         DebugOptionsScreen.this.cycleGuiScale(
@@ -218,8 +240,9 @@ public final class DebugOptionsScreen extends Screen {
                                         this.y,
                                         this.height,
                                         this.getMessage(),
-                                        (this.active ? 0xFFFFFF : 0xA0A0A0)
-                                                | Mth.ceil(this.alpha * 255.0F) << 24);
+                                        (this.active ? ENABLED_TEXT_COLOR : INACTIVE_TEXT_COLOR)
+                                                | Mth.ceil(this.alpha * ALPHA_SCALE)
+                                                        << ALPHA_SHIFT);
                             }
 
                             @Override
@@ -238,7 +261,7 @@ public final class DebugOptionsScreen extends Screen {
                         footerLeft + footerWidth - DONE_WIDTH,
                         twoRows ? secondRowY : y,
                         DONE_WIDTH,
-                        20,
+                        WIDGET_ROW_HEIGHT,
                         CommonComponents.GUI_DONE,
                         button -> this.onClose()));
         this.setInitialFocus(this.searchBox);
@@ -259,7 +282,8 @@ public final class DebugOptionsScreen extends Screen {
         // width.
         final int columnWidth = contentWidth(ROW_WIDTH);
         final int columnLeft = this.width / 2 - ROW_WIDTH / 2 + 2;
-        this.headerTop = Math.round(0.5F * (Math.max(HEADER_HEIGHT, columnHeight) - columnHeight));
+        this.headerTop =
+                Math.round(CENTER_FACTOR * (Math.max(HEADER_HEIGHT, columnHeight) - columnHeight));
         final int titleRowWidth =
                 thirdOfRow + HEADER_SPACING + titleWidth + HEADER_SPACING + thirdOfRow;
         final int titleRowLeft = columnLeft + (columnWidth - titleRowWidth) / 2;
@@ -344,8 +368,8 @@ public final class DebugOptionsScreen extends Screen {
                 poseStack,
                 TITLE,
                 this.titleX,
-                this.headerTop + Math.round(0.5F * (TITLE_ROW_HEIGHT - LINE_HEIGHT)),
-                0xFFFFFF);
+                this.headerTop + Math.round(CENTER_FACTOR * (TITLE_ROW_HEIGHT - LINE_HEIGHT)),
+                ENABLED_TEXT_COLOR);
         this.searchBox.render(poseStack, mouseX, mouseY, partialTick);
         int lineY = this.headerTop + TITLE_ROW_HEIGHT + HEADER_SPACING;
         for (FormattedText line : this.warningLines) {
@@ -422,7 +446,7 @@ public final class DebugOptionsScreen extends Screen {
     }
 
     private static int contentWidth(final int rowWidth) {
-        return rowWidth - 4;
+        return rowWidth - LIST_PADDING;
     }
 
     private final class OptionList extends ContainerObjectSelectionList<AbstractOptionEntry> {
@@ -475,7 +499,7 @@ public final class DebugOptionsScreen extends Screen {
             this.renderList(
                     poseStack,
                     this.getRowLeft(),
-                    this.y0 + 4 - (int) this.getScrollAmount(),
+                    this.y0 + LIST_PADDING - (int) this.getScrollAmount(),
                     mouseX,
                     mouseY,
                     partialTick);
@@ -504,16 +528,21 @@ public final class DebugOptionsScreen extends Screen {
                                                 * (this.y1 - this.y0 - thumbHeight)
                                                 / maxScroll
                                         + this.y0);
-                GuiComponent.fill(poseStack, left, this.y0, right, this.y1, 0xFF000000);
+                GuiComponent.fill(poseStack, left, this.y0, right, this.y1, OPAQUE_BLACK);
                 GuiComponent.fill(
-                        poseStack, left, thumbTop, right, thumbTop + thumbHeight, 0xFF808080);
+                        poseStack,
+                        left,
+                        thumbTop,
+                        right,
+                        thumbTop + thumbHeight,
+                        SCROLLBAR_THUMB_COLOR);
                 GuiComponent.fill(
                         poseStack,
                         left,
                         thumbTop,
                         right - 1,
                         thumbTop + thumbHeight - 1,
-                        0xFFC0C0C0);
+                        SCROLLBAR_THUMB_HIGHLIGHT_COLOR);
             }
         }
 
@@ -588,13 +617,13 @@ public final class DebugOptionsScreen extends Screen {
             final int x = left + contentWidth(rowWidth) / 2 - width / 2;
             final int y = top + rowHeight / 2 - height / 2;
             if (this.hasKeyboardFocus()) {
-                GuiComponent.fill(poseStack, x + 1, y, x + width, y + height, 0xFF000000);
+                GuiComponent.fill(poseStack, x + 1, y, x + width, y + height, OPAQUE_BLACK);
                 GuiComponent.fill(poseStack, x, y, x + width, y + 1, 0xFFFFFFFF);
                 GuiComponent.fill(poseStack, x, y + height - 1, x + width, y + height, 0xFFFFFFFF);
                 GuiComponent.fill(poseStack, x, y, x + 1, y + height, 0xFFFFFFFF);
                 GuiComponent.fill(poseStack, x + width - 1, y, x + width, y + height, 0xFFFFFFFF);
             }
-            font.drawShadow(poseStack, this.label, x + PADDING, y + PADDING, 0xFFFFFF);
+            font.drawShadow(poseStack, this.label, x + PADDING, y + PADDING, ENABLED_TEXT_COLOR);
         }
 
         @Override
@@ -683,7 +712,7 @@ public final class DebugOptionsScreen extends Screen {
                     this.never,
                     status == EnumDebugScreenEntryStatus.NEVER,
                     "options.off",
-                    0xFFFFFF);
+                    ENABLED_TEXT_COLOR);
         }
 
         private void update(
@@ -712,8 +741,8 @@ public final class DebugOptionsScreen extends Screen {
                     poseStack,
                     this.name,
                     left,
-                    top + 5,
-                    this.allowed ? 0xFFFFFF : DISABLED_NAME_COLOR);
+                    top + NAME_TEXT_TOP_OFFSET,
+                    this.allowed ? ENABLED_TEXT_COLOR : DISABLED_NAME_COLOR);
             final int buttonsStartX = left + contentWidth(rowWidth) - BUTTON_WIDTH * 3;
             if (!this.allowed && hovered && mouseX < buttonsStartX) {
                 DebugOptionsScreen.this.pendingTooltip = NOT_ALLOWED_TOOLTIP;

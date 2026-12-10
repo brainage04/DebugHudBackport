@@ -7,6 +7,8 @@ import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.GLCapabilities;
 
 public final class GpuUtilization {
+
+    private static final double PERCENT_SCALE = 100.0;
     private static final int ROTATIONS = 3;
 
     private static int[] queries;
@@ -61,7 +63,7 @@ public final class GpuUtilization {
             for (long result : results) {
                 average += result;
             }
-            utilization = average / ROTATIONS * 100.0 / savedCpuDuration;
+            utilization = average / ROTATIONS * PERCENT_SCALE / savedCpuDuration;
         }
     }
 

@@ -6,6 +6,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
 final class Octree {
+
+    private static final int LEAF_NODE_SIZE = 32;
+    private static final int SECTION_SIZE = 16;
+    private static final int CHILD_COUNT = 8;
+    private static final int BOX_MAX_X = 3;
+    private static final int BOX_MAX_Y = 4;
+    private static final int BOX_MAX_Z = 5;
     private final Branch root;
     private final BlockPos cameraSectionCenter;
 
@@ -106,7 +113,7 @@ final class Octree {
     }
 
     private final class Branch implements INode {
-        private final INode[] nodes = new INode[8];
+        private final INode[] nodes = new INode[CHILD_COUNT];
         private final int[] box;
         private final int centerX;
         private final int centerY;
@@ -118,9 +125,9 @@ final class Octree {
 
         Branch(final int[] box) {
             this.box = box;
-            this.centerX = box[0] + (box[3] - box[0] + 1) / 2;
-            this.centerY = box[1] + (box[4] - box[1] + 1) / 2;
-            this.centerZ = box[2] + (box[5] - box[2] + 1) / 2;
+            this.centerX = box[0] + (box[BOX_MAX_X] - box[0] + 1) / 2;
+            this.centerY = box[1] + (box[BOX_MAX_Y] - box[1] + 1) / 2;
+            this.centerZ = box[2] + (box[BOX_MAX_Z] - box[2] + 1) / 2;
             final int cameraXDiff = Octree.this.cameraSectionCenter.getX() - this.centerX;
             final int cameraYDiff = Octree.this.cameraSectionCenter.getY() - this.centerY;
             final int cameraZDiff = Octree.this.cameraSectionCenter.getZ() - this.centerZ;
@@ -146,7 +153,7 @@ final class Octree {
             if (sectionZDiffNegative != this.cameraZDiffNegative) {
                 index += this.sorting.zShift;
             }
-            if (this.box[3] - this.box[0] + 1 == 32) {
+            if (this.box[BOX_MAX_X] - this.box[0] + 1 == LEAF_NODE_SIZE) {
                 final boolean alreadyExisted = this.nodes[index] != null;
                 this.nodes[index] = new Leaf(origin);
                 return !alreadyExisted;
@@ -170,9 +177,9 @@ final class Octree {
                 negativeX ? this.box[0] : this.centerX,
                 negativeY ? this.box[1] : this.centerY,
                 negativeZ ? this.box[2] : this.centerZ,
-                negativeX ? this.centerX - 1 : this.box[3],
-                negativeY ? this.centerY - 1 : this.box[4],
-                negativeZ ? this.centerZ - 1 : this.box[5]
+                negativeX ? this.centerX - 1 : this.box[BOX_MAX_X],
+                negativeY ? this.centerY - 1 : this.box[BOX_MAX_Y],
+                negativeZ ? this.centerZ - 1 : this.box[BOX_MAX_Z]
             };
         }
 
@@ -185,40 +192,41 @@ final class Octree {
                 final int closeDistance,
                 final boolean isClose) {
             boolean isVisible = skipFrustumCheck;
+            boolean childSkipFrustumCheck = skipFrustumCheck;
             if (!skipFrustumCheck) {
                 final int checkResult =
                         frustum.cubeInFrustum(
                                 this.box[0],
                                 this.box[1],
                                 this.box[2],
-                                this.box[3] + 1,
-                                this.box[4] + 1,
-                                this.box[5] + 1);
-                skipFrustumCheck = checkResult == DebugFrustum.INSIDE;
+                                this.box[BOX_MAX_X] + 1,
+                                this.box[BOX_MAX_Y] + 1,
+                                this.box[BOX_MAX_Z] + 1);
+                childSkipFrustumCheck = checkResult == DebugFrustum.INSIDE;
                 isVisible =
                         checkResult == DebugFrustum.INSIDE || checkResult == DebugFrustum.INTERSECT;
             }
             if (isVisible) {
-                isClose =
+                final boolean nodeIsClose =
                         isClose
                                 && Octree.this.isClose(
                                         this.box[0],
                                         this.box[1],
                                         this.box[2],
-                                        this.box[3],
-                                        this.box[4],
-                                        this.box[5],
+                                        this.box[BOX_MAX_X],
+                                        this.box[BOX_MAX_Y],
+                                        this.box[BOX_MAX_Z],
                                         closeDistance);
-                visitor.visit(this, skipFrustumCheck, depth, isClose);
+                visitor.visit(this, childSkipFrustumCheck, depth, nodeIsClose);
                 for (INode node : this.nodes) {
                     if (node != null) {
                         node.visitNodes(
                                 visitor,
-                                skipFrustumCheck,
+                                childSkipFrustumCheck,
                                 frustum,
                                 depth + 1,
                                 closeDistance,
-                                isClose);
+                                nodeIsClose);
                     }
                 }
             }
@@ -230,9 +238,9 @@ final class Octree {
                     this.box[0],
                     this.box[1],
                     this.box[2],
-                    this.box[3] + 1,
-                    this.box[4] + 1,
-                    this.box[5] + 1);
+                    this.box[BOX_MAX_X] + 1,
+                    this.box[BOX_MAX_Y] + 1,
+                    this.box[BOX_MAX_Z] + 1);
         }
     }
 
@@ -253,7 +261,7 @@ final class Octree {
                 final boolean isClose) {
             final AABB box = this.getAABB();
             if (skipFrustumCheck || frustum.isVisible(box)) {
-                isClose =
+                final boolean leafIsClose =
                         isClose
                                 && Octree.this.isClose(
                                         box.minX,
@@ -263,7 +271,7 @@ final class Octree {
                                         box.maxY,
                                         box.maxZ,
                                         closeDistance);
-                visitor.visit(this, skipFrustumCheck, depth, isClose);
+                visitor.visit(this, skipFrustumCheck, depth, leafIsClose);
             }
         }
 
@@ -273,9 +281,9 @@ final class Octree {
                     this.origin.getX(),
                     this.origin.getY(),
                     this.origin.getZ(),
-                    this.origin.getX() + 16,
-                    this.origin.getY() + 16,
-                    this.origin.getZ() + 16);
+                    this.origin.getX() + SECTION_SIZE,
+                    this.origin.getY() + SECTION_SIZE,
+                    this.origin.getZ() + SECTION_SIZE);
         }
     }
 }

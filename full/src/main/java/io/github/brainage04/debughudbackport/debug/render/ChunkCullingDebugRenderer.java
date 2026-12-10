@@ -13,6 +13,14 @@ import net.minecraft.world.phys.Vec3;
  * no paths.
  */
 final class ChunkCullingDebugRenderer implements IDebugRenderer {
+
+    private static final float FILL_ALPHA = 0.2F;
+    private static final float FILL_COLOR_CHANNEL = 0.9F;
+    private static final double SECTION_HALF_DOUBLE = 8.0;
+    private static final int MAX_CHANNEL = 255;
+    private static final double BOX_DEFLATE = 0.5;
+    private static final int SECTION_SIZE = 16;
+    private static final int SECTION_HALF = 8;
     private static final Direction[] DIRECTIONS = Direction.values();
 
     private final boolean sectionPath;
@@ -41,13 +49,19 @@ final class ChunkCullingDebugRenderer implements IDebugRenderer {
                         if (sourceDirection != null) {
                             Gizmos.line(
                                     new Vec3(
-                                            origin.getX() + 8.0,
-                                            origin.getY() + 8.0,
-                                            origin.getZ() + 8.0),
+                                            origin.getX() + SECTION_HALF_DOUBLE,
+                                            origin.getY() + SECTION_HALF_DOUBLE,
+                                            origin.getZ() + SECTION_HALF_DOUBLE),
                                     new Vec3(
-                                            origin.getX() + 8 - 16 * sourceDirection.getStepX(),
-                                            origin.getY() + 8 - 16 * sourceDirection.getStepY(),
-                                            origin.getZ() + 8 - 16 * sourceDirection.getStepZ()),
+                                            origin.getX()
+                                                    + SECTION_HALF
+                                                    - SECTION_SIZE * sourceDirection.getStepX(),
+                                            origin.getY()
+                                                    + SECTION_HALF
+                                                    - SECTION_SIZE * sourceDirection.getStepY(),
+                                            origin.getZ()
+                                                    + SECTION_HALF
+                                                    - SECTION_SIZE * sourceDirection.getStepZ()),
                                     Argb.opaque(color));
                         }
                     }
@@ -59,14 +73,26 @@ final class ChunkCullingDebugRenderer implements IDebugRenderer {
                                     hidden++;
                                     Gizmos.line(
                                             new Vec3(
-                                                    origin.getX() + 8 + 8 * direction1.getStepX(),
-                                                    origin.getY() + 8 + 8 * direction1.getStepY(),
-                                                    origin.getZ() + 8 + 8 * direction1.getStepZ()),
+                                                    origin.getX()
+                                                            + SECTION_HALF
+                                                            + SECTION_HALF * direction1.getStepX(),
+                                                    origin.getY()
+                                                            + SECTION_HALF
+                                                            + SECTION_HALF * direction1.getStepY(),
+                                                    origin.getZ()
+                                                            + SECTION_HALF
+                                                            + SECTION_HALF * direction1.getStepZ()),
                                             new Vec3(
-                                                    origin.getX() + 8 + 8 * direction2.getStepX(),
-                                                    origin.getY() + 8 + 8 * direction2.getStepY(),
-                                                    origin.getZ() + 8 + 8 * direction2.getStepZ()),
-                                            Argb.color(255, 255, 0, 0));
+                                                    origin.getX()
+                                                            + SECTION_HALF
+                                                            + SECTION_HALF * direction2.getStepX(),
+                                                    origin.getY()
+                                                            + SECTION_HALF
+                                                            + SECTION_HALF * direction2.getStepY(),
+                                                    origin.getZ()
+                                                            + SECTION_HALF
+                                                            + SECTION_HALF * direction2.getStepZ()),
+                                            Argb.color(MAX_CHANNEL, MAX_CHANNEL, 0, 0));
                                 }
                             }
                         }
@@ -80,8 +106,13 @@ final class ChunkCullingDebugRenderer implements IDebugRenderer {
                                             origin.getY() + 16,
                                             origin.getZ() + 16);
                             Gizmos.cuboid(
-                                    box.deflate(0.5),
-                                    GizmoStyle.fill(Argb.colorFromFloat(0.2F, 0.9F, 0.9F, 0.0F)));
+                                    box.deflate(BOX_DEFLATE),
+                                    GizmoStyle.fill(
+                                            Argb.colorFromFloat(
+                                                    FILL_ALPHA,
+                                                    FILL_COLOR_CHANNEL,
+                                                    FILL_COLOR_CHANNEL,
+                                                    0.0F)));
                         }
                     }
                 });

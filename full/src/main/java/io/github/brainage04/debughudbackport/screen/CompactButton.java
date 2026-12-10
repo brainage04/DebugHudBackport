@@ -12,6 +12,11 @@ import net.minecraft.util.Mth;
  * would crop the texture's bottom border; this draws its top and bottom halves instead.
  */
 final class CompactButton extends Button {
+
+    private static final float ALPHA_SCALE = 255.0F;
+    private static final int BUTTON_TEXTURE_WIDTH = 200;
+    private static final int ALPHA_SHIFT = 24;
+    private static final int TEXT_HEIGHT = 8;
     private static final int TEXTURE_HEIGHT = 20;
 
     CompactButton(
@@ -42,13 +47,20 @@ final class CompactButton extends Button {
         final int bottomHeight = this.height - topHeight;
         final int bottomV = v + TEXTURE_HEIGHT - bottomHeight;
         this.blit(poseStack, this.x, this.y, 0, v, halfWidth, topHeight);
-        this.blit(poseStack, this.x + halfWidth, this.y, 200 - halfWidth, v, halfWidth, topHeight);
+        this.blit(
+                poseStack,
+                this.x + halfWidth,
+                this.y,
+                BUTTON_TEXTURE_WIDTH - halfWidth,
+                v,
+                halfWidth,
+                topHeight);
         this.blit(poseStack, this.x, this.y + topHeight, 0, bottomV, halfWidth, bottomHeight);
         this.blit(
                 poseStack,
                 this.x + halfWidth,
                 this.y + topHeight,
-                200 - halfWidth,
+                BUTTON_TEXTURE_WIDTH - halfWidth,
                 bottomV,
                 halfWidth,
                 bottomHeight);
@@ -58,7 +70,7 @@ final class CompactButton extends Button {
                 minecraft.font,
                 this.getMessage(),
                 this.x + this.width / 2,
-                this.y + (this.height - 8) / 2,
-                color | Mth.ceil(this.alpha * 255.0F) << 24);
+                this.y + (this.height - TEXT_HEIGHT) / 2,
+                color | Mth.ceil(this.alpha * ALPHA_SCALE) << ALPHA_SHIFT);
     }
 }

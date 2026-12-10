@@ -10,6 +10,15 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 final class EntityHitboxDebugRenderer implements IDebugRenderer {
+
+    private static final int RIDING_COLOR = 0xFFFFFF00;
+    private static final int EYE_LINE_COLOR = 0xFFFF0000;
+    private static final int VIEW_VECTOR_COLOR = 0xFF0000FF;
+    private static final double RIDING_OFFSET = 0.0625;
+    private static final float EYE_LINE_HALF_THICKNESS = 0.01F;
+    private static final float DRAGON_PART_RED = 0.25F;
+    private static final double CULLING_INFLATE = 0.5;
+
     @Override
     public void emitGizmos(
             final double camX,
@@ -43,7 +52,7 @@ final class EntityHitboxDebugRenderer implements IDebugRenderer {
         if (entity.noCulling) {
             return true;
         }
-        AABB box = entity.getBoundingBoxForCulling().inflate(0.5);
+        AABB box = entity.getBoundingBoxForCulling().inflate(CULLING_INFLATE);
         if (box.hasNaN() || box.getSize() == 0.0) {
             box =
                     new AABB(
@@ -85,32 +94,32 @@ final class EntityHitboxDebugRenderer implements IDebugRenderer {
                             riding.y,
                             riding.z - width,
                             riding.x + width,
-                            riding.y + 0.0625,
+                            riding.y + RIDING_OFFSET,
                             riding.z + width),
-                    GizmoStyle.stroke(0xFFFFFF00));
+                    GizmoStyle.stroke(RIDING_COLOR));
         }
         if (entity instanceof LivingEntity) {
             final AABB bb = entity.getBoundingBox().move(offset);
             Gizmos.cuboid(
                     new AABB(
                             bb.minX,
-                            bb.minY + entity.getEyeHeight() - 0.01F,
+                            bb.minY + entity.getEyeHeight() - EYE_LINE_HALF_THICKNESS,
                             bb.minZ,
                             bb.maxX,
-                            bb.minY + entity.getEyeHeight() + 0.01F,
+                            bb.minY + entity.getEyeHeight() + EYE_LINE_HALF_THICKNESS,
                             bb.maxZ),
-                    GizmoStyle.stroke(0xFFFF0000));
+                    GizmoStyle.stroke(EYE_LINE_COLOR));
         }
         if (entity instanceof EnderDragon) {
             for (EnderDragonPart part : ((EnderDragon) entity).getSubEntities()) {
                 final Vec3 partOffset = position(part, partialTicks).subtract(part.position());
                 Gizmos.cuboid(
                         part.getBoundingBox().move(partOffset),
-                        GizmoStyle.stroke(Argb.colorFromFloat(1.0F, 0.25F, 1.0F, 0.0F)));
+                        GizmoStyle.stroke(Argb.colorFromFloat(1.0F, DRAGON_PART_RED, 1.0F, 0.0F)));
             }
         }
         final Vec3 eyePosition = currentPosition.add(0.0, entity.getEyeHeight(), 0.0);
         final Vec3 viewVector = entity.getViewVector(partialTicks);
-        Gizmos.arrow(eyePosition, eyePosition.add(viewVector.scale(2.0)), 0xFF0000FF);
+        Gizmos.arrow(eyePosition, eyePosition.add(viewVector.scale(2.0)), VIEW_VECTOR_COLOR);
     }
 }

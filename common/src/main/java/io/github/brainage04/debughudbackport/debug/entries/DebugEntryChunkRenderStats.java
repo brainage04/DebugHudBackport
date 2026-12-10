@@ -19,6 +19,8 @@ import net.minecraft.world.level.chunk.LevelChunk;
  * F3 shows with the mod. A string of another shape is shown as it is.
  */
 public final class DebugEntryChunkRenderStats implements IDebugScreenEntry {
+
+    private static final int SMART_CULL_GROUP = 3;
     /**
      * Vanilla's {@code C: rendered/total [(s) ]D: distance, pC: n, pU: n, aB: n}; the part from
      * {@code D:} on is missing from a replacement's string, and its tail reads {@code null}
@@ -54,7 +56,7 @@ public final class DebugEntryChunkRenderStats implements IDebugScreenEntry {
         }
         final String rendered = matcher.group(1);
         final String total = matcher.group(2);
-        final boolean smartCull = this.parity == EnumInfoParity.VANILLA && matcher.group(3) != null;
+        final boolean smartCull = this.parity == EnumInfoParity.VANILLA && matcher.group(SMART_CULL_GROUP) != null;
         displayer.addFactToGroup(DebugGroups.CHUNK_RENDERING, "Chunk Sections", fact -> {
             fact.value(Integer.parseInt(rendered)).text(" / ").value(Integer.parseInt(total));
             if (smartCull) {
