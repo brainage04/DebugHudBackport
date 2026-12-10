@@ -341,7 +341,8 @@ public final class TestWorldClient implements ClientModInitializer {
 
     private static void setStatus(final ResourceLocation id, final String status) throws Exception {
         final Object list = entryList();
-        final Class<?> statusClass = Class.forName(FULL_PACKAGE + "debug.EnumDebugScreenEntryStatus");
+        final Class<?> statusClass =
+                Class.forName(FULL_PACKAGE + "debug.EnumDebugScreenEntryStatus");
         final Object value =
                 statusClass.getMethod("bySerializedName", String.class).invoke(null, status);
         if (value == null) {
