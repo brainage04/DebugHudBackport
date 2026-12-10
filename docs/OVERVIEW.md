@@ -36,7 +36,7 @@ Where and when the overlay is drawn, as in 26.4:
 
 All 15 of 26.4's debug renderers are ported, drawn the way 26.4 draws them (lines a fixed number of pixels wide and faded into the fog like the terrain, translucent fills, camera-facing labels): `3d_crosshair`, `chunk_borders`, `entity_hitboxes`, `visualize_water_levels`, `visualize_heightmap`, `visualize_collision_boxes`, `visualize_solid_faces`, `visualize_block_light_levels`, `visualize_sky_light_levels`, `visualize_sky_light_sections`, `visualize_chunks_on_server`, `visualize_entity_supporting_blocks`, `chunk_section_paths`, `chunk_section_visibility` and `chunk_section_octree`.
 
-Entries and renderers use 1.16.1's data where 26.4's does not exist. [docs/FULL-EDITION.md](docs/FULL-EDITION.md) lists where they differ from 26.4.
+Entries and renderers use 1.16.1's data where 26.4's does not exist. [the full edition page](FULL-EDITION.md) lists where they differ from 26.4.
 
 ## Speedrun edition
 
@@ -49,7 +49,7 @@ Built to be eligible for speedrun.com's legal-mods review. It is not on the lega
 - The debug renderers are vanilla's: `F3 + B` hitboxes, `F3 + G` chunk borders and the 3D crosshair with F3 open look and behave as in 1.16.1.
 - It shows what vanilla's F3 shows with the same other mods installed, in boxes or in vanilla's text alike.
 
-See [docs/SPEEDRUN.md](docs/SPEEDRUN.md) for the details.
+See [the speedrun edition page](SPEEDRUN.md) for the details.
 
 ## Debug keys
 

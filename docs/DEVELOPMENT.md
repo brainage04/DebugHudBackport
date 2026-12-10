@@ -7,3 +7,14 @@ Minecraft 1.16.1 is obfuscated and has no NeoForge, so this repo applies only Mi
 Checkstyle runs on Java 25 (`build.gradle`), because Checkstyle 13 cannot run on the Java 8 toolchain the mod compiles with.
 
 The project layout, the test instances and the screenshot comparison with 26.4 are in [Project layout and test instances](PROJECT.md).
+
+## Releases
+
+Two remapped Fabric 1.16.1 edition jars ship from one repo, which the shared multi-loader release does not model:
+
+- `debughudbackport-<version>.jar` is the full edition and needs Fabric API
+- `debughudbackport-speedrun-<version>.jar` is the speedrun edition and needs only Fabric Loader
+
+The root `collectReleaseArtifacts` task copies only these two remapped jars to `build/libs`, and `build` runs it. Source jars and the `testworld` helper are never collected.
+
+To release, set `mod_version` in `gradle.properties`, push the commit, then push an annotated tag `vX.Y.Z`. The tag message becomes the GitHub release notes, and `release.yml` publishes both jars to GitHub only. Modrinth and CurseForge are uploaded by hand, because the shared publishing workflows call `mod-publishing` tasks that this project does not define. Upload each edition separately with Minecraft 1.16.1, loader Fabric and client-only metadata, and require Fabric API for the full edition only. The full edition's listing metadata is in `.modrinth/project.json`. The speedrun edition is not on the speedrun.com legal-mods list until that list says so.
