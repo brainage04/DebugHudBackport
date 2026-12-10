@@ -1,35 +1,35 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
-import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
-import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.InfoParity;
-import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
-import javax.annotation.Nullable;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-public final class DebugEntryVersion implements DebugScreenEntry {
-    private final InfoParity parity;
+public final class DebugEntryVersion implements IDebugScreenEntry {
+    private final EnumInfoParity parity;
 
-    public DebugEntryVersion(InfoParity parity) {
+    public DebugEntryVersion(final EnumInfoParity parity) {
         this.parity = parity;
     }
 
     @Override
     public void display(
-            DebugScreenDisplayer displayer,
-            @Nullable Level serverOrClientLevel,
-            @Nullable LevelChunk clientChunk,
-            @Nullable LevelChunk serverChunk) {
-        if (!displayer.vanillaShows(Line.VERSION)) {
+            final IDebugScreenDisplayer displayer,
+            @Nullable final Level serverOrClientLevel,
+            @Nullable final LevelChunk clientChunk,
+            @Nullable final LevelChunk serverChunk) {
+        if (!displayer.vanillaShows(EnumLine.VERSION)) {
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
+        final Minecraft minecraft = Minecraft.getInstance();
         String versionType = "";
-        if (parity == InfoParity.VANILLA
+        if (this.parity == EnumInfoParity.VANILLA
                 && !minecraft.showOnlyReducedInfo()
                 && !"release".equalsIgnoreCase(minecraft.getVersionType())) {
             versionType = "/" + minecraft.getVersionType();
@@ -45,7 +45,7 @@ public final class DebugEntryVersion implements DebugScreenEntry {
     }
 
     @Override
-    public boolean isAllowed(boolean reducedDebugInfo) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

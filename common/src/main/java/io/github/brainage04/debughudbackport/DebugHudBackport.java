@@ -11,7 +11,7 @@ public final class DebugHudBackport {
 
     private DebugHudBackport() {}
 
-    public static void setRenderer(DebugScreenRenderer newRenderer) {
+    public static void setRenderer(final DebugScreenRenderer newRenderer) {
         renderer = newRenderer;
     }
 

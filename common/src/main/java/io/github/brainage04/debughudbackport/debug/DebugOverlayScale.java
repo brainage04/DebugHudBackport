@@ -18,7 +18,7 @@ public final class DebugOverlayScale {
 
     private DebugOverlayScale() {}
 
-    public static void setSetting(IntSupplier newSetting) {
+    public static void setSetting(final IntSupplier newSetting) {
         setting = newSetting;
     }
 
@@ -26,9 +26,9 @@ public final class DebugOverlayScale {
         if (depth++ > 0) {
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
-        Window window = minecraft.getWindow();
-        int standardGuiScale = (int) window.getGuiScale();
+        final Minecraft minecraft = Minecraft.getInstance();
+        final Window window = minecraft.getWindow();
+        final int standardGuiScale = (int) window.getGuiScale();
         int newScale = setting.getAsInt();
         if (newScale == UNCHANGED) {
             newScale = standardGuiScale;
@@ -39,7 +39,7 @@ public final class DebugOverlayScale {
         }
         scaled = newScale < standardGuiScale && newScale > 0;
         if (scaled) {
-            float factor = (float) newScale / standardGuiScale;
+            final float factor = (float) newScale / standardGuiScale;
             RenderSystem.pushMatrix();
             RenderSystem.scalef(factor, factor, 1.0F);
             scale = newScale;

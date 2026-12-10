@@ -2,11 +2,11 @@ package io.github.brainage04.debughudbackport.debug.entries;
 
 import com.mojang.blaze3d.audio.Library;
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
-import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
-import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.InfoParity;
-import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
-import javax.annotation.Nullable;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.player.LocalPlayer;
@@ -16,35 +16,35 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class DebugEntryClientState {
     private DebugEntryClientState() {}
 
-    public static final class SoundMood implements DebugScreenEntry {
-        private final InfoParity parity;
+    public static final class SoundMood implements IDebugScreenEntry {
+        private final EnumInfoParity parity;
 
-        public SoundMood(InfoParity parity) {
+        public SoundMood(final EnumInfoParity parity) {
             this.parity = parity;
         }
 
         @Override
         public void display(
-                DebugScreenDisplayer displayer,
-                @Nullable Level serverOrClientLevel,
-                @Nullable LevelChunk clientChunk,
-                @Nullable LevelChunk serverChunk) {
+                final IDebugScreenDisplayer displayer,
+                @Nullable final Level serverOrClientLevel,
+                @Nullable final LevelChunk clientChunk,
+                @Nullable final LevelChunk serverChunk) {
             // One vanilla line, "Sounds: ... (Mood N%)", carries both facts.
-            if (!displayer.vanillaShows(Line.SOUNDS)) {
+            if (!displayer.vanillaShows(EnumLine.SOUNDS)) {
                 return;
             }
-            Minecraft minecraft = Minecraft.getInstance();
-            LocalPlayer player = minecraft.player;
+            final Minecraft minecraft = Minecraft.getInstance();
+            final LocalPlayer player = minecraft.player;
             if (player == null) {
                 return;
             }
-            Library library = minecraft.getSoundManager().soundEngine.library;
-            Library.ChannelPool staticChannels = library.staticChannels;
-            Library.ChannelPool streamingChannels = library.streamingChannels;
-            int staticUsed = staticChannels.getUsedCount();
-            int staticMax = staticChannels.getMaxCount();
-            int streamingUsed = streamingChannels.getUsedCount();
-            int streamingMax = streamingChannels.getMaxCount();
+            final Library library = minecraft.getSoundManager().soundEngine.library;
+            final Library.ChannelPool staticChannels = library.staticChannels;
+            final Library.ChannelPool streamingChannels = library.streamingChannels;
+            final int staticUsed = staticChannels.getUsedCount();
+            final int staticMax = staticChannels.getMaxCount();
+            final int streamingUsed = streamingChannels.getUsedCount();
+            final int streamingMax = streamingChannels.getMaxCount();
             displayer.addFactToGroup(DebugGroups.MISC, "Sounds", fact -> fact.value(staticUsed)
                     .text("/")
                     .value(staticMax)
@@ -53,8 +53,8 @@ public final class DebugEntryClientState {
                     .text("/")
                     .value(streamingMax)
                     .text(" streaming"));
-            float mood = player.getCurrentMood() * 100.0F;
-            if (parity == InfoParity.MODERN) {
+            final float mood = player.getCurrentMood() * 100.0F;
+            if (this.parity == EnumInfoParity.MODERN) {
                 displayer.addFactToGroup(DebugGroups.MISC, "Mood", fact -> fact.formattedValue("%.2f", mood).text("%"));
             } else {
                 displayer.addFactToGroup(DebugGroups.MISC, "Mood", fact -> fact.value(Math.round(mood)).text("%"));
@@ -62,30 +62,30 @@ public final class DebugEntryClientState {
         }
     }
 
-    public static final class PostEffects implements DebugScreenEntry {
+    public static final class PostEffects implements IDebugScreenEntry {
         private static final String POST_EFFECT_PREFIX = "shaders/post/";
         private static final String POST_EFFECT_SUFFIX = ".json";
 
         @Override
         public void display(
-                DebugScreenDisplayer displayer,
-                @Nullable Level serverOrClientLevel,
-                @Nullable LevelChunk clientChunk,
-                @Nullable LevelChunk serverChunk) {
-            if (!displayer.vanillaShows(Line.SHADER)) {
+                final IDebugScreenDisplayer displayer,
+                @Nullable final Level serverOrClientLevel,
+                @Nullable final LevelChunk clientChunk,
+                @Nullable final LevelChunk serverChunk) {
+            if (!displayer.vanillaShows(EnumLine.SHADER)) {
                 return;
             }
-            PostChain effect = Minecraft.getInstance().gameRenderer.currentEffect();
+            final PostChain effect = Minecraft.getInstance().gameRenderer.currentEffect();
             if (effect != null) {
-                String name = effectId(effect.getName());
+                final String name = effectId(effect.getName());
                 displayer.addFactToGroup(DebugGroups.MISC, "Post Effects", fact -> fact.value(name));
             }
         }
 
         /** 1.16.1 names a post chain by its file, {@code ns:shaders/post/<id>.json}; 26.4 shows {@code ns:<id>}. */
-        private static String effectId(String resourcePath) {
-            int colon = resourcePath.indexOf(':');
-            String namespace = colon < 0 ? "minecraft" : resourcePath.substring(0, colon);
+        private static String effectId(final String resourcePath) {
+            final int colon = resourcePath.indexOf(':');
+            final String namespace = colon < 0 ? "minecraft" : resourcePath.substring(0, colon);
             String path = colon < 0 ? resourcePath : resourcePath.substring(colon + 1);
             if (path.startsWith(POST_EFFECT_PREFIX)) {
                 path = path.substring(POST_EFFECT_PREFIX.length());

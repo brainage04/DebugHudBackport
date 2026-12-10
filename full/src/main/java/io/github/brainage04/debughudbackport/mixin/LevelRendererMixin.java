@@ -17,19 +17,35 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LevelRendererMixin {
     @Inject(method = "renderLevel", at = @At("HEAD"))
     private void debughudbackport$recordWorldPass(
-            PoseStack poseStack, float partialTick, long finishTime, boolean renderBlockOutline, Camera camera,
-            GameRenderer gameRenderer, LightTexture lightTexture, Matrix4f projection, CallbackInfo ci) {
+            final PoseStack poseStack,
+            final float partialTick,
+            final long finishTime,
+            final boolean renderBlockOutline,
+            final Camera camera,
+            final GameRenderer gameRenderer,
+            final LightTexture lightTexture,
+            final Matrix4f projection,
+            final CallbackInfo ci) {
         WorldPass.record(poseStack.last().pose(), camera);
     }
 
     @Inject(
             method = "renderLevel",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/debug/DebugRenderer;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;DDD)V"))
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/renderer/debug/DebugRenderer;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;DDD)V"))
     private void debughudbackport$renderDebugRenderers(
-            PoseStack poseStack, float partialTick, long finishTime, boolean renderBlockOutline, Camera camera,
-            GameRenderer gameRenderer, LightTexture lightTexture, Matrix4f projection, CallbackInfo ci) {
+            final PoseStack poseStack,
+            final float partialTick,
+            final long finishTime,
+            final boolean renderBlockOutline,
+            final Camera camera,
+            final GameRenderer gameRenderer,
+            final LightTexture lightTexture,
+            final Matrix4f projection,
+            final CallbackInfo ci) {
         DebugRenderers.render(poseStack.last().pose(), projection, partialTick);
     }
 }

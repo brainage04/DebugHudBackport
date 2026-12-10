@@ -1,15 +1,15 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
-import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
-import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.InfoParity;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.VanillaF3;
-import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.EnumMap;
 import java.util.Map;
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -29,91 +29,91 @@ import net.minecraft.world.level.lighting.LevelLightEngine;
 public final class DebugEntryWorld {
     private DebugEntryWorld() {}
 
-    public static final class Biome implements DebugScreenEntry {
-        private final InfoParity parity;
+    public static final class Biome implements IDebugScreenEntry {
+        private final EnumInfoParity parity;
 
-        public Biome(InfoParity parity) {
+        public Biome(final EnumInfoParity parity) {
             this.parity = parity;
         }
 
         @Override
         public void display(
-                DebugScreenDisplayer displayer,
-                @Nullable Level serverOrClientLevel,
-                @Nullable LevelChunk clientChunk,
-                @Nullable LevelChunk serverChunk) {
-            if (!displayer.vanillaShows(Line.BIOME)) {
+                final IDebugScreenDisplayer displayer,
+                @Nullable final Level serverOrClientLevel,
+                @Nullable final LevelChunk clientChunk,
+                @Nullable final LevelChunk serverChunk) {
+            if (!displayer.vanillaShows(EnumLine.BIOME)) {
                 return;
             }
-            Minecraft minecraft = Minecraft.getInstance();
-            Entity entity = minecraft.getCameraEntity();
-            ClientLevel level = minecraft.level;
+            final Minecraft minecraft = Minecraft.getInstance();
+            final Entity entity = minecraft.getCameraEntity();
+            final ClientLevel level = minecraft.level;
             if (entity == null || level == null) {
                 return;
             }
-            BlockPos feetPos = entity.blockPosition();
+            final BlockPos feetPos = entity.blockPosition();
             if (Level.isOutsideBuildHeight(feetPos)) {
                 return;
             }
-            if (parity == InfoParity.VANILLA && !VanillaF3.showsBlockLines(level, feetPos, clientChunk)) {
+            if (this.parity == EnumInfoParity.VANILLA && !VanillaF3.showsBlockLines(level, feetPos, clientChunk)) {
                 return;
             }
-            ResourceLocation biome = Registry.BIOME.getKey(level.getBiome(feetPos));
-            String name = biome == null ? "[unregistered]" : biome.toString();
+            final ResourceLocation biome = Registry.BIOME.getKey(level.getBiome(feetPos));
+            final String name = biome == null ? "[unregistered]" : biome.toString();
             displayer.addFactToGroup(DebugGroups.POSITION, "Biome", fact -> fact.value(name));
         }
     }
 
-    public static final class Light implements DebugScreenEntry {
-        private final InfoParity parity;
+    public static final class Light implements IDebugScreenEntry {
+        private final EnumInfoParity parity;
 
-        public Light(InfoParity parity) {
+        public Light(final EnumInfoParity parity) {
             this.parity = parity;
         }
 
         @Override
         public void display(
-                DebugScreenDisplayer displayer,
-                @Nullable Level serverOrClientLevel,
-                @Nullable LevelChunk clientChunk,
-                @Nullable LevelChunk serverChunk) {
-            Minecraft minecraft = Minecraft.getInstance();
-            Entity entity = minecraft.getCameraEntity();
-            ClientLevel level = minecraft.level;
+                final IDebugScreenDisplayer displayer,
+                @Nullable final Level serverOrClientLevel,
+                @Nullable final LevelChunk clientChunk,
+                @Nullable final LevelChunk serverChunk) {
+            final Minecraft minecraft = Minecraft.getInstance();
+            final Entity entity = minecraft.getCameraEntity();
+            final ClientLevel level = minecraft.level;
             if (entity == null || level == null) {
                 return;
             }
-            BlockPos feetPos = entity.blockPosition();
-            if (parity == InfoParity.VANILLA) {
+            final BlockPos feetPos = entity.blockPosition();
+            if (this.parity == EnumInfoParity.VANILLA) {
                 if (!level.hasChunkAt(feetPos)) {
-                    if (displayer.vanillaShows(Line.OUTSIDE_OF_WORLD)) {
+                    if (displayer.vanillaShows(EnumLine.OUTSIDE_OF_WORLD)) {
                         displayer.addToGroup(DebugGroups.MISC, "Outside of world...");
                     }
                     return;
                 }
                 if (clientChunk == null || clientChunk.isEmpty()) {
-                    if (displayer.vanillaShows(Line.WAITING_FOR_CHUNK)) {
+                    if (displayer.vanillaShows(EnumLine.WAITING_FOR_CHUNK)) {
                         displayer.addToGroup(DebugGroups.MISC, "Waiting for chunk...");
                     }
                     return;
                 }
             }
-            if (displayer.vanillaShows(Line.CLIENT_LIGHT)) {
-                int raw = level.getChunkSource().getLightEngine().getRawBrightness(feetPos, 0);
-                int sky = level.getBrightness(LightLayer.SKY, feetPos);
-                int block = level.getBrightness(LightLayer.BLOCK, feetPos);
-                displayer.addFactToGroup(DebugGroups.MISC, parity == InfoParity.MODERN ? "Light" : "Client Light", fact -> fact.value(raw)
+            if (displayer.vanillaShows(EnumLine.CLIENT_LIGHT)) {
+                final int raw = level.getChunkSource().getLightEngine().getRawBrightness(feetPos, 0);
+                final int sky = level.getBrightness(LightLayer.SKY, feetPos);
+                final int block = level.getBrightness(LightLayer.BLOCK, feetPos);
+                displayer.addFactToGroup(DebugGroups.MISC, this.parity == EnumInfoParity.MODERN ? "Light" : "Client Light", fact -> fact.value(raw)
                         .text(" (")
                         .value(sky)
                         .text(" sky, ")
                         .value(block)
                         .text(" block)"));
             }
-            if (parity == InfoParity.VANILLA && displayer.vanillaShows(Line.SERVER_LIGHT)) {
+            if (this.parity == EnumInfoParity.VANILLA && displayer.vanillaShows(EnumLine.SERVER_LIGHT)) {
                 if (serverChunk != null && serverOrClientLevel != null) {
-                    LevelLightEngine lightEngine = serverOrClientLevel.getChunkSource().getLightEngine();
-                    int serverSky = lightEngine.getLayerListener(LightLayer.SKY).getLightValue(feetPos);
-                    int serverBlock = lightEngine.getLayerListener(LightLayer.BLOCK).getLightValue(feetPos);
+                    final LevelLightEngine lightEngine = serverOrClientLevel.getChunkSource().getLightEngine();
+                    final int serverSky = lightEngine.getLayerListener(LightLayer.SKY).getLightValue(feetPos);
+                    final int serverBlock = lightEngine.getLayerListener(LightLayer.BLOCK).getLightValue(feetPos);
                     displayer.addFactToGroup(DebugGroups.MISC, "Server Light", fact -> fact.value(serverSky)
                             .text(" sky, ")
                             .value(serverBlock)
@@ -136,7 +136,7 @@ public final class DebugEntryWorld {
      * another ({@code SH}); a type on both is one fact here. With only one of the two lines in
      * vanilla's lists that fact shows the one value, named {@code (client)} or {@code (server)}.
      */
-    public static final class HeightmapInfo implements DebugScreenEntry {
+    public static final class HeightmapInfo implements IDebugScreenEntry {
         private static final Map<Heightmap.Types, String> NAMES = new EnumMap<>(Heightmap.Types.class);
 
         static {
@@ -148,20 +148,20 @@ public final class DebugEntryWorld {
             NAMES.put(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, "Motion (w/o Leaves)");
         }
 
-        private final InfoParity parity;
+        private final EnumInfoParity parity;
 
-        public HeightmapInfo(InfoParity parity) {
+        public HeightmapInfo(final EnumInfoParity parity) {
             this.parity = parity;
         }
 
         @Override
         public void display(
-                DebugScreenDisplayer displayer,
-                @Nullable Level serverOrClientLevel,
-                @Nullable LevelChunk clientChunk,
-                @Nullable LevelChunk serverChunk) {
-            Minecraft minecraft = Minecraft.getInstance();
-            Entity entity = minecraft.getCameraEntity();
+                final IDebugScreenDisplayer displayer,
+                @Nullable final Level serverOrClientLevel,
+                @Nullable final LevelChunk clientChunk,
+                @Nullable final LevelChunk serverChunk) {
+            final Minecraft minecraft = Minecraft.getInstance();
+            final Entity entity = minecraft.getCameraEntity();
             if (entity == null || clientChunk == null || minecraft.level == null) {
                 return;
             }
@@ -169,21 +169,21 @@ public final class DebugEntryWorld {
                 // Not received yet: 1.16.1's placeholder chunk has no heightmaps.
                 return;
             }
-            BlockPos feetPos = entity.blockPosition();
-            if (parity == InfoParity.VANILLA && !minecraft.level.hasChunkAt(feetPos)) {
+            final BlockPos feetPos = entity.blockPosition();
+            if (this.parity == EnumInfoParity.VANILLA && !minecraft.level.hasChunkAt(feetPos)) {
                 return;
             }
-            boolean clientLine = displayer.vanillaShows(Line.CLIENT_HEIGHTMAPS);
-            boolean serverLine = displayer.vanillaShows(Line.SERVER_HEIGHTMAPS);
+            final boolean clientLine = displayer.vanillaShows(EnumLine.CLIENT_HEIGHTMAPS);
+            final boolean serverLine = displayer.vanillaShows(EnumLine.SERVER_HEIGHTMAPS);
             for (Heightmap.Types type : Heightmap.Types.values()) {
                 // 1.16.1's full chunk creates the four heightmaps a full chunk has, but the client
                 // is sent only the two sendToClient ones (the others read -1), and the worldgen-only
                 // (WG) types are never created, so reading one would hit a missing heightmap.
-                boolean onClient = type.sendToClient() && clientLine;
-                boolean onServer = serverChunk != null && type.keepAfterWorldgen() && serverLine;
+                final boolean onClient = type.sendToClient() && clientLine;
+                final boolean onServer = serverChunk != null && type.keepAfterWorldgen() && serverLine;
                 // Vanilla's SH line prints ?? for every server heightmap while the server chunk is unknown.
-                boolean serverUnknown = parity == InfoParity.VANILLA && type.keepAfterWorldgen() && serverChunk == null && serverLine;
-                boolean oneLine = type.sendToClient() && type.keepAfterWorldgen() && clientLine != serverLine;
+                final boolean serverUnknown = this.parity == EnumInfoParity.VANILLA && type.keepAfterWorldgen() && serverChunk == null && serverLine;
+                final boolean oneLine = type.sendToClient() && type.keepAfterWorldgen() && clientLine != serverLine;
                 if (!onClient && !onServer) {
                     if (serverUnknown) {
                         displayer.addFactToGroup(DebugGroups.HEIGHTMAP, NAMES.get(type), fact -> {
@@ -195,8 +195,8 @@ public final class DebugEntryWorld {
                     }
                     continue;
                 }
-                int clientHeight = onClient ? clientChunk.getHeight(type, feetPos.getX(), feetPos.getZ()) : 0;
-                int serverHeight = onServer ? serverChunk.getHeight(type, feetPos.getX(), feetPos.getZ()) : 0;
+                final int clientHeight = onClient ? clientChunk.getHeight(type, feetPos.getX(), feetPos.getZ()) : 0;
+                final int serverHeight = onServer ? serverChunk.getHeight(type, feetPos.getX(), feetPos.getZ()) : 0;
                 displayer.addFactToGroup(DebugGroups.HEIGHTMAP, NAMES.get(type), fact -> {
                     if (serverUnknown) {
                         fact.value(clientHeight).text(" (client), ").value("??").text(" (server)");
@@ -219,33 +219,33 @@ public final class DebugEntryWorld {
     }
 
     /**
-     * {@link InfoParity#VANILLA} computes it in multiplayer too, from the client level and chunk,
+     * {@link EnumInfoParity#VANILLA} computes it in multiplayer too, from the client level and chunk,
      * and with no inhabited time or moon brightness until the integrated server's chunk has loaded,
      * as vanilla does.
      */
-    public static final class LocalDifficulty implements DebugScreenEntry {
-        private final InfoParity parity;
+    public static final class LocalDifficulty implements IDebugScreenEntry {
+        private final EnumInfoParity parity;
 
-        public LocalDifficulty(InfoParity parity) {
+        public LocalDifficulty(final EnumInfoParity parity) {
             this.parity = parity;
         }
 
         @Override
         public void display(
-                DebugScreenDisplayer displayer,
-                @Nullable Level serverOrClientLevel,
-                @Nullable LevelChunk clientChunk,
-                @Nullable LevelChunk serverChunk) {
-            if (!displayer.vanillaShows(Line.LOCAL_DIFFICULTY)) {
+                final IDebugScreenDisplayer displayer,
+                @Nullable final Level serverOrClientLevel,
+                @Nullable final LevelChunk clientChunk,
+                @Nullable final LevelChunk serverChunk) {
+            if (!displayer.vanillaShows(EnumLine.LOCAL_DIFFICULTY)) {
                 return;
             }
-            Minecraft minecraft = Minecraft.getInstance();
-            Entity entity = minecraft.getCameraEntity();
+            final Minecraft minecraft = Minecraft.getInstance();
+            final Entity entity = minecraft.getCameraEntity();
             if (entity == null || serverOrClientLevel == null || Level.isOutsideBuildHeight(entity.blockPosition())) {
                 return;
             }
-            DifficultyInstance difficulty;
-            if (parity == InfoParity.VANILLA) {
+            final DifficultyInstance difficulty;
+            if (this.parity == EnumInfoParity.VANILLA) {
                 if (minecraft.level == null || !VanillaF3.showsBlockLines(minecraft.level, entity.blockPosition(), clientChunk)) {
                     return;
                 }
@@ -258,7 +258,7 @@ public final class DebugEntryWorld {
                 if (serverChunk == null || !(serverOrClientLevel instanceof ServerLevel)) {
                     return;
                 }
-                ServerLevel level = (ServerLevel) serverOrClientLevel;
+                final ServerLevel level = (ServerLevel) serverOrClientLevel;
                 difficulty = new DifficultyInstance(
                         level.getDifficulty(), level.getDayTime(), serverChunk.getInhabitedTime(), level.getMoonBrightness());
             }
@@ -270,46 +270,46 @@ public final class DebugEntryWorld {
     }
 
     /**
-     * {@link InfoParity#VANILLA} shows the client's day only where vanilla's Local Difficulty line
+     * {@link EnumInfoParity#VANILLA} shows the client's day only where vanilla's Local Difficulty line
      * (which carries it) appears: in the build height, once the camera's chunk has arrived.
      */
-    public static final class DayCount implements DebugScreenEntry {
-        private final InfoParity parity;
+    public static final class DayCount implements IDebugScreenEntry {
+        private final EnumInfoParity parity;
 
-        public DayCount(InfoParity parity) {
+        public DayCount(final EnumInfoParity parity) {
             this.parity = parity;
         }
 
         @Override
         public void display(
-                DebugScreenDisplayer displayer,
-                @Nullable Level serverOrClientLevel,
-                @Nullable LevelChunk clientChunk,
-                @Nullable LevelChunk serverChunk) {
-            if (!displayer.vanillaShows(Line.LOCAL_DIFFICULTY)) {
+                final IDebugScreenDisplayer displayer,
+                @Nullable final Level serverOrClientLevel,
+                @Nullable final LevelChunk clientChunk,
+                @Nullable final LevelChunk serverChunk) {
+            if (!displayer.vanillaShows(EnumLine.LOCAL_DIFFICULTY)) {
                 return;
             }
-            if (parity == InfoParity.VANILLA) {
-                Minecraft minecraft = Minecraft.getInstance();
-                Entity entity = minecraft.getCameraEntity();
-                ClientLevel level = minecraft.level;
+            if (this.parity == EnumInfoParity.VANILLA) {
+                final Minecraft minecraft = Minecraft.getInstance();
+                final Entity entity = minecraft.getCameraEntity();
+                final ClientLevel level = minecraft.level;
                 if (entity == null
                         || level == null
                         || Level.isOutsideBuildHeight(entity.blockPosition())
                         || !VanillaF3.showsBlockLines(level, entity.blockPosition(), clientChunk)) {
                     return;
                 }
-                long day = level.getDayTime() / 24000L;
+                final long day = level.getDayTime() / 24000L;
                 displayer.addFactToGroup(DebugGroups.MISC, "Day", fact -> fact.value(day));
             } else if (serverOrClientLevel != null) {
-                long day = serverOrClientLevel.getDayTime() / 24000L;
+                final long day = serverOrClientLevel.getDayTime() / 24000L;
                 displayer.addFactToGroup(DebugGroups.MISC, "Day", fact -> fact.value(day));
             }
         }
     }
 
-    /** {@link InfoParity#VANILLA} shows vanilla's {@code SC: N/A} while the server has no spawn state yet. */
-    public static final class SpawnCounts implements DebugScreenEntry {
+    /** {@link EnumInfoParity#VANILLA} shows vanilla's {@code SC: N/A} while the server has no spawn state yet. */
+    public static final class SpawnCounts implements IDebugScreenEntry {
         private static final Map<MobCategory, String> NAMES = new EnumMap<>(MobCategory.class);
 
         static {
@@ -321,36 +321,36 @@ public final class DebugEntryWorld {
             NAMES.put(MobCategory.MISC, "Misc");
         }
 
-        private final InfoParity parity;
+        private final EnumInfoParity parity;
 
-        public SpawnCounts(InfoParity parity) {
+        public SpawnCounts(final EnumInfoParity parity) {
             this.parity = parity;
         }
 
         @Override
         public void display(
-                DebugScreenDisplayer displayer,
-                @Nullable Level serverOrClientLevel,
-                @Nullable LevelChunk clientChunk,
-                @Nullable LevelChunk serverChunk) {
-            if (!displayer.vanillaShows(Line.SPAWN_COUNTS)) {
+                final IDebugScreenDisplayer displayer,
+                @Nullable final Level serverOrClientLevel,
+                @Nullable final LevelChunk clientChunk,
+                @Nullable final LevelChunk serverChunk) {
+            if (!displayer.vanillaShows(EnumLine.SPAWN_COUNTS)) {
                 return;
             }
             if (Minecraft.getInstance().getCameraEntity() == null || !(serverOrClientLevel instanceof ServerLevel)) {
                 return;
             }
-            NaturalSpawner.SpawnState spawnState = ((ServerLevel) serverOrClientLevel).getChunkSource().getLastSpawnState();
+            final NaturalSpawner.SpawnState spawnState = ((ServerLevel) serverOrClientLevel).getChunkSource().getLastSpawnState();
             if (spawnState == null) {
-                if (parity == InfoParity.VANILLA) {
+                if (this.parity == EnumInfoParity.VANILLA) {
                     displayer.addFactToGroup(DebugGroups.SPAWN_COUNTS, "Chunks", fact -> fact.value("N/A"));
                 }
                 return;
             }
-            Object2IntMap<MobCategory> counts = spawnState.getMobCategoryCounts();
-            int chunkCount = spawnState.getSpawnableChunkCount();
+            final Object2IntMap<MobCategory> counts = spawnState.getMobCategoryCounts();
+            final int chunkCount = spawnState.getSpawnableChunkCount();
             displayer.addFactToGroup(DebugGroups.SPAWN_COUNTS, "Chunks", fact -> fact.value(chunkCount));
             for (MobCategory category : MobCategory.values()) {
-                int count = counts.getInt(category);
+                final int count = counts.getInt(category);
                 displayer.addFactToGroup(DebugGroups.SPAWN_COUNTS, NAMES.get(category), fact -> fact.value(count));
             }
         }

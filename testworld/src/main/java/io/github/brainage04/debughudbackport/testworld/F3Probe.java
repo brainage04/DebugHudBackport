@@ -37,15 +37,16 @@ public final class F3Probe {
 
     private F3Probe() {}
 
-    private static boolean flag(String flag) {
-        String value = System.getProperty("dhb.f3probe");
+    private static boolean flag(final String flag) {
+        final String value = System.getProperty("dhb.f3probe");
         return value != null && ("," + value + ",").contains("," + flag + ",");
     }
 
-    private static void remove(List<String> lines, Map<String, Predicate<String>> removals) {
+    private static void remove(
+            final List<String> lines, final Map<String, Predicate<String>> removals) {
         for (Map.Entry<String, Predicate<String>> removal : removals.entrySet()) {
             if (flag(removal.getKey())) {
-                Iterator<String> iterator = lines.iterator();
+                final Iterator<String> iterator = lines.iterator();
                 while (iterator.hasNext()) {
                     if (removal.getValue().test(iterator.next())) {
                         iterator.remove();
@@ -55,7 +56,7 @@ public final class F3Probe {
         }
     }
 
-    public static void changeGameList(List<String> lines) {
+    public static void changeGameList(final List<String> lines) {
         remove(lines, GAME_REMOVALS);
         if (flag("addXyz")) {
             lines.add("XYZ: probe");
@@ -65,7 +66,7 @@ public final class F3Probe {
         }
     }
 
-    public static void changeSystemList(List<String> lines) {
+    public static void changeSystemList(final List<String> lines) {
         remove(lines, SYSTEM_REMOVALS);
         if (flag("addCpu")) {
             lines.add("CPU: probe");
@@ -77,7 +78,7 @@ public final class F3Probe {
         inFrame = true;
     }
 
-    public static void drawn(float x, float y, String text) {
+    public static void drawn(final float x, final float y, final String text) {
         if (inFrame) {
             FRAME.append(String.format(Locale.ROOT, "%.1f\t%.1f\t%s%n", y, x, text));
         }

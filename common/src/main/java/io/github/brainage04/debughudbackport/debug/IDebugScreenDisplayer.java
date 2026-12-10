@@ -3,7 +3,7 @@ package io.github.brainage04.debughudbackport.debug;
 import java.util.Collection;
 import java.util.function.Consumer;
 
-public interface DebugScreenDisplayer {
+public interface IDebugScreenDisplayer {
     void addPriorityLine(String line);
 
     void addToGroup(DebugGroup group, Collection<String> lines);
@@ -12,7 +12,7 @@ public interface DebugScreenDisplayer {
 
     void addFactToGroup(DebugGroup group, String name, Consumer<DebugFact> builder);
 
-    default boolean vanillaShows(VanillaLines.Line line) {
+    default boolean vanillaShows(final VanillaLines.EnumLine line) {
         return true;
     }
 }

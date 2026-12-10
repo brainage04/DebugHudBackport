@@ -1,36 +1,36 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
-import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
-import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.InfoParity;
-import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.List;
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-public final class DebugEntryMemory implements DebugScreenEntry {
-    private final InfoParity parity;
+public final class DebugEntryMemory implements IDebugScreenEntry {
+    private final EnumInfoParity parity;
     private final AllocationRateCalculator allocationRateCalculator = new AllocationRateCalculator();
 
-    public DebugEntryMemory(InfoParity parity) {
+    public DebugEntryMemory(final EnumInfoParity parity) {
         this.parity = parity;
     }
 
     @Override
     public void display(
-            DebugScreenDisplayer displayer,
-            @Nullable Level serverOrClientLevel,
-            @Nullable LevelChunk clientChunk,
-            @Nullable LevelChunk serverChunk) {
-        long max = Runtime.getRuntime().maxMemory();
-        long total = Runtime.getRuntime().totalMemory();
-        long free = Runtime.getRuntime().freeMemory();
-        long used = total - free;
-        if (displayer.vanillaShows(Line.MEMORY)) {
+            final IDebugScreenDisplayer displayer,
+            @Nullable final Level serverOrClientLevel,
+            @Nullable final LevelChunk clientChunk,
+            @Nullable final LevelChunk serverChunk) {
+        final long max = Runtime.getRuntime().maxMemory();
+        final long total = Runtime.getRuntime().totalMemory();
+        final long free = Runtime.getRuntime().freeMemory();
+        final long used = total - free;
+        if (displayer.vanillaShows(EnumLine.MEMORY)) {
             displayer.addFactToGroup(DebugGroups.MEMORY, "Used", fact -> fact.formattedValue("%2d", used * 100L / max)
                     .text("% ")
                     .formattedValue("%03d", bytesToMebibytes(used))
@@ -38,13 +38,13 @@ public final class DebugEntryMemory implements DebugScreenEntry {
                     .formattedValue("%03d", bytesToMebibytes(max))
                     .text("MiB"));
         }
-        if (parity == InfoParity.MODERN) {
-            long allocationRate = allocationRateCalculator.bytesAllocatedPerSecond(used);
+        if (this.parity == EnumInfoParity.MODERN) {
+            final long allocationRate = this.allocationRateCalculator.bytesAllocatedPerSecond(used);
             displayer.addFactToGroup(DebugGroups.MEMORY, "Alloc rate", fact -> fact
                     .formattedValue("%03d", bytesToMebibytes(allocationRate))
                     .text("MiB/s"));
         }
-        if (displayer.vanillaShows(Line.ALLOCATED)) {
+        if (displayer.vanillaShows(EnumLine.ALLOCATED)) {
             displayer.addFactToGroup(DebugGroups.MEMORY, "Allocated", fact -> fact.formattedValue("%2d", total * 100L / max)
                     .text("% ")
                     .formattedValue("%03d", bytesToMebibytes(total))
@@ -52,12 +52,12 @@ public final class DebugEntryMemory implements DebugScreenEntry {
         }
     }
 
-    static long bytesToMebibytes(long bytes) {
+    static long bytesToMebibytes(final long bytes) {
         return bytes / 1024L / 1024L;
     }
 
     @Override
-    public boolean isAllowed(boolean reducedDebugInfo) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 
@@ -70,20 +70,20 @@ public final class DebugEntryMemory implements DebugScreenEntry {
         private long lastGcCounts = -1L;
         private long lastRate;
 
-        long bytesAllocatedPerSecond(long currentHeapUsage) {
-            long time = System.currentTimeMillis();
-            if (time - lastTime < UPDATE_INTERVAL_MS) {
-                return lastRate;
+        long bytesAllocatedPerSecond(final long currentHeapUsage) {
+            final long time = System.currentTimeMillis();
+            if (time - this.lastTime < UPDATE_INTERVAL_MS) {
+                return this.lastRate;
             }
-            long gcCounts = gcCounts();
-            if (lastTime != 0L && gcCounts == lastGcCounts) {
-                double multiplier = 1000.0 / (time - lastTime);
-                lastRate = Math.round((currentHeapUsage - lastHeapUsage) * multiplier);
+            final long gcCounts = gcCounts();
+            if (this.lastTime != 0L && gcCounts == this.lastGcCounts) {
+                final double multiplier = 1000.0 / (time - this.lastTime);
+                this.lastRate = Math.round((currentHeapUsage - this.lastHeapUsage) * multiplier);
             }
-            lastTime = time;
-            lastHeapUsage = currentHeapUsage;
-            lastGcCounts = gcCounts;
-            return lastRate;
+            this.lastTime = time;
+            this.lastHeapUsage = currentHeapUsage;
+            this.lastGcCounts = gcCounts;
+            return this.lastRate;
         }
 
         private static long gcCounts() {

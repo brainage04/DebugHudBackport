@@ -1,38 +1,38 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
-import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
-import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.InfoParity;
-import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
-import javax.annotation.Nullable;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Registry;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-public final class DebugEntryLookingAtEntity implements DebugScreenEntry {
-    private final InfoParity parity;
+public final class DebugEntryLookingAtEntity implements IDebugScreenEntry {
+    private final EnumInfoParity parity;
 
-    public DebugEntryLookingAtEntity(InfoParity parity) {
+    public DebugEntryLookingAtEntity(final EnumInfoParity parity) {
         this.parity = parity;
     }
 
     @Override
     public void display(
-            DebugScreenDisplayer displayer,
-            @Nullable Level serverOrClientLevel,
-            @Nullable LevelChunk clientChunk,
-            @Nullable LevelChunk serverChunk) {
-        if (!displayer.vanillaShows(Line.TARGETED_ENTITY)) {
+            final IDebugScreenDisplayer displayer,
+            @Nullable final Level serverOrClientLevel,
+            @Nullable final LevelChunk clientChunk,
+            @Nullable final LevelChunk serverChunk) {
+        if (!displayer.vanillaShows(EnumLine.TARGETED_ENTITY)) {
             return;
         }
-        Entity entity = Minecraft.getInstance().crosshairPickEntity;
+        final Entity entity = Minecraft.getInstance().crosshairPickEntity;
         if (entity == null) {
             return;
         }
-        if (parity == InfoParity.MODERN) {
+        if (this.parity == EnumInfoParity.MODERN) {
             displayer.addFactToGroup(DebugGroups.LOOKING_AT_ENTITY, "Coordinates", fact -> fact.formattedValue("%.2f", entity.getX())
                     .text(", ")
                     .formattedValue("%.2f", entity.getY())

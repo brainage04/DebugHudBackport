@@ -12,7 +12,7 @@ jobs:
   prepare:
     permissions:
       contents: write
-    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-release-prepare.yml@v3.0.1
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-release-prepare.yml@v3.8.3
     with:
       resolve_release_notes_with_gradle: false
       additional_artifact_pattern: 'debughudbackport-speedrun-[0-9]*.jar'
@@ -23,7 +23,7 @@ jobs:
     needs: prepare
     permissions:
       contents: write
-    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-publish-github.yml@v3.0.1
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-publish-github.yml@v3.8.3
     with:
       artifact_file: ${{ needs.prepare.outputs.artifact_file }}
       additional_artifact_file: ${{ needs.prepare.outputs.additional_artifact_file }}

@@ -11,13 +11,13 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 
 public final class DebugRenderers {
-    private static final List<DebugRenderer> RENDERERS = new ArrayList<>();
+    private static final List<IDebugRenderer> RENDERERS = new ArrayList<>();
     private static long lastEntriesVersion = -1;
 
     private DebugRenderers() {}
 
     private static void refreshRendererList() {
-        DebugScreenEntryList entries = DebugHudBackportClient.entries();
+        final DebugScreenEntryList entries = DebugHudBackportClient.entries();
         RENDERERS.clear();
         if (entries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_BORDERS)) {
             RENDERERS.add(new ChunkBorderRenderer());
@@ -37,8 +37,10 @@ public final class DebugRenderers {
         if (entries.isCurrentlyEnabled(DebugScreenEntries.VISUALIZE_ENTITY_SUPPORTING_BLOCKS)) {
             RENDERERS.add(new SupportBlockRenderer());
         }
-        boolean blockLight = entries.isCurrentlyEnabled(DebugScreenEntries.VISUALIZE_BLOCK_LIGHT_LEVELS);
-        boolean skyLight = entries.isCurrentlyEnabled(DebugScreenEntries.VISUALIZE_SKY_LIGHT_LEVELS);
+        final boolean blockLight =
+                entries.isCurrentlyEnabled(DebugScreenEntries.VISUALIZE_BLOCK_LIGHT_LEVELS);
+        final boolean skyLight =
+                entries.isCurrentlyEnabled(DebugScreenEntries.VISUALIZE_SKY_LIGHT_LEVELS);
         if (blockLight || skyLight) {
             RENDERERS.add(new LightDebugRenderer(blockLight, skyLight));
         }
@@ -54,15 +56,18 @@ public final class DebugRenderers {
         if (entries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES)) {
             RENDERERS.add(new EntityHitboxDebugRenderer());
         }
-        boolean sectionPaths = entries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_PATHS);
-        boolean sectionVisibility = entries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_VISIBILITY);
+        final boolean sectionPaths =
+                entries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_PATHS);
+        final boolean sectionVisibility =
+                entries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_VISIBILITY);
         if (sectionPaths || sectionVisibility) {
             RENDERERS.add(new ChunkCullingDebugRenderer(sectionPaths, sectionVisibility));
         }
     }
 
-    public static void render(Matrix4f modelView, Matrix4f projection, float partialTicks) {
-        long version = DebugHudBackportClient.entries().getCurrentlyEnabledVersion();
+    public static void render(
+            final Matrix4f modelView, final Matrix4f projection, final float partialTicks) {
+        final long version = DebugHudBackportClient.entries().getCurrentlyEnabledVersion();
         if (version != lastEntriesVersion) {
             lastEntriesVersion = version;
             refreshRendererList();
@@ -70,9 +75,10 @@ public final class DebugRenderers {
         if (RENDERERS.isEmpty()) {
             return;
         }
-        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        DebugFrustum frustum = new DebugFrustum(modelView, projection, camera.x, camera.y, camera.z);
-        for (DebugRenderer renderer : RENDERERS) {
+        final Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        final DebugFrustum frustum =
+                new DebugFrustum(modelView, projection, camera.x, camera.y, camera.z);
+        for (IDebugRenderer renderer : RENDERERS) {
             renderer.emitGizmos(camera.x, camera.y, camera.z, frustum, partialTicks);
         }
         GizmoRenderer.render(modelView, projection, camera, true);

@@ -3,14 +3,14 @@ package io.github.brainage04.debughudbackport.debug;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.gui.Font;
 
 public final class DebugColumn {
     private static final int MARGIN_TOP = 2;
     private static final int GROUP_SPACING = 9;
 
-    private final Side side;
+    private final EnumSide side;
     private List<DebugGroup> previousGroups = new ArrayList<>();
     private List<DebugGroup> currentGroups = new ArrayList<>();
     private int heightSoFar;
@@ -18,51 +18,51 @@ public final class DebugColumn {
     @Nullable
     private List<int[]> boxes;
 
-    public DebugColumn(Side side) {
+    public DebugColumn(final EnumSide side) {
         this.side = side;
     }
 
     public void clear() {
-        previousGroups = new ArrayList<>();
-        currentGroups = new ArrayList<>();
+        this.previousGroups = new ArrayList<>();
+        this.currentGroups = new ArrayList<>();
     }
 
     public void newFrame() {
-        previousGroups = currentGroups;
-        currentGroups = new ArrayList<>();
-        heightSoFar = MARGIN_TOP;
-        widest = 0;
+        this.previousGroups = this.currentGroups;
+        this.currentGroups = new ArrayList<>();
+        this.heightSoFar = MARGIN_TOP;
+        this.widest = 0;
     }
 
-    public boolean isFull(int maxHeight) {
-        return heightSoFar >= maxHeight;
+    public boolean isFull(final int maxHeight) {
+        return this.heightSoFar >= maxHeight;
     }
 
-    public void add(DebugGroupContents contents, @Nullable PoseStack poseStack, Font font, int scaledScreenWidth) {
-        int top = heightSoFar;
-        int height = poseStack == null
+    public void add(final DebugGroupContents contents, @Nullable final PoseStack poseStack, final Font font, final int scaledScreenWidth) {
+        final int top = this.heightSoFar;
+        final int height = poseStack == null
                 ? contents.height(font)
-                : contents.render(poseStack, heightSoFar, font, side, scaledScreenWidth);
-        int width = contents.width(font);
-        widest = Math.max(widest, width);
-        heightSoFar += height + GROUP_SPACING;
-        currentGroups.add(contents.group());
-        if (boxes != null) {
-            int left = side == Side.LEFT ? DebugGroupContents.MARGIN : scaledScreenWidth - DebugGroupContents.MARGIN - width;
-            boxes.add(new int[] {left - 1, top - 1, left + width + 1, top + height + 1});
+                : contents.render(poseStack, this.heightSoFar, font, this.side, scaledScreenWidth);
+        final int width = contents.width(font);
+        this.widest = Math.max(this.widest, width);
+        this.heightSoFar += height + GROUP_SPACING;
+        this.currentGroups.add(contents.group());
+        if (this.boxes != null) {
+            final int left = this.side == EnumSide.LEFT ? DebugGroupContents.MARGIN : scaledScreenWidth - DebugGroupContents.MARGIN - width;
+            this.boxes.add(new int[] {left - 1, top - 1, left + width + 1, top + height + 1});
         }
     }
 
-    public static DebugColumn measuring(DebugColumn source) {
-        DebugColumn column = new DebugColumn(source.side);
+    public static DebugColumn measuring(final DebugColumn source) {
+        final DebugColumn column = new DebugColumn(source.side);
         column.previousGroups = source.previousGroups;
         column.heightSoFar = MARGIN_TOP;
         column.boxes = new ArrayList<>();
         return column;
     }
 
-    public boolean overlaps(int x0, int y0, int x1, int y1) {
-        for (int[] box : boxes) {
+    public boolean overlaps(final int x0, final int y0, final int x1, final int y1) {
+        for (int[] box : this.boxes) {
             if (box[0] < x1 && x0 < box[2] && box[1] < y1 && y0 < box[3]) {
                 return true;
             }
@@ -71,22 +71,22 @@ public final class DebugColumn {
     }
 
     public int getBottom() {
-        return heightSoFar - GROUP_SPACING;
+        return this.heightSoFar - GROUP_SPACING;
     }
 
     public int getWidest() {
-        return widest;
+        return this.widest;
     }
 
     public List<DebugGroup> getPreviousGroups() {
-        return previousGroups;
+        return this.previousGroups;
     }
 
     public int getHeightSoFar() {
-        return heightSoFar;
+        return this.heightSoFar;
     }
 
-    public enum Side {
+    public enum EnumSide {
         LEFT,
         RIGHT
     }

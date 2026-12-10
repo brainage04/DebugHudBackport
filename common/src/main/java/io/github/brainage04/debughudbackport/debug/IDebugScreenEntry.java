@@ -1,12 +1,12 @@
 package io.github.brainage04.debughudbackport.debug;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-public interface DebugScreenEntry {
+public interface IDebugScreenEntry {
     void display(
-            DebugScreenDisplayer displayer,
+            IDebugScreenDisplayer displayer,
             @Nullable Level serverOrClientLevel,
             @Nullable LevelChunk clientChunk,
             @Nullable LevelChunk serverChunk);
@@ -15,7 +15,7 @@ public interface DebugScreenEntry {
         return !reducedDebugInfo;
     }
 
-    default DebugEntryCategory category() {
-        return DebugEntryCategory.SCREEN_TEXT;
+    default EnumDebugEntryCategory category() {
+        return EnumDebugEntryCategory.SCREEN_TEXT;
     }
 }

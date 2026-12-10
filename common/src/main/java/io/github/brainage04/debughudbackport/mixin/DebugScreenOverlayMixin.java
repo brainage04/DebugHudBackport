@@ -4,11 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.brainage04.debughudbackport.DebugHudBackport;
 import io.github.brainage04.debughudbackport.debug.DiscardingList;
 import io.github.brainage04.debughudbackport.debug.VanillaLines;
-import io.github.brainage04.debughudbackport.debug.VanillaOverlay;
+import io.github.brainage04.debughudbackport.debug.IVanillaOverlay;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.world.level.ChunkPos;
@@ -34,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * the real list that is kept, and nothing is drawn, whichever way a mod draws the list.
  */
 @Mixin(DebugScreenOverlay.class)
-public abstract class DebugScreenOverlayMixin implements VanillaOverlay {
+public abstract class DebugScreenOverlayMixin implements IVanillaOverlay {
     @Shadow
     @Nullable
     private ChunkPos lastPos;
@@ -93,104 +93,104 @@ public abstract class DebugScreenOverlayMixin implements VanillaOverlay {
     }
 
     @Override
-    public void debughudbackport$moveTo(@Nullable ChunkPos pos) {
-        if (!Objects.equals(lastPos, pos)) {
-            lastPos = pos;
-            clearChunkCache();
+    public void debughudbackport$moveTo(@Nullable final ChunkPos pos) {
+        if (!Objects.equals(this.lastPos, pos)) {
+            this.lastPos = pos;
+            this.clearChunkCache();
         }
     }
 
     @Override
     @Nullable
     public LevelChunk debughudbackport$clientChunk() {
-        return lastPos == null ? null : getClientChunk();
+        return this.lastPos == null ? null : this.getClientChunk();
     }
 
     @Override
     @Nullable
     public LevelChunk debughudbackport$serverChunk() {
-        return lastPos == null ? null : getServerChunk();
+        return this.lastPos == null ? null : this.getServerChunk();
     }
 
     @Override
     @Nullable
-    public VanillaLines.Result debughudbackport$vanillaLines(PoseStack poseStack) {
-        debughudbackport$gameList = null;
-        debughudbackport$systemList = null;
-        debughudbackport$capturing = true;
+    public VanillaLines.Result debughudbackport$vanillaLines(final PoseStack poseStack) {
+        this.debughudbackport$gameList = null;
+        this.debughudbackport$systemList = null;
+        this.debughudbackport$capturing = true;
         try {
-            drawGameInformation(poseStack);
-            drawSystemInformation(poseStack);
+            this.drawGameInformation(poseStack);
+            this.drawSystemInformation(poseStack);
         } finally {
-            debughudbackport$capturing = false;
+            this.debughudbackport$capturing = false;
         }
-        List<String> game = debughudbackport$gameList;
-        List<String> system = debughudbackport$systemList;
-        DiscardingList gameSwap = debughudbackport$gameSwap;
-        DiscardingList systemSwap = debughudbackport$systemSwap;
-        debughudbackport$gameList = null;
-        debughudbackport$systemList = null;
-        debughudbackport$gameSwap = null;
-        debughudbackport$systemSwap = null;
+        final List<String> game = this.debughudbackport$gameList;
+        final List<String> system = this.debughudbackport$systemList;
+        final DiscardingList gameSwap = this.debughudbackport$gameSwap;
+        final DiscardingList systemSwap = this.debughudbackport$systemSwap;
+        this.debughudbackport$gameList = null;
+        this.debughudbackport$systemList = null;
+        this.debughudbackport$gameSwap = null;
+        this.debughudbackport$systemSwap = null;
         if (game == null || system == null || gameSwap == null || systemSwap == null) {
             return null;
         }
         // Lines a mod appended after the list was stored come last, as they would on screen.
-        List<String> gameLines = new ArrayList<>(game);
+        final List<String> gameLines = new ArrayList<>(game);
         gameLines.addAll(gameSwap.added());
-        List<String> systemLines = new ArrayList<>(system);
+        final List<String> systemLines = new ArrayList<>(system);
         systemLines.addAll(systemSwap.added());
-        return VanillaLines.classify(minecraft, gameLines, systemLines, debughudbackport$targetBody(block, false), debughudbackport$targetBody(liquid, true));
+        return VanillaLines.classify(this.minecraft, gameLines, systemLines, this.debughudbackport$targetBody(this.block, false), this.debughudbackport$targetBody(this.liquid, true));
     }
 
     @Unique
-    private int debughudbackport$targetBody(@Nullable HitResult hit, boolean fluid) {
+    private int debughudbackport$targetBody(@Nullable final HitResult hit, final boolean fluid) {
         if (hit == null || hit.getType() != HitResult.Type.BLOCK) {
             return 0;
         }
-        BlockHitResult blockHit = (BlockHitResult) hit;
+        final BlockHitResult blockHit = (BlockHitResult) hit;
         if (fluid) {
-            FluidState state = minecraft.level.getFluidState(blockHit.getBlockPos());
-            return 1 + state.getValues().size() + minecraft.getConnection().getTags().getFluids().getMatchingTags(state.getType()).size();
+            final FluidState state = this.minecraft.level.getFluidState(blockHit.getBlockPos());
+            return 1 + state.getValues().size() + this.minecraft.getConnection().getTags().getFluids().getMatchingTags(state.getType()).size();
         }
-        BlockState state = minecraft.level.getBlockState(blockHit.getBlockPos());
-        return 1 + state.getValues().size() + minecraft.getConnection().getTags().getBlocks().getMatchingTags(state.getBlock()).size();
+        final BlockState state = this.minecraft.level.getBlockState(blockHit.getBlockPos());
+        return 1 + state.getValues().size() + this.minecraft.getConnection().getTags().getBlocks().getMatchingTags(state.getBlock()).size();
     }
 
     @ModifyVariable(method = "drawGameInformation", at = @At("STORE"), ordinal = 0)
-    private List<String> debughudbackport$takeGameList(List<String> list) {
-        if (!debughudbackport$capturing) {
+    private List<String> debughudbackport$takeGameList(final List<String> list) {
+        if (!this.debughudbackport$capturing) {
             return list;
         }
-        debughudbackport$gameList = list;
-        debughudbackport$gameSwap = new DiscardingList();
-        return debughudbackport$gameSwap;
+        this.debughudbackport$gameList = list;
+        this.debughudbackport$gameSwap = new DiscardingList();
+        return this.debughudbackport$gameSwap;
     }
 
     @ModifyVariable(method = "drawSystemInformation", at = @At("STORE"), ordinal = 0)
-    private List<String> debughudbackport$takeSystemList(List<String> list) {
-        if (!debughudbackport$capturing) {
+    private List<String> debughudbackport$takeSystemList(final List<String> list) {
+        if (!this.debughudbackport$capturing) {
             return list;
         }
-        debughudbackport$systemList = list;
-        debughudbackport$systemSwap = new DiscardingList();
-        return debughudbackport$systemSwap;
+        this.debughudbackport$systemList = list;
+        this.debughudbackport$systemSwap = new DiscardingList();
+        return this.debughudbackport$systemSwap;
     }
 
     @Inject(method = "drawGameInformation", at = @At("HEAD"), cancellable = true)
-    private void debughudbackport$renderGroups(PoseStack poseStack, CallbackInfo ci) {
-        if (debughudbackport$capturing) {
+    private void debughudbackport$renderGroups(final PoseStack poseStack, final CallbackInfo ci) {
+        if (this.debughudbackport$capturing) {
             return;
         }
-        debughudbackport$drewGroups = DebugHudBackport.renderer().render(poseStack, this);
-        if (debughudbackport$drewGroups) {
+        this.debughudbackport$drewGroups = DebugHudBackport.renderer().render(poseStack, this);
+        if (this.debughudbackport$drewGroups) {
             ci.cancel();
         }
     }
 
     @Inject(method = "drawSystemInformation", at = @At("HEAD"), cancellable = true)
-    private void debughudbackport$skipSystemInformation(PoseStack poseStack, CallbackInfo ci) {
-        if (!debughudbackport$capturing && debughudbackport$drewGroups) {
+    private void debughudbackport$skipSystemInformation(final PoseStack poseStack, final CallbackInfo ci) {
+        if (!this.debughudbackport$capturing && this.debughudbackport$drewGroups) {
             ci.cancel();
         }
     }

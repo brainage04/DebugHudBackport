@@ -1,14 +1,14 @@
 package io.github.brainage04.debughudbackport.debug;
 
 import java.util.List;
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.resources.ResourceLocation;
 
-public interface DebugEntrySelection {
+public interface IDebugEntrySelection {
     List<ResourceLocation> getCurrentlyEnabled();
 
     long getCurrentlyEnabledVersion();
 
     @Nullable
-    DebugScreenEntry getEntry(ResourceLocation id);
+    IDebugScreenEntry getEntry(ResourceLocation id);
 }

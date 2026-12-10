@@ -13,22 +13,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(DebugScreenOverlay.class)
 public abstract class DebugScreenOverlayProbeMixin {
     @Inject(method = "getGameInformation", at = @At("RETURN"))
-    private void debughudbackport$probeGame(CallbackInfoReturnable<List<String>> cir) {
+    private void debughudbackport$probeGame(final CallbackInfoReturnable<List<String>> cir) {
         F3Probe.changeGameList(cir.getReturnValue());
     }
 
     @Inject(method = "getSystemInformation", at = @At("RETURN"))
-    private void debughudbackport$probeSystem(CallbackInfoReturnable<List<String>> cir) {
+    private void debughudbackport$probeSystem(final CallbackInfoReturnable<List<String>> cir) {
         F3Probe.changeSystemList(cir.getReturnValue());
     }
 
     @Inject(method = "render", at = @At("HEAD"))
-    private void debughudbackport$frameStart(PoseStack poseStack, CallbackInfo ci) {
+    private void debughudbackport$frameStart(final PoseStack poseStack, final CallbackInfo ci) {
         F3Probe.beginFrame();
     }
 
     @Inject(method = "render", at = @At("RETURN"))
-    private void debughudbackport$frameEnd(PoseStack poseStack, CallbackInfo ci) {
+    private void debughudbackport$frameEnd(final PoseStack poseStack, final CallbackInfo ci) {
         F3Probe.endFrame();
     }
 }

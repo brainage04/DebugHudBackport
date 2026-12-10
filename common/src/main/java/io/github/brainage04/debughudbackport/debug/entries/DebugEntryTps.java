@@ -1,11 +1,11 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
-import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
-import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.InfoParity;
-import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
-import javax.annotation.Nullable;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.server.IntegratedServer;
@@ -13,39 +13,39 @@ import net.minecraft.network.Connection;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-public final class DebugEntryTps implements DebugScreenEntry {
+public final class DebugEntryTps implements IDebugScreenEntry {
     /** 1.16.1 has no tick rate manager; the target is always 20 TPS. */
     private static final String TARGET_MS_PER_TICK = "50.0";
 
-    private final InfoParity parity;
+    private final EnumInfoParity parity;
 
-    public DebugEntryTps(InfoParity parity) {
+    public DebugEntryTps(final EnumInfoParity parity) {
         this.parity = parity;
     }
 
     @Override
     public void display(
-            DebugScreenDisplayer displayer,
-            @Nullable Level serverOrClientLevel,
-            @Nullable LevelChunk clientChunk,
-            @Nullable LevelChunk serverChunk) {
+            final IDebugScreenDisplayer displayer,
+            @Nullable final Level serverOrClientLevel,
+            @Nullable final LevelChunk clientChunk,
+            @Nullable final LevelChunk serverChunk) {
         // One vanilla line, "Integrated server @ N ms ticks, N tx, N rx", carries both facts.
-        if (!displayer.vanillaShows(Line.SERVER)) {
+        if (!displayer.vanillaShows(EnumLine.SERVER)) {
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
-        IntegratedServer server = minecraft.getSingleplayerServer();
-        ClientPacketListener listener = minecraft.getConnection();
+        final Minecraft minecraft = Minecraft.getInstance();
+        final IntegratedServer server = minecraft.getSingleplayerServer();
+        final ClientPacketListener listener = minecraft.getConnection();
         if (listener == null || serverOrClientLevel == null || minecraft.player == null) {
             return;
         }
 
-        Connection connection = listener.getConnection();
-        float averageSentPackets = connection.getAverageSentPackets();
-        float averageReceivedPackets = connection.getAverageReceivedPackets();
-        String serverBrand = minecraft.player.getServerBrand();
+        final Connection connection = listener.getConnection();
+        final float averageSentPackets = connection.getAverageSentPackets();
+        final float averageReceivedPackets = connection.getAverageReceivedPackets();
+        final String serverBrand = minecraft.player.getServerBrand();
         displayer.addFactToGroup(DebugGroups.MISC, "Server", fact -> {
-            if (server != null && parity == InfoParity.MODERN) {
+            if (server != null && this.parity == EnumInfoParity.MODERN) {
                 fact.value("Integrated")
                         .text(" @ ")
                         .formattedValue("%.1f", server.getAverageTickTime())
@@ -69,7 +69,7 @@ public final class DebugEntryTps implements DebugScreenEntry {
     }
 
     @Override
-    public boolean isAllowed(boolean reducedDebugInfo) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

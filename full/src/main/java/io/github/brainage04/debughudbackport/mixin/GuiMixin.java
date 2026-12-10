@@ -15,21 +15,26 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Takes the debug overlay out of {@code Gui.render}: 26.4 draws it over the screen and the toasts,
  * world or not, so {@link MinecraftMixin} draws it there. The crosshair follows 26.4 too: no GUI
- * crosshair while the 3d_crosshair entry is shown (it is drawn in the world pass by
- * {@link GameRendererMixin}), otherwise the normal crosshair, even with F3 open.
+ * crosshair while the 3d_crosshair entry is shown (it is drawn in the world pass by {@link
+ * GameRendererMixin}), otherwise the normal crosshair, even with F3 open.
  */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
     @Redirect(
             method = "render",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;render(Lcom/mojang/blaze3d/vertex/PoseStack;)V"))
-    private void debughudbackport$skipVanillaOverlay(DebugScreenOverlay overlay, PoseStack poseStack) {}
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/gui/components/DebugScreenOverlay;render(Lcom/mojang/blaze3d/vertex/PoseStack;)V"))
+    private void debughudbackport$skipVanillaOverlay(
+            final DebugScreenOverlay overlay, final PoseStack poseStack) {}
 
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
-    private void debughudbackport$hideCrosshairFor3dCrosshair(PoseStack poseStack, CallbackInfo ci) {
-        if (DebugHudBackportClient.entries().isCurrentlyEnabled(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR)) {
+    private void debughudbackport$hideCrosshairFor3dCrosshair(
+            final PoseStack poseStack, final CallbackInfo ci) {
+        if (DebugHudBackportClient.entries()
+                .isCurrentlyEnabled(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR)) {
             ci.cancel();
         }
     }
@@ -44,7 +49,7 @@ public abstract class GuiMixin {
             method = "renderCrosshair",
             at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;renderDebug:Z"),
             require = 0)
-    private boolean debughudbackport$neverVanilla3dCrosshair(Options options) {
+    private boolean debughudbackport$neverVanilla3dCrosshair(final Options options) {
         return false;
     }
 }

@@ -1,40 +1,40 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
 import com.mojang.blaze3d.platform.Monitor;
-import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
-import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.InfoParity;
-import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
 import java.util.Locale;
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Option;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-public final class DebugEntryFps implements DebugScreenEntry {
-    private final InfoParity parity;
+public final class DebugEntryFps implements IDebugScreenEntry {
+    private final EnumInfoParity parity;
 
-    public DebugEntryFps(InfoParity parity) {
+    public DebugEntryFps(final EnumInfoParity parity) {
         this.parity = parity;
     }
 
     @Override
     public void display(
-            DebugScreenDisplayer displayer,
-            @Nullable Level serverOrClientLevel,
-            @Nullable LevelChunk clientChunk,
-            @Nullable LevelChunk serverChunk) {
-        if (!displayer.vanillaShows(Line.FPS)) {
+            final IDebugScreenDisplayer displayer,
+            @Nullable final Level serverOrClientLevel,
+            @Nullable final LevelChunk clientChunk,
+            @Nullable final LevelChunk serverChunk) {
+        if (!displayer.vanillaShows(EnumLine.FPS)) {
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
-        if (parity == InfoParity.VANILLA) {
+        final Minecraft minecraft = Minecraft.getInstance();
+        if (this.parity == EnumInfoParity.VANILLA) {
             displayer.addPriorityLine(minecraft.fpsString);
             return;
         }
-        int framerateLimit = minecraft.options.framerateLimit;
-        Monitor monitor = minecraft.getWindow().findBestMonitor();
+        final int framerateLimit = minecraft.options.framerateLimit;
+        final Monitor monitor = minecraft.getWindow().findBestMonitor();
         // 26.4 names the swap chain's present mode; on OpenGL VSync is FIFO and no VSync is immediate.
         displayer.addPriorityLine(String.format(
                 Locale.ROOT,
@@ -46,7 +46,7 @@ public final class DebugEntryFps implements DebugScreenEntry {
     }
 
     @Override
-    public boolean isAllowed(boolean reducedDebugInfo) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

@@ -12,8 +12,8 @@ import net.minecraft.util.profiling.ProfileResults;
 import org.lwjgl.opengl.GL11;
 
 /**
- * Unlike 1.16.1's F3 screen it needs no world: {@link #renderOnTop} runs every frame after the screen and the
- * toasts, and every entry guards itself against a missing level, player or camera.
+ * Unlike 1.16.1's F3 screen it needs no world: {@link #renderOnTop} runs every frame after the
+ * screen and the toasts, and every entry guards itself against a missing level, player or camera.
  */
 public final class DebugOverlay {
     private static boolean gameLoadFinished;
@@ -21,8 +21,8 @@ public final class DebugOverlay {
     private DebugOverlay() {}
 
     /**
-     * Called when the game's first resource load is done; 26.4 draws nothing before
-     * ({@code Minecraft.isGameLoadFinished}), so not over the Mojang logo.
+     * Called when the game's first resource load is done; 26.4 draws nothing before ({@code
+     * Minecraft.isGameLoadFinished}), so not over the Mojang logo.
      */
     public static void gameLoadFinished() {
         gameLoadFinished = true;
@@ -39,15 +39,15 @@ public final class DebugOverlay {
     }
 
     /**
-     * Draws the overlay when the game has loaded and the GUI is shown: not hidden with F1, unless
-     * a screen is open (1.16.1 draws screens even then, as 26.4 does).
+     * Draws the overlay when the game has loaded and the GUI is shown: not hidden with F1, unless a
+     * screen is open (1.16.1 draws screens even then, as 26.4 does).
      */
-    public static void render(PoseStack poseStack) {
-        Minecraft minecraft = Minecraft.getInstance();
+    public static void render(final PoseStack poseStack) {
+        final Minecraft minecraft = Minecraft.getInstance();
         if (!gameLoadFinished || minecraft.options.hideGui && minecraft.screen == null) {
             return;
         }
-        DebugScreenEntryList entries = DebugHudBackportClient.entries();
+        final DebugScreenEntryList entries = DebugHudBackportClient.entries();
         if (entries.getCurrentlyEnabled().isEmpty()) {
             DebugHudBackport.renderer().clearColumnCache();
             return;
@@ -69,26 +69,40 @@ public final class DebugOverlay {
 
         DebugOverlayScale.push();
         DebugHudBackport.renderer().render(poseStack, null);
-        int width = DebugOverlayScale.width();
-        int height = DebugOverlayScale.height();
-        boolean overlayVisible = minecraft.options.renderDebug;
+        final int width = DebugOverlayScale.width();
+        final int height = DebugOverlayScale.height();
+        final boolean overlayVisible = minecraft.options.renderDebug;
         int bottomOffset = ProfilerPieChart.DEFAULT_BOTTOM_OFFSET;
         if (overlayVisible && minecraft.options.renderFpsChart) {
-            int chartWidth = DebugCharts.width(width / 2);
-            DebugCharts.renderFps(poseStack, minecraft.font, minecraft.getFrameTimer(), 0, chartWidth, height);
-            IntegratedServer server = minecraft.getSingleplayerServer();
+            final int chartWidth = DebugCharts.width(width / 2);
+            DebugCharts.renderFps(
+                    poseStack, minecraft.font, minecraft.getFrameTimer(), 0, chartWidth, height);
+            final IntegratedServer server = minecraft.getSingleplayerServer();
             if (server != null) {
-                DebugCharts.renderTps(poseStack, minecraft.font, server.getFrameTimer(), width - chartWidth, chartWidth, height);
+                DebugCharts.renderTps(
+                        poseStack,
+                        minecraft.font,
+                        server.getFrameTimer(),
+                        width - chartWidth,
+                        chartWidth,
+                        height);
             }
             bottomOffset = ProfilerPieChart.CHART_FULL_HEIGHT;
         }
         if (entries.isCurrentlyEnabled(DebugScreenEntries.VISUALIZE_CHUNKS_ON_SERVER)) {
             ChunkLoadStatusMap.render(poseStack, width / 2, height / 2);
         }
-        ProfileResults results = minecraft.fpsPieResults;
+        final ProfileResults results = minecraft.fpsPieResults;
         if (results != null && overlayVisible && minecraft.options.renderDebugCharts) {
             minecraft.getProfiler().push("profilerPie");
-            ProfilerPieChart.render(poseStack, minecraft.font, results, minecraft.debugPath, width, height, bottomOffset);
+            ProfilerPieChart.render(
+                    poseStack,
+                    minecraft.font,
+                    results,
+                    minecraft.debugPath,
+                    width,
+                    height,
+                    bottomOffset);
             minecraft.getProfiler().pop();
         }
         DebugOverlayScale.pop();

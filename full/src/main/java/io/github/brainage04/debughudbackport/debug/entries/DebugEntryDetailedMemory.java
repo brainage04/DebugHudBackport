@@ -2,31 +2,31 @@ package io.github.brainage04.debughudbackport.debug.entries;
 
 import io.github.brainage04.debughudbackport.debug.DebugFact;
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
-import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
-import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryMXBean;
 import java.lang.management.MemoryUsage;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jetbrains.annotations.Nullable;
 
-public final class DebugEntryDetailedMemory implements DebugScreenEntry {
+public final class DebugEntryDetailedMemory implements IDebugScreenEntry {
     private final MemoryMXBean memoryBean = ManagementFactory.getMemoryMXBean();
 
     @Override
     public void display(
-            DebugScreenDisplayer displayer,
-            @Nullable Level serverOrClientLevel,
-            @Nullable LevelChunk clientChunk,
-            @Nullable LevelChunk serverChunk) {
-        MemoryUsage heap = memoryBean.getHeapMemoryUsage();
-        MemoryUsage nonHeap = memoryBean.getNonHeapMemoryUsage();
+            final IDebugScreenDisplayer displayer,
+            @Nullable final Level serverOrClientLevel,
+            @Nullable final LevelChunk clientChunk,
+            @Nullable final LevelChunk serverChunk) {
+        final MemoryUsage heap = this.memoryBean.getHeapMemoryUsage();
+        final MemoryUsage nonHeap = this.memoryBean.getNonHeapMemoryUsage();
         displayer.addFactToGroup(DebugGroups.MEMORY, "Heap", fact -> describe(fact, heap));
         displayer.addFactToGroup(DebugGroups.MEMORY, "Non-heap", fact -> describe(fact, nonHeap));
     }
 
-    private static void describe(DebugFact fact, MemoryUsage usage) {
+    private static void describe(final DebugFact fact, final MemoryUsage usage) {
         fact.text("i=")
                 .formattedValue("%03d", DebugEntryMemory.bytesToMebibytes(usage.getInit()))
                 .text("MiB u=")
@@ -39,7 +39,7 @@ public final class DebugEntryDetailedMemory implements DebugScreenEntry {
     }
 
     @Override
-    public boolean isAllowed(boolean reducedDebugInfo) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

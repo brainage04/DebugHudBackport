@@ -7,7 +7,7 @@
 		"AbstractContainerScreenMixin",
 		"GameRendererMixin",
 		"GuiMixin",
-		"KeyboardHandlerAccessor",
+		"IKeyboardHandlerAccessor",
 		"KeyboardHandlerDebugOptionsMixin",
 		"KeyboardHandlerMixin",
 		"KeyMappingMixin",

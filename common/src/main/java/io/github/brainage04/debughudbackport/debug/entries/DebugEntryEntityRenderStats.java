@@ -1,57 +1,57 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
-import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
-import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.InfoParity;
-import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-public final class DebugEntryEntityRenderStats implements DebugScreenEntry {
+public final class DebugEntryEntityRenderStats implements IDebugScreenEntry {
     private static final Pattern STATISTICS = Pattern.compile("^E: (\\d+)/(\\d+), B: (\\d+)$");
 
-    private final InfoParity parity;
+    private final EnumInfoParity parity;
 
-    public DebugEntryEntityRenderStats(InfoParity parity) {
+    public DebugEntryEntityRenderStats(final EnumInfoParity parity) {
         this.parity = parity;
     }
 
     @Override
     public void display(
-            DebugScreenDisplayer displayer,
-            @Nullable Level serverOrClientLevel,
-            @Nullable LevelChunk clientChunk,
-            @Nullable LevelChunk serverChunk) {
-        if (!displayer.vanillaShows(Line.ENTITY_STATISTICS)) {
+            final IDebugScreenDisplayer displayer,
+            @Nullable final Level serverOrClientLevel,
+            @Nullable final LevelChunk clientChunk,
+            @Nullable final LevelChunk serverChunk) {
+        if (!displayer.vanillaShows(EnumLine.ENTITY_STATISTICS)) {
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
+        final Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             return;
         }
         // The string vanilla's F3 prints on its E: line, so a mod that changes the counting shows through.
-        String statistics = minecraft.levelRenderer.getEntityStatistics();
-        Matcher matcher = STATISTICS.matcher(statistics);
+        final String statistics = minecraft.levelRenderer.getEntityStatistics();
+        final Matcher matcher = STATISTICS.matcher(statistics);
         if (!matcher.matches()) {
             displayer.addToGroup(DebugGroups.MISC, statistics);
             return;
         }
-        int rendered = Integer.parseInt(matcher.group(1));
-        int total = Integer.parseInt(matcher.group(2));
+        final int rendered = Integer.parseInt(matcher.group(1));
+        final int total = Integer.parseInt(matcher.group(2));
         displayer.addFactToGroup(DebugGroups.MISC, "Entities", fact -> fact.value(rendered).text(" / ").value(total));
-        if (parity == InfoParity.VANILLA) {
-            int culled = Integer.parseInt(matcher.group(3));
+        if (this.parity == EnumInfoParity.VANILLA) {
+            final int culled = Integer.parseInt(matcher.group(3));
             displayer.addFactToGroup(DebugGroups.MISC, "Culled Entities", fact -> fact.value(culled));
         }
     }
 
     @Override
-    public boolean isAllowed(boolean reducedDebugInfo) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

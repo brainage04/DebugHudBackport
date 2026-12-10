@@ -5,39 +5,44 @@ import net.minecraft.util.Mth;
 public final class Argb {
     private Argb() {}
 
-    public static int alpha(int color) {
+    public static int alpha(final int color) {
         return color >>> 24;
     }
 
-    public static int red(int color) {
+    public static int red(final int color) {
         return color >> 16 & 0xFF;
     }
 
-    public static int green(int color) {
+    public static int green(final int color) {
         return color >> 8 & 0xFF;
     }
 
-    public static int blue(int color) {
+    public static int blue(final int color) {
         return color & 0xFF;
     }
 
-    public static int color(int alpha, int red, int green, int blue) {
+    public static int color(final int alpha, final int red, final int green, final int blue) {
         return (alpha & 0xFF) << 24 | (red & 0xFF) << 16 | (green & 0xFF) << 8 | blue & 0xFF;
     }
 
-    public static int color(float alpha, int rgb) {
+    public static int color(final float alpha, final int rgb) {
         return as8BitChannel(alpha) << 24 | rgb & 0xFFFFFF;
     }
 
-    public static int colorFromFloat(float alpha, float red, float green, float blue) {
-        return color(as8BitChannel(alpha), as8BitChannel(red), as8BitChannel(green), as8BitChannel(blue));
+    public static int colorFromFloat(
+            final float alpha, final float red, final float green, final float blue) {
+        return color(
+                as8BitChannel(alpha),
+                as8BitChannel(red),
+                as8BitChannel(green),
+                as8BitChannel(blue));
     }
 
-    public static int opaque(int color) {
+    public static int opaque(final int color) {
         return color | 0xFF000000;
     }
 
-    public static int multiply(int lhs, int rhs) {
+    public static int multiply(final int lhs, final int rhs) {
         return color(
                 alpha(lhs) * alpha(rhs) / 255,
                 red(lhs) * red(rhs) / 255,
@@ -45,7 +50,7 @@ public final class Argb {
                 blue(lhs) * blue(rhs) / 255);
     }
 
-    public static int srgbLerp(float alpha, int p0, int p1) {
+    public static int srgbLerp(final float alpha, final int p0, final int p1) {
         return color(
                 Mth.floor(Mth.lerp(alpha, alpha(p0), alpha(p1))),
                 Mth.floor(Mth.lerp(alpha, red(p0), red(p1))),
@@ -53,7 +58,7 @@ public final class Argb {
                 Mth.floor(Mth.lerp(alpha, blue(p0), blue(p1))));
     }
 
-    private static int as8BitChannel(float value) {
+    private static int as8BitChannel(final float value) {
         return Mth.floor(value * 255.0F);
     }
 }

@@ -24,93 +24,93 @@ public final class DebugGroupContents {
     private final List<String> factNames = new ArrayList<>();
     private final List<Component> factValues = new ArrayList<>();
 
-    public DebugGroupContents(DebugGroup group) {
+    public DebugGroupContents(final DebugGroup group) {
         this.group = group;
     }
 
     public DebugGroup group() {
-        return group;
+        return this.group;
     }
 
     public List<String> lines() {
-        return lines;
+        return this.lines;
     }
 
-    public void addFact(String name, Component value) {
-        factNames.add(name);
-        factValues.add(value);
+    public void addFact(final String name, final Component value) {
+        this.factNames.add(name);
+        this.factValues.add(value);
     }
 
     public boolean isEmpty() {
-        return lines.isEmpty() && factNames.isEmpty();
+        return this.lines.isEmpty() && this.factNames.isEmpty();
     }
 
-    public int width(Font font) {
+    public int width(final Font font) {
         int fullWidth = 0;
-        for (String line : lines) {
+        for (String line : this.lines) {
             fullWidth = Math.max(fullWidth, font.width(line));
         }
-        fullWidth = Math.max(fullWidth, font.width(group.title()) + TITLE_LEFT_PADDING);
-        int factNameWidth = factNameWidth(font);
-        for (Component value : factValues) {
+        fullWidth = Math.max(fullWidth, font.width(this.group.title()) + TITLE_LEFT_PADDING);
+        final int factNameWidth = this.factNameWidth(font);
+        for (Component value : this.factValues) {
             fullWidth = Math.max(fullWidth, factNameWidth + FACT_NAME_VALUE_PADDING + font.width(value));
         }
         return fullWidth;
     }
 
-    public int height(Font font) {
-        int fullHeight = (lines.size() + factNames.size()) * LINE_HEIGHT;
-        if (font.width(group.title()) > 0) {
+    public int height(final Font font) {
+        int fullHeight = (this.lines.size() + this.factNames.size()) * LINE_HEIGHT;
+        if (font.width(this.group.title()) > 0) {
             fullHeight += LINE_HEIGHT;
         }
         return fullHeight;
     }
 
-    private int factNameWidth(Font font) {
+    private int factNameWidth(final Font font) {
         int factNameWidth = 0;
-        for (String name : factNames) {
+        for (String name : this.factNames) {
             factNameWidth = Math.max(factNameWidth, font.width(name));
         }
         return factNameWidth;
     }
 
-    public int render(PoseStack poseStack, int top, Font font, DebugColumn.Side side, int scaledScreenWidth) {
-        int fullWidth = width(font);
-        int fullHeight = height(font);
-        int titleWidth = font.width(group.title());
-        int factNameWidth = factNameWidth(font);
+    public int render(final PoseStack poseStack, final int top, final Font font, final DebugColumn.EnumSide side, final int scaledScreenWidth) {
+        final int fullWidth = this.width(font);
+        final int fullHeight = this.height(font);
+        final int titleWidth = font.width(this.group.title());
+        final int factNameWidth = this.factNameWidth(font);
 
-        int left = side == DebugColumn.Side.LEFT ? MARGIN : scaledScreenWidth - MARGIN - fullWidth;
+        final int left = side == DebugColumn.EnumSide.LEFT ? MARGIN : scaledScreenWidth - MARGIN - fullWidth;
         int y = top;
         if (titleWidth > 0) {
             GuiComponent.fill(poseStack, left - 1, top - 1, left + fullWidth + 1, top + LINE_HEIGHT - 1, TITLE_BACKGROUND);
-            font.draw(poseStack, group.title(), left + TITLE_LEFT_PADDING, top, TITLE_COLOR);
+            font.draw(poseStack, this.group.title(), left + TITLE_LEFT_PADDING, top, TITLE_COLOR);
             y = top + LINE_HEIGHT;
         }
 
         GuiComponent.fill(poseStack, left - 1, y - 1, left + fullWidth + 1, top + fullHeight + 1, BACKGROUND);
 
-        for (int i = 0; i < factNames.size(); i++) {
-            String name = factNames.get(i);
+        for (int i = 0; i < this.factNames.size(); i++) {
+            final String name = this.factNames.get(i);
             font.draw(poseStack, name + ":", left + factNameWidth - font.width(name), y, TEXT_COLOR);
-            font.draw(poseStack, factValues.get(i), left + factNameWidth + FACT_NAME_VALUE_PADDING, y, FILLER_COLOR);
+            font.draw(poseStack, this.factValues.get(i), left + factNameWidth + FACT_NAME_VALUE_PADDING, y, FILLER_COLOR);
             y += LINE_HEIGHT;
         }
 
-        if (!factNames.isEmpty() && !lines.isEmpty()) {
+        if (!this.factNames.isEmpty() && !this.lines.isEmpty()) {
             y += FACTS_LINES_GAP;
         }
 
-        for (String line : lines) {
+        for (String line : this.lines) {
             if (!line.isEmpty()) {
                 font.draw(poseStack, line, left, y, TEXT_COLOR);
             }
             y += LINE_HEIGHT;
         }
 
-        if (group.hasAccentColor()) {
-            int accent = 0xFF000000 | group.accentColor();
-            if (side == DebugColumn.Side.LEFT) {
+        if (this.group.hasAccentColor()) {
+            final int accent = 0xFF000000 | this.group.accentColor();
+            if (side == DebugColumn.EnumSide.LEFT) {
                 GuiComponent.fill(poseStack, 0, top - 1, 1, top + fullHeight + 1, accent);
             } else {
                 GuiComponent.fill(poseStack, scaledScreenWidth - 1, top - 1, scaledScreenWidth, top + fullHeight + 1, accent);

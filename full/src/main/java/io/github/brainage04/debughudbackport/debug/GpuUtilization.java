@@ -27,7 +27,8 @@ public final class GpuUtilization {
 
     public static void beginFrame() {
         recordingFrame = false;
-        if (!DebugHudBackportClient.entries().isCurrentlyEnabled(DebugScreenEntries.GPU_UTILIZATION) || !isSupported()) {
+        if (!DebugHudBackportClient.entries().isCurrentlyEnabled(DebugScreenEntries.GPU_UTILIZATION)
+                || !isSupported()) {
             utilization = 0.0;
             return;
         }
@@ -49,11 +50,13 @@ public final class GpuUtilization {
     }
 
     /** With the frame's CPU duration, including the frame limiter, as 26.4 measures it. */
-    public static void frameDuration(long nanos) {
+    public static void frameDuration(final long nanos) {
         if (recordingFrame) {
             savedCpuDuration = Math.max(1, nanos);
         }
-        if (queries != null && DebugHudBackportClient.entries().isCurrentlyEnabled(DebugScreenEntries.GPU_UTILIZATION)) {
+        if (queries != null
+                && DebugHudBackportClient.entries()
+                        .isCurrentlyEnabled(DebugScreenEntries.GPU_UTILIZATION)) {
             long average = 0;
             for (long result : results) {
                 average += result;
@@ -66,19 +69,20 @@ public final class GpuUtilization {
         if (!awaiting) {
             return;
         }
-        int start = queries[rotation * 2];
-        int end = queries[rotation * 2 + 1];
+        final int start = queries[rotation * 2];
+        final int end = queries[rotation * 2 + 1];
         if (GL15.glGetQueryObjecti(start, GL15.GL_QUERY_RESULT_AVAILABLE) != 0
                 && GL15.glGetQueryObjecti(end, GL15.GL_QUERY_RESULT_AVAILABLE) != 0) {
-            results[rotation] = GL33.glGetQueryObjecti64(end, GL15.GL_QUERY_RESULT)
-                    - GL33.glGetQueryObjecti64(start, GL15.GL_QUERY_RESULT);
+            results[rotation] =
+                    GL33.glGetQueryObjecti64(end, GL15.GL_QUERY_RESULT)
+                            - GL33.glGetQueryObjecti64(start, GL15.GL_QUERY_RESULT);
             awaiting = false;
         }
     }
 
     private static boolean isSupported() {
         if (queries == null && supported) {
-            GLCapabilities capabilities = GL.getCapabilities();
+            final GLCapabilities capabilities = GL.getCapabilities();
             supported = capabilities.OpenGL33 || capabilities.GL_ARB_timer_query;
             if (supported) {
                 queries = new int[ROTATIONS * 2];

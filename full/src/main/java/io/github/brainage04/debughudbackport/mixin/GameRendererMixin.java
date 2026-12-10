@@ -17,17 +17,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
-    @Shadow
-    @Final
-    private Minecraft minecraft;
+    @Shadow @Final private Minecraft minecraft;
 
     @Inject(method = "renderLevel", at = @At("RETURN"))
-    private void debughudbackport$render3dCrosshair(float partialTick, long finishTime, PoseStack poseStack, CallbackInfo ci) {
-        if (DebugHudBackportClient.entries().isCurrentlyEnabled(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR)
-                && minecraft.options.thirdPersonView == 0
-                && !minecraft.options.hideGui
+    private void debughudbackport$render3dCrosshair(
+            final float partialTick,
+            final long finishTime,
+            final PoseStack poseStack,
+            final CallbackInfo ci) {
+        if (DebugHudBackportClient.entries()
+                        .isCurrentlyEnabled(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR)
+                && this.minecraft.options.thirdPersonView == 0
+                && !this.minecraft.options.hideGui
                 && WorldPass.camera() != null) {
-            Matrix4f hudProjection = ((GameRenderer) (Object) this).getProjectionMatrix(WorldPass.camera(), partialTick, false);
+            final Matrix4f hudProjection =
+                    ((GameRenderer) (Object) this)
+                            .getProjectionMatrix(WorldPass.camera(), partialTick, false);
             DebugCrosshairRenderer.render(WorldPass.modelView(), hudProjection, WorldPass.camera());
         }
     }

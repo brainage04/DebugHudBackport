@@ -1,41 +1,41 @@
 package io.github.brainage04.debughudbackport.debug;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public final class DebugGroup {
     private final String title;
     private final int accentColor;
     @Nullable
-    private final DebugColumn.Side preferredColumn;
+    private final DebugColumn.EnumSide preferredColumn;
 
-    private DebugGroup(String title, int accentColor, @Nullable DebugColumn.Side preferredColumn) {
+    private DebugGroup(final String title, final int accentColor, @Nullable final DebugColumn.EnumSide preferredColumn) {
         this.title = title;
         this.accentColor = accentColor;
         this.preferredColumn = preferredColumn;
     }
 
     public String title() {
-        return title;
+        return this.title;
     }
 
     public boolean hasAccentColor() {
-        return accentColor >= 0;
+        return this.accentColor >= 0;
     }
 
     public int accentColor() {
-        return accentColor;
+        return this.accentColor;
     }
 
     @Nullable
-    public DebugColumn.Side preferredColumn() {
-        return preferredColumn;
+    public DebugColumn.EnumSide preferredColumn() {
+        return this.preferredColumn;
     }
 
     public static Builder titleless() {
         return titled("");
     }
 
-    public static Builder titled(String title) {
+    public static Builder titled(final String title) {
         return new Builder(title);
     }
 
@@ -43,24 +43,24 @@ public final class DebugGroup {
         private final String title;
         private int accentColor = -1;
         @Nullable
-        private DebugColumn.Side preferredColumn;
+        private DebugColumn.EnumSide preferredColumn;
 
-        private Builder(String title) {
+        private Builder(final String title) {
             this.title = title;
         }
 
-        public Builder withAccentColor(int rgb) {
+        public Builder withAccentColor(final int rgb) {
             this.accentColor = rgb & 0xFFFFFF;
             return this;
         }
 
-        public Builder withPreferredColumn(DebugColumn.Side column) {
+        public Builder withPreferredColumn(final DebugColumn.EnumSide column) {
             this.preferredColumn = column;
             return this;
         }
 
         public DebugGroup build() {
-            return new DebugGroup(title, accentColor, preferredColumn);
+            return new DebugGroup(this.title, this.accentColor, this.preferredColumn);
         }
     }
 }

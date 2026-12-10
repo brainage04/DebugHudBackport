@@ -10,20 +10,20 @@ public final class DebugGroups {
     public static final DebugGroup LOOKING_AT_ENTITY = DebugGroup.titled("Looking At Entity").withAccentColor(0x00FFCC).build();
     public static final DebugGroup MEMORY = DebugGroup.titled("Memory")
             .withAccentColor(0xFF9900)
-            .withPreferredColumn(DebugColumn.Side.RIGHT)
+            .withPreferredColumn(DebugColumn.EnumSide.RIGHT)
             .build();
     public static final DebugGroup POSITION = DebugGroup.titled("Position")
             .withAccentColor(0xFFFFFF)
-            .withPreferredColumn(DebugColumn.Side.LEFT)
+            .withPreferredColumn(DebugColumn.EnumSide.LEFT)
             .build();
     public static final DebugGroup CHUNK_RENDERING = DebugGroup.titled("Chunk Rendering").withAccentColor(0xF0B0A0).build();
     public static final DebugGroup PERFORMANCE_IMPACTORS = DebugGroup.titled("Performance Impactors")
             .withAccentColor(0x00FF00)
-            .withPreferredColumn(DebugColumn.Side.RIGHT)
+            .withPreferredColumn(DebugColumn.EnumSide.RIGHT)
             .build();
     public static final DebugGroup SYSTEM_SPECS = DebugGroup.titled("System Specs")
             .withAccentColor(0xFF0000)
-            .withPreferredColumn(DebugColumn.Side.RIGHT)
+            .withPreferredColumn(DebugColumn.EnumSide.RIGHT)
             .build();
     /** Lines other mods add to vanilla's F3 text, which only the speedrun edition shows (as they are). */
     public static final DebugGroup MODS = DebugGroup.titled("Mods").withAccentColor(0xAAAAAA).build();

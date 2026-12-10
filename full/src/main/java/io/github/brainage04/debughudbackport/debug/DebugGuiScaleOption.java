@@ -18,11 +18,11 @@ public final class DebugGuiScaleOption {
         return value;
     }
 
-    public static void set(int newValue) {
+    public static void set(final int newValue) {
         value = newValue;
     }
 
-    public static void load(String serialized) {
+    public static void load(final String serialized) {
         try {
             value = Math.max(DebugOverlayScale.UNCHANGED, Integer.parseInt(serialized));
         } catch (NumberFormatException ignored) {
@@ -31,21 +31,21 @@ public final class DebugGuiScaleOption {
     }
 
     private static int max() {
-        Minecraft minecraft = Minecraft.getInstance();
+        final Minecraft minecraft = Minecraft.getInstance();
         return minecraft.getWindow().calculateScale(0, minecraft.isEnforceUnicode());
     }
 
-    public static int cycle(boolean backwards) {
-        int min = DebugOverlayScale.UNCHANGED;
-        int max = max();
-        int current = Math.max(min, Math.min(value, max));
+    public static int cycle(final boolean backwards) {
+        final int min = DebugOverlayScale.UNCHANGED;
+        final int max = max();
+        final int current = Math.max(min, Math.min(value, max));
         if (backwards) {
             return current <= min ? max : current - 1;
         }
         return current >= max ? min : current + 1;
     }
 
-    public static Component caption(int scale) {
+    public static Component caption(final int scale) {
         if (scale == DebugOverlayScale.UNCHANGED) {
             return new TranslatableComponent("options.debugGuiScale.unchanged");
         } else if (scale == DebugOverlayScale.AUTO) {

@@ -17,130 +17,139 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Which entries are shown always, only with the overlay (F3) open, or never. Saved to the config
  * directory in 26.4's format: {@code {"profile": "default"}} while a built-in profile is unchanged,
  * otherwise {@code {"custom": {"minecraft:fps": "alwaysOn", ...}}}.
  */
-public final class DebugScreenEntryList implements DebugEntrySelection {
+public final class DebugScreenEntryList implements IDebugEntrySelection {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private final Path file;
-    private final Map<ResourceLocation, DebugScreenEntryStatus> allStatuses = new HashMap<>();
+    private final Map<ResourceLocation, EnumDebugScreenEntryStatus> allStatuses = new HashMap<>();
     private final List<ResourceLocation> currentlyEnabled = new ArrayList<>();
-    @Nullable
-    private DebugScreenProfile profile;
+    @Nullable private EnumDebugScreenProfile profile;
     private long currentlyEnabledVersion;
     private boolean builtForOverlay;
     private boolean builtForReducedInfo;
     private boolean built;
 
-    public DebugScreenEntryList(Path file) {
+    public DebugScreenEntryList(final Path file) {
         this.file = file;
-        load();
+        this.load();
     }
 
     private void load() {
-        if (!Files.isRegularFile(file)) {
-            resetToProfile(DebugScreenProfile.DEFAULT);
+        if (!Files.isRegularFile(this.file)) {
+            this.resetToProfile(EnumDebugScreenProfile.DEFAULT);
             return;
         }
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            JsonObject json = GSON.fromJson(reader, JsonObject.class);
+        try (Reader reader = Files.newBufferedReader(this.file, StandardCharsets.UTF_8)) {
+            final JsonObject json = GSON.fromJson(reader, JsonObject.class);
             if (json != null && json.has("profile")) {
-                DebugScreenProfile savedProfile = DebugScreenProfile.bySerializedName(json.get("profile").getAsString());
+                final EnumDebugScreenProfile savedProfile =
+                        EnumDebugScreenProfile.bySerializedName(json.get("profile").getAsString());
                 if (savedProfile == null) {
                     throw new JsonParseException("Unknown debug profile " + json.get("profile"));
                 }
-                resetToProfile(savedProfile);
+                this.resetToProfile(savedProfile);
             } else if (json != null && json.has("custom")) {
-                profile = null;
-                allStatuses.clear();
-                for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("custom").entrySet()) {
-                    DebugScreenEntryStatus status = DebugScreenEntryStatus.bySerializedName(entry.getValue().getAsString());
+                this.profile = null;
+                this.allStatuses.clear();
+                for (Map.Entry<String, JsonElement> entry :
+                        json.getAsJsonObject("custom").entrySet()) {
+                    final EnumDebugScreenEntryStatus status =
+                            EnumDebugScreenEntryStatus.bySerializedName(
+                                    entry.getValue().getAsString());
                     if (status == null) {
-                        throw new JsonParseException("Unknown status " + entry.getValue() + " for " + entry.getKey());
+                        throw new JsonParseException(
+                                "Unknown status " + entry.getValue() + " for " + entry.getKey());
                     }
-                    allStatuses.put(new ResourceLocation(entry.getKey()), status);
+                    this.allStatuses.put(new ResourceLocation(entry.getKey()), status);
                 }
             } else {
-                resetToProfile(DebugScreenProfile.DEFAULT);
+                this.resetToProfile(EnumDebugScreenProfile.DEFAULT);
             }
         } catch (IOException | RuntimeException exception) {
             // RuntimeException covers malformed JSON (JsonParseException, IllegalStateException)
             // and invalid ids (ResourceLocationException).
-            DebugHudBackport.LOGGER.error("Could not load debug profile {}; using the default profile", file, exception);
-            resetToProfile(DebugScreenProfile.DEFAULT);
+            DebugHudBackport.LOGGER.error(
+                    "Could not load debug profile {}; using the default profile",
+                    this.file,
+                    exception);
+            this.resetToProfile(EnumDebugScreenProfile.DEFAULT);
         }
     }
 
     public void save() {
-        JsonObject json = new JsonObject();
-        if (profile != null) {
-            json.addProperty("profile", profile.getSerializedName());
+        final JsonObject json = new JsonObject();
+        if (this.profile != null) {
+            json.addProperty("profile", this.profile.getSerializedName());
         } else {
-            JsonObject custom = new JsonObject();
-            for (Map.Entry<ResourceLocation, DebugScreenEntryStatus> entry : allStatuses.entrySet()) {
+            final JsonObject custom = new JsonObject();
+            for (Map.Entry<ResourceLocation, EnumDebugScreenEntryStatus> entry :
+                    this.allStatuses.entrySet()) {
                 custom.addProperty(entry.getKey().toString(), entry.getValue().getSerializedName());
             }
             json.add("custom", custom);
         }
         try {
-            Files.createDirectories(file.getParent());
-            try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+            Files.createDirectories(this.file.getParent());
+            try (Writer writer = Files.newBufferedWriter(this.file, StandardCharsets.UTF_8)) {
                 GSON.toJson(json, writer);
             }
         } catch (IOException exception) {
-            DebugHudBackport.LOGGER.error("Could not save debug profile {}", file, exception);
+            DebugHudBackport.LOGGER.error("Could not save debug profile {}", this.file, exception);
         }
     }
 
-    private void resetToProfile(DebugScreenProfile newProfile) {
-        profile = newProfile;
-        allStatuses.clear();
-        allStatuses.putAll(DebugScreenEntries.profile(newProfile));
-        built = false;
+    private void resetToProfile(final EnumDebugScreenProfile newProfile) {
+        this.profile = newProfile;
+        this.allStatuses.clear();
+        this.allStatuses.putAll(DebugScreenEntries.profile(newProfile));
+        this.built = false;
     }
 
-    public void loadProfile(DebugScreenProfile newProfile) {
-        resetToProfile(newProfile);
+    public void loadProfile(final EnumDebugScreenProfile newProfile) {
+        this.resetToProfile(newProfile);
     }
 
-    public boolean isUsingProfile(DebugScreenProfile candidate) {
-        return profile == candidate;
+    public boolean isUsingProfile(final EnumDebugScreenProfile candidate) {
+        return this.profile == candidate;
     }
 
-    public DebugScreenEntryStatus getStatus(ResourceLocation id) {
-        DebugScreenEntryStatus status = allStatuses.get(id);
-        return status == null ? DebugScreenEntryStatus.NEVER : status;
+    public EnumDebugScreenEntryStatus getStatus(final ResourceLocation id) {
+        final EnumDebugScreenEntryStatus status = this.allStatuses.get(id);
+        return status == null ? EnumDebugScreenEntryStatus.NEVER : status;
     }
 
-    public void setStatus(ResourceLocation id, DebugScreenEntryStatus status) {
-        profile = null;
-        allStatuses.put(id, status);
-        built = false;
-        save();
+    public void setStatus(final ResourceLocation id, final EnumDebugScreenEntryStatus status) {
+        this.profile = null;
+        this.allStatuses.put(id, status);
+        this.built = false;
+        this.save();
     }
 
     /**
      * 26.4's key toggle (F3+B, F3+G): with the overlay open an entry goes between In Overlay and
      * Off, with it closed between Always and Off. Returns whether the entry is now shown.
      */
-    public boolean toggleStatus(ResourceLocation id) {
-        DebugScreenEntryStatus status = allStatuses.get(id);
-        boolean overlay = isOverlayVisible();
-        if (status == DebugScreenEntryStatus.ALWAYS_ON || status == DebugScreenEntryStatus.IN_OVERLAY && overlay) {
-            setStatus(id, DebugScreenEntryStatus.NEVER);
+    public boolean toggleStatus(final ResourceLocation id) {
+        final EnumDebugScreenEntryStatus status = this.allStatuses.get(id);
+        final boolean overlay = this.isOverlayVisible();
+        if (status == EnumDebugScreenEntryStatus.ALWAYS_ON
+                || status == EnumDebugScreenEntryStatus.IN_OVERLAY && overlay) {
+            this.setStatus(id, EnumDebugScreenEntryStatus.NEVER);
             return false;
         }
-        if (status == DebugScreenEntryStatus.NEVER && overlay) {
-            setStatus(id, DebugScreenEntryStatus.IN_OVERLAY);
+        if (status == EnumDebugScreenEntryStatus.NEVER && overlay) {
+            this.setStatus(id, EnumDebugScreenEntryStatus.IN_OVERLAY);
         } else {
-            setStatus(id, DebugScreenEntryStatus.ALWAYS_ON);
+            this.setStatus(id, EnumDebugScreenEntryStatus.ALWAYS_ON);
         }
         return true;
     }
@@ -149,49 +158,53 @@ public final class DebugScreenEntryList implements DebugEntrySelection {
         return Minecraft.getInstance().options.renderDebug;
     }
 
-    public boolean isCurrentlyEnabled(ResourceLocation id) {
-        refresh();
-        return currentlyEnabled.contains(id);
+    public boolean isCurrentlyEnabled(final ResourceLocation id) {
+        this.refresh();
+        return this.currentlyEnabled.contains(id);
     }
 
     @Override
     public List<ResourceLocation> getCurrentlyEnabled() {
-        refresh();
-        return Collections.unmodifiableList(currentlyEnabled);
+        this.refresh();
+        return Collections.unmodifiableList(this.currentlyEnabled);
     }
 
     @Override
     public long getCurrentlyEnabledVersion() {
-        refresh();
-        return currentlyEnabledVersion;
+        this.refresh();
+        return this.currentlyEnabledVersion;
     }
 
     @Nullable
     @Override
-    public DebugScreenEntry getEntry(ResourceLocation id) {
+    public IDebugScreenEntry getEntry(final ResourceLocation id) {
         return DebugScreenEntries.getEntry(id);
     }
 
     private void refresh() {
-        boolean overlay = isOverlayVisible();
-        boolean reducedInfo = Minecraft.getInstance().showOnlyReducedInfo();
-        if (built && overlay == builtForOverlay && reducedInfo == builtForReducedInfo) {
+        final boolean overlay = this.isOverlayVisible();
+        final boolean reducedInfo = Minecraft.getInstance().showOnlyReducedInfo();
+        if (this.built
+                && overlay == this.builtForOverlay
+                && reducedInfo == this.builtForReducedInfo) {
             return;
         }
-        currentlyEnabled.clear();
-        for (Map.Entry<ResourceLocation, DebugScreenEntryStatus> entry : allStatuses.entrySet()) {
-            DebugScreenEntryStatus status = entry.getValue();
-            if (status == DebugScreenEntryStatus.ALWAYS_ON || overlay && status == DebugScreenEntryStatus.IN_OVERLAY) {
-                DebugScreenEntry debugEntry = DebugScreenEntries.getEntry(entry.getKey());
+        this.currentlyEnabled.clear();
+        for (Map.Entry<ResourceLocation, EnumDebugScreenEntryStatus> entry :
+                this.allStatuses.entrySet()) {
+            final EnumDebugScreenEntryStatus status = entry.getValue();
+            if (status == EnumDebugScreenEntryStatus.ALWAYS_ON
+                    || overlay && status == EnumDebugScreenEntryStatus.IN_OVERLAY) {
+                final IDebugScreenEntry debugEntry = DebugScreenEntries.getEntry(entry.getKey());
                 if (debugEntry != null && debugEntry.isAllowed(reducedInfo)) {
-                    currentlyEnabled.add(entry.getKey());
+                    this.currentlyEnabled.add(entry.getKey());
                 }
             }
         }
-        Collections.sort(currentlyEnabled);
-        currentlyEnabledVersion++;
-        builtForOverlay = overlay;
-        builtForReducedInfo = reducedInfo;
-        built = true;
+        Collections.sort(this.currentlyEnabled);
+        this.currentlyEnabledVersion++;
+        this.builtForOverlay = overlay;
+        this.builtForReducedInfo = reducedInfo;
+        this.built = true;
     }
 }

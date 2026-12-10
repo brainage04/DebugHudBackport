@@ -11,13 +11,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Font.class)
 public abstract class FontProbeMixin {
-    @Inject(method = "draw(Lcom/mojang/blaze3d/vertex/PoseStack;Ljava/lang/String;FFI)I", at = @At("HEAD"))
-    private void debughudbackport$drawString(PoseStack poseStack, String text, float x, float y, int color, CallbackInfoReturnable<Integer> cir) {
+    @Inject(
+            method = "draw(Lcom/mojang/blaze3d/vertex/PoseStack;Ljava/lang/String;FFI)I",
+            at = @At("HEAD"))
+    private void debughudbackport$drawString(
+            final PoseStack poseStack,
+            final String text,
+            final float x,
+            final float y,
+            final int color,
+            final CallbackInfoReturnable<Integer> cir) {
         F3Probe.drawn(x, y, text);
     }
 
-    @Inject(method = "draw(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/network/chat/FormattedText;FFI)I", at = @At("HEAD"))
-    private void debughudbackport$drawText(PoseStack poseStack, FormattedText text, float x, float y, int color, CallbackInfoReturnable<Integer> cir) {
+    @Inject(
+            method =
+                    "draw(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/network/chat/FormattedText;FFI)I",
+            at = @At("HEAD"))
+    private void debughudbackport$drawText(
+            final PoseStack poseStack,
+            final FormattedText text,
+            final float x,
+            final float y,
+            final int color,
+            final CallbackInfoReturnable<Integer> cir) {
         F3Probe.drawn(x, y, text.getString());
     }
 }

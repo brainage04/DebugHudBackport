@@ -1,6 +1,6 @@
 package io.github.brainage04.debughudbackport.debug;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -13,7 +13,7 @@ public final class VanillaF3 {
      * day): the camera's chunk is loaded on the client and the cached client chunk is not the
      * empty placeholder. Otherwise vanilla shows "Outside of world..." or "Waiting for chunk...".
      */
-    public static boolean showsBlockLines(ClientLevel level, BlockPos pos, @Nullable LevelChunk clientChunk) {
+    public static boolean showsBlockLines(final ClientLevel level, final BlockPos pos, @Nullable final LevelChunk clientChunk) {
         return level.hasChunkAt(pos) && clientChunk != null && !clientChunk.isEmpty();
     }
 }

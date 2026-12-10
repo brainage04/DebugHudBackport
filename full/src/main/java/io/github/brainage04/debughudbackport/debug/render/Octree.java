@@ -9,50 +9,74 @@ final class Octree {
     private final Branch root;
     private final BlockPos cameraSectionCenter;
 
-    Octree(SectionPos cameraSection, int renderDistance, int sectionsPerChunk, int minBlockY) {
-        int visibleAreaDiameterInSections = renderDistance * 2 + 1;
-        int boundingBoxSizeInSections = Mth.smallestEncompassingPowerOfTwo(visibleAreaDiameterInSections);
-        int distanceToBBEdgeInBlocks = renderDistance * 16;
-        BlockPos cameraSectionOrigin = cameraSection.origin();
-        cameraSectionCenter = cameraSection.center();
-        int minX = cameraSectionOrigin.getX() - distanceToBBEdgeInBlocks;
-        int maxX = minX + boundingBoxSizeInSections * 16 - 1;
-        int minY = boundingBoxSizeInSections >= sectionsPerChunk ? minBlockY : cameraSectionOrigin.getY() - distanceToBBEdgeInBlocks;
-        int maxY = minY + boundingBoxSizeInSections * 16 - 1;
-        int minZ = cameraSectionOrigin.getZ() - distanceToBBEdgeInBlocks;
-        int maxZ = minZ + boundingBoxSizeInSections * 16 - 1;
-        root = new Branch(new int[] {minX, minY, minZ, maxX, maxY, maxZ});
+    Octree(
+            final SectionPos cameraSection,
+            final int renderDistance,
+            final int sectionsPerChunk,
+            final int minBlockY) {
+        final int visibleAreaDiameterInSections = renderDistance * 2 + 1;
+        final int boundingBoxSizeInSections =
+                Mth.smallestEncompassingPowerOfTwo(visibleAreaDiameterInSections);
+        final int distanceToBBEdgeInBlocks = renderDistance * 16;
+        final BlockPos cameraSectionOrigin = cameraSection.origin();
+        this.cameraSectionCenter = cameraSection.center();
+        final int minX = cameraSectionOrigin.getX() - distanceToBBEdgeInBlocks;
+        final int maxX = minX + boundingBoxSizeInSections * 16 - 1;
+        final int minY =
+                boundingBoxSizeInSections >= sectionsPerChunk
+                        ? minBlockY
+                        : cameraSectionOrigin.getY() - distanceToBBEdgeInBlocks;
+        final int maxY = minY + boundingBoxSizeInSections * 16 - 1;
+        final int minZ = cameraSectionOrigin.getZ() - distanceToBBEdgeInBlocks;
+        final int maxZ = minZ + boundingBoxSizeInSections * 16 - 1;
+        this.root = new Branch(new int[] {minX, minY, minZ, maxX, maxY, maxZ});
     }
 
-    boolean add(BlockPos sectionOrigin) {
-        return root.add(sectionOrigin);
+    boolean add(final BlockPos sectionOrigin) {
+        return this.root.add(sectionOrigin);
     }
 
-    void visitNodes(Visitor visitor, DebugFrustum frustum, int closeDistance) {
-        root.visitNodes(visitor, false, frustum, 0, closeDistance, true);
+    void visitNodes(final IVisitor visitor, final DebugFrustum frustum, final int closeDistance) {
+        this.root.visitNodes(visitor, false, frustum, 0, closeDistance, true);
     }
 
-    private boolean isClose(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, int closeDistance) {
-        int cameraX = cameraSectionCenter.getX();
-        int cameraY = cameraSectionCenter.getY();
-        int cameraZ = cameraSectionCenter.getZ();
-        return cameraX > minX - closeDistance && cameraX < maxX + closeDistance
-                && cameraY > minY - closeDistance && cameraY < maxY + closeDistance
-                && cameraZ > minZ - closeDistance && cameraZ < maxZ + closeDistance;
+    private boolean isClose(
+            final double minX,
+            final double minY,
+            final double minZ,
+            final double maxX,
+            final double maxY,
+            final double maxZ,
+            final int closeDistance) {
+        final int cameraX = this.cameraSectionCenter.getX();
+        final int cameraY = this.cameraSectionCenter.getY();
+        final int cameraZ = this.cameraSectionCenter.getZ();
+        return cameraX > minX - closeDistance
+                && cameraX < maxX + closeDistance
+                && cameraY > minY - closeDistance
+                && cameraY < maxY + closeDistance
+                && cameraZ > minZ - closeDistance
+                && cameraZ < maxZ + closeDistance;
     }
 
-    interface Node {
-        void visitNodes(Visitor visitor, boolean skipFrustumCheck, DebugFrustum frustum, int depth, int closeDistance, boolean isClose);
+    interface INode {
+        void visitNodes(
+                IVisitor visitor,
+                boolean skipFrustumCheck,
+                DebugFrustum frustum,
+                int depth,
+                int closeDistance,
+                boolean isClose);
 
         AABB getAABB();
     }
 
     @FunctionalInterface
-    interface Visitor {
-        void visit(Node node, boolean fullyVisible, int depth, boolean isClose);
+    interface IVisitor {
+        void visit(INode node, boolean fullyVisible, int depth, boolean isClose);
     }
 
-    private enum AxisSorting {
+    private enum EnumAxisSorting {
         XYZ(4, 2, 1),
         XZY(4, 1, 2),
         YXZ(2, 4, 1),
@@ -64,13 +88,13 @@ final class Octree {
         final int yShift;
         final int zShift;
 
-        AxisSorting(int xShift, int yShift, int zShift) {
+        EnumAxisSorting(final int xShift, final int yShift, final int zShift) {
             this.xShift = xShift;
             this.yShift = yShift;
             this.zShift = zShift;
         }
 
-        static AxisSorting of(int absXDiff, int absYDiff, int absZDiff) {
+        static EnumAxisSorting of(final int absXDiff, final int absYDiff, final int absZDiff) {
             if (absXDiff > absYDiff && absXDiff > absZDiff) {
                 return absYDiff > absZDiff ? XYZ : XZY;
             } else if (absYDiff > absXDiff && absYDiff > absZDiff) {
@@ -81,83 +105,120 @@ final class Octree {
         }
     }
 
-    private final class Branch implements Node {
-        private final Node[] nodes = new Node[8];
+    private final class Branch implements INode {
+        private final INode[] nodes = new INode[8];
         private final int[] box;
         private final int centerX;
         private final int centerY;
         private final int centerZ;
-        private final AxisSorting sorting;
+        private final EnumAxisSorting sorting;
         private final boolean cameraXDiffNegative;
         private final boolean cameraYDiffNegative;
         private final boolean cameraZDiffNegative;
 
-        Branch(int[] box) {
+        Branch(final int[] box) {
             this.box = box;
-            centerX = box[0] + (box[3] - box[0] + 1) / 2;
-            centerY = box[1] + (box[4] - box[1] + 1) / 2;
-            centerZ = box[2] + (box[5] - box[2] + 1) / 2;
-            int cameraXDiff = cameraSectionCenter.getX() - centerX;
-            int cameraYDiff = cameraSectionCenter.getY() - centerY;
-            int cameraZDiff = cameraSectionCenter.getZ() - centerZ;
-            sorting = AxisSorting.of(Math.abs(cameraXDiff), Math.abs(cameraYDiff), Math.abs(cameraZDiff));
-            cameraXDiffNegative = cameraXDiff < 0;
-            cameraYDiffNegative = cameraYDiff < 0;
-            cameraZDiffNegative = cameraZDiff < 0;
+            this.centerX = box[0] + (box[3] - box[0] + 1) / 2;
+            this.centerY = box[1] + (box[4] - box[1] + 1) / 2;
+            this.centerZ = box[2] + (box[5] - box[2] + 1) / 2;
+            final int cameraXDiff = Octree.this.cameraSectionCenter.getX() - this.centerX;
+            final int cameraYDiff = Octree.this.cameraSectionCenter.getY() - this.centerY;
+            final int cameraZDiff = Octree.this.cameraSectionCenter.getZ() - this.centerZ;
+            this.sorting =
+                    EnumAxisSorting.of(
+                            Math.abs(cameraXDiff), Math.abs(cameraYDiff), Math.abs(cameraZDiff));
+            this.cameraXDiffNegative = cameraXDiff < 0;
+            this.cameraYDiffNegative = cameraYDiff < 0;
+            this.cameraZDiffNegative = cameraZDiff < 0;
         }
 
-        boolean add(BlockPos origin) {
-            boolean sectionXDiffNegative = origin.getX() - centerX < 0;
-            boolean sectionYDiffNegative = origin.getY() - centerY < 0;
-            boolean sectionZDiffNegative = origin.getZ() - centerZ < 0;
+        boolean add(final BlockPos origin) {
+            final boolean sectionXDiffNegative = origin.getX() - this.centerX < 0;
+            final boolean sectionYDiffNegative = origin.getY() - this.centerY < 0;
+            final boolean sectionZDiffNegative = origin.getZ() - this.centerZ < 0;
             int index = 0;
-            if (sectionXDiffNegative != cameraXDiffNegative) {
-                index += sorting.xShift;
+            if (sectionXDiffNegative != this.cameraXDiffNegative) {
+                index += this.sorting.xShift;
             }
-            if (sectionYDiffNegative != cameraYDiffNegative) {
-                index += sorting.yShift;
+            if (sectionYDiffNegative != this.cameraYDiffNegative) {
+                index += this.sorting.yShift;
             }
-            if (sectionZDiffNegative != cameraZDiffNegative) {
-                index += sorting.zShift;
+            if (sectionZDiffNegative != this.cameraZDiffNegative) {
+                index += this.sorting.zShift;
             }
-            if (box[3] - box[0] + 1 == 32) {
-                boolean alreadyExisted = nodes[index] != null;
-                nodes[index] = new Leaf(origin);
+            if (this.box[3] - this.box[0] + 1 == 32) {
+                final boolean alreadyExisted = this.nodes[index] != null;
+                this.nodes[index] = new Leaf(origin);
                 return !alreadyExisted;
-            } else if (nodes[index] != null) {
-                return ((Branch) nodes[index]).add(origin);
+            } else if (this.nodes[index] != null) {
+                return ((Branch) this.nodes[index]).add(origin);
             } else {
-                Branch branch = new Branch(childBox(sectionXDiffNegative, sectionYDiffNegative, sectionZDiffNegative));
-                nodes[index] = branch;
+                final Branch branch =
+                        new Branch(
+                                this.childBox(
+                                        sectionXDiffNegative,
+                                        sectionYDiffNegative,
+                                        sectionZDiffNegative));
+                this.nodes[index] = branch;
                 return branch.add(origin);
             }
         }
 
-        private int[] childBox(boolean negativeX, boolean negativeY, boolean negativeZ) {
+        private int[] childBox(
+                final boolean negativeX, final boolean negativeY, final boolean negativeZ) {
             return new int[] {
-                negativeX ? box[0] : centerX,
-                negativeY ? box[1] : centerY,
-                negativeZ ? box[2] : centerZ,
-                negativeX ? centerX - 1 : box[3],
-                negativeY ? centerY - 1 : box[4],
-                negativeZ ? centerZ - 1 : box[5]
+                negativeX ? this.box[0] : this.centerX,
+                negativeY ? this.box[1] : this.centerY,
+                negativeZ ? this.box[2] : this.centerZ,
+                negativeX ? this.centerX - 1 : this.box[3],
+                negativeY ? this.centerY - 1 : this.box[4],
+                negativeZ ? this.centerZ - 1 : this.box[5]
             };
         }
 
         @Override
-        public void visitNodes(Visitor visitor, boolean skipFrustumCheck, DebugFrustum frustum, int depth, int closeDistance, boolean isClose) {
+        public void visitNodes(
+                final IVisitor visitor,
+                final boolean skipFrustumCheck,
+                final DebugFrustum frustum,
+                final int depth,
+                final int closeDistance,
+                final boolean isClose) {
             boolean isVisible = skipFrustumCheck;
             if (!skipFrustumCheck) {
-                int checkResult = frustum.cubeInFrustum(box[0], box[1], box[2], box[3] + 1, box[4] + 1, box[5] + 1);
+                final int checkResult =
+                        frustum.cubeInFrustum(
+                                this.box[0],
+                                this.box[1],
+                                this.box[2],
+                                this.box[3] + 1,
+                                this.box[4] + 1,
+                                this.box[5] + 1);
                 skipFrustumCheck = checkResult == DebugFrustum.INSIDE;
-                isVisible = checkResult == DebugFrustum.INSIDE || checkResult == DebugFrustum.INTERSECT;
+                isVisible =
+                        checkResult == DebugFrustum.INSIDE || checkResult == DebugFrustum.INTERSECT;
             }
             if (isVisible) {
-                isClose = isClose && Octree.this.isClose(box[0], box[1], box[2], box[3], box[4], box[5], closeDistance);
+                isClose =
+                        isClose
+                                && Octree.this.isClose(
+                                        this.box[0],
+                                        this.box[1],
+                                        this.box[2],
+                                        this.box[3],
+                                        this.box[4],
+                                        this.box[5],
+                                        closeDistance);
                 visitor.visit(this, skipFrustumCheck, depth, isClose);
-                for (Node node : nodes) {
+                for (INode node : this.nodes) {
                     if (node != null) {
-                        node.visitNodes(visitor, skipFrustumCheck, frustum, depth + 1, closeDistance, isClose);
+                        node.visitNodes(
+                                visitor,
+                                skipFrustumCheck,
+                                frustum,
+                                depth + 1,
+                                closeDistance,
+                                isClose);
                     }
                 }
             }
@@ -165,29 +226,56 @@ final class Octree {
 
         @Override
         public AABB getAABB() {
-            return new AABB(box[0], box[1], box[2], box[3] + 1, box[4] + 1, box[5] + 1);
+            return new AABB(
+                    this.box[0],
+                    this.box[1],
+                    this.box[2],
+                    this.box[3] + 1,
+                    this.box[4] + 1,
+                    this.box[5] + 1);
         }
     }
 
-    private final class Leaf implements Node {
+    private final class Leaf implements INode {
         private final BlockPos origin;
 
-        Leaf(BlockPos origin) {
+        Leaf(final BlockPos origin) {
             this.origin = origin;
         }
 
         @Override
-        public void visitNodes(Visitor visitor, boolean skipFrustumCheck, DebugFrustum frustum, int depth, int closeDistance, boolean isClose) {
-            AABB box = getAABB();
+        public void visitNodes(
+                final IVisitor visitor,
+                final boolean skipFrustumCheck,
+                final DebugFrustum frustum,
+                final int depth,
+                final int closeDistance,
+                final boolean isClose) {
+            final AABB box = this.getAABB();
             if (skipFrustumCheck || frustum.isVisible(box)) {
-                isClose = isClose && Octree.this.isClose(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, closeDistance);
+                isClose =
+                        isClose
+                                && Octree.this.isClose(
+                                        box.minX,
+                                        box.minY,
+                                        box.minZ,
+                                        box.maxX,
+                                        box.maxY,
+                                        box.maxZ,
+                                        closeDistance);
                 visitor.visit(this, skipFrustumCheck, depth, isClose);
             }
         }
 
         @Override
         public AABB getAABB() {
-            return new AABB(origin.getX(), origin.getY(), origin.getZ(), origin.getX() + 16, origin.getY() + 16, origin.getZ() + 16);
+            return new AABB(
+                    this.origin.getX(),
+                    this.origin.getY(),
+                    this.origin.getZ(),
+                    this.origin.getX() + 16,
+                    this.origin.getY() + 16,
+                    this.origin.getZ() + 16);
         }
     }
 }

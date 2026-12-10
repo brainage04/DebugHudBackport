@@ -15,15 +15,23 @@ public abstract class OptionsMixin {
     private static final String KEY = "debugGuiScale";
 
     @Inject(method = "dataFix", at = @At("RETURN"))
-    private void debughudbackport$loadDebugGuiScale(CompoundTag tag, CallbackInfoReturnable<CompoundTag> cir) {
-        CompoundTag options = cir.getReturnValue();
+    private void debughudbackport$loadDebugGuiScale(
+            final CompoundTag tag, final CallbackInfoReturnable<CompoundTag> cir) {
+        final CompoundTag options = cir.getReturnValue();
         if (options.contains(KEY)) {
             DebugGuiScaleOption.load(options.getString(KEY));
         }
     }
 
-    @Redirect(method = "save", at = @At(value = "INVOKE", target = "Ljava/io/PrintWriter;println(Ljava/lang/String;)V", ordinal = 0))
-    private void debughudbackport$saveDebugGuiScale(PrintWriter writer, String versionLine) {
+    @Redirect(
+            method = "save",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Ljava/io/PrintWriter;println(Ljava/lang/String;)V",
+                            ordinal = 0))
+    private void debughudbackport$saveDebugGuiScale(
+            final PrintWriter writer, final String versionLine) {
         writer.println(versionLine);
         writer.println(KEY + ":" + DebugGuiScaleOption.get());
     }

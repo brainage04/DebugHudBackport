@@ -20,21 +20,25 @@ import net.minecraft.world.level.material.FluidState;
 
 /**
  * The fog 26.4 applies to the lines and labels of the debug renderers. 26.4's line and world text
- * shaders blend the colour towards the fog colour by the larger of two ramps: the environmental
- * one over the straight distance from the camera, and the render distance one over the
- * cylindrical distance (the larger of the horizontal and the vertical distance). Quads, fans and
- * points are not fogged. The environments follow 26.4's {@code FogRenderer} setup (lava,
- * blindness, water, atmospheric with its rain and boss adjustments). 1.16.1's fixed-function fog
- * has neither ramp, and the lines are drawn in screen space, so the blend is done on the colours.
- * The fog colour is the one 1.16.1 computed for this frame.
+ * shaders blend the colour towards the fog colour by the larger of two ramps: the environmental one
+ * over the straight distance from the camera, and the render distance one over the cylindrical
+ * distance (the larger of the horizontal and the vertical distance). Quads, fans and points are not
+ * fogged. The environments follow 26.4's {@code FogRenderer} setup (lava, blindness, water,
+ * atmospheric with its rain and boss adjustments). 1.16.1's fixed-function fog has neither ramp,
+ * and the lines are drawn in screen space, so the blend is done on the colours. The fog colour is
+ * the one 1.16.1 computed for this frame.
  */
 final class GizmoFog {
     private static final float RAIN_FOG_START_OFFSET = -160.0F;
     private static final float RAIN_FOG_END_OFFSET = -256.0F;
     private static final float MIN_RAIN_FOG_SKY_LIGHT = 8.0F;
 
-    /** 26.4's smoothed rain fog factor; it follows the rain with a lag, so it is carried between frames. */
+    /**
+     * 26.4's smoothed rain fog factor; it follows the rain with a lag, so it is carried between
+     * frames.
+     */
     private static float rainFogMultiplier;
+
     private static long lastRainUpdate;
 
     private final float environmentalStart;
@@ -45,7 +49,11 @@ final class GizmoFog {
     private final float green;
     private final float blue;
 
-    private GizmoFog(float environmentalStart, float environmentalEnd, float renderDistanceStart, float renderDistanceEnd) {
+    private GizmoFog(
+            final float environmentalStart,
+            final float environmentalEnd,
+            final float renderDistanceStart,
+            final float renderDistanceEnd) {
         this.environmentalStart = environmentalStart;
         this.environmentalEnd = environmentalEnd;
         this.renderDistanceStart = renderDistanceStart;
@@ -56,21 +64,26 @@ final class GizmoFog {
     }
 
     static GizmoFog none() {
-        return new GizmoFog(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY);
+        return new GizmoFog(
+                Float.POSITIVE_INFINITY,
+                Float.POSITIVE_INFINITY,
+                Float.POSITIVE_INFINITY,
+                Float.POSITIVE_INFINITY);
     }
 
-    static GizmoFog current(float partialTicks) {
-        Minecraft minecraft = Minecraft.getInstance();
-        ClientLevel level = minecraft.level;
-        Camera camera = minecraft.gameRenderer.getMainCamera();
-        float renderDistance = minecraft.options.renderDistance * 16;
+    static GizmoFog current(final float partialTicks) {
+        final Minecraft minecraft = Minecraft.getInstance();
+        final ClientLevel level = minecraft.level;
+        final Camera camera = minecraft.gameRenderer.getMainCamera();
+        final float renderDistance = minecraft.options.renderDistance * 16;
         float start;
         float end;
 
-        Entity entity = camera.getEntity();
-        FluidState fluid = camera.getFluidInCamera();
-        LivingEntity living = entity instanceof LivingEntity ? (LivingEntity) entity : null;
-        MobEffectInstance blindness = living == null ? null : living.getEffect(MobEffects.BLINDNESS);
+        final Entity entity = camera.getEntity();
+        final FluidState fluid = camera.getFluidInCamera();
+        final LivingEntity living = entity instanceof LivingEntity ? (LivingEntity) entity : null;
+        final MobEffectInstance blindness =
+                living == null ? null : living.getEffect(MobEffects.BLINDNESS);
         if (fluid.is(FluidTags.LAVA)) {
             if (entity.isSpectator()) {
                 start = -8.0F;
@@ -83,7 +96,8 @@ final class GizmoFog {
                 end = 1.0F;
             }
         } else if (blindness != null) {
-            float distance = Mth.lerp(Math.min(1.0F, blindness.getDuration() / 20.0F), renderDistance, 5.0F);
+            final float distance =
+                    Mth.lerp(Math.min(1.0F, blindness.getDuration() / 20.0F), renderDistance, 5.0F);
             start = distance * 0.25F;
             end = distance;
         } else if (fluid.is(FluidTags.WATER)) {
@@ -100,7 +114,7 @@ final class GizmoFog {
                 start = 0.0F;
                 end = 1024.0F;
             }
-            float rain = updateRainFogMultiplier(minecraft, level, camera, partialTicks);
+            final float rain = updateRainFogMultiplier(minecraft, level, camera, partialTicks);
             start += RAIN_FOG_START_OFFSET * rain;
             end = Math.max(Math.min(96.0F, end), end + RAIN_FOG_END_OFFSET * rain);
             if (minecraft.gui.getBossOverlay().shouldCreateWorldFog()) {
@@ -109,64 +123,99 @@ final class GizmoFog {
             }
         }
 
-        float span = Mth.clamp(renderDistance / 10.0F, 4.0F, 64.0F);
+        final float span = Mth.clamp(renderDistance / 10.0F, 4.0F, 64.0F);
         return new GizmoFog(start, end, renderDistance - span, renderDistance);
     }
 
-    private static float updateRainFogMultiplier(Minecraft minecraft, ClientLevel level, Camera camera, float partialTicks) {
-        long now = System.nanoTime();
-        float deltaTicks = lastRainUpdate == 0L ? 0.0F : Math.min(5.0F, (now - lastRainUpdate) / 50_000_000.0F);
+    private static float updateRainFogMultiplier(
+            final Minecraft minecraft,
+            final ClientLevel level,
+            final Camera camera,
+            final float partialTicks) {
+        final long now = System.nanoTime();
+        final float deltaTicks =
+                lastRainUpdate == 0L
+                        ? 0.0F
+                        : Math.min(5.0F, (now - lastRainUpdate) / 50_000_000.0F);
         lastRainUpdate = now;
         if (level == null) {
             return 0.0F;
         }
-        BlockPos pos = camera.getBlockPosition();
-        Biome biome = level.getBiome(pos);
-        boolean rainsInBiome = biome.getPrecipitation() != Biome.Precipitation.NONE;
-        float skyLight = Mth.clamp(
-                (level.getLightEngine().getLayerListener(LightLayer.SKY).getLightValue(pos) - MIN_RAIN_FOG_SKY_LIGHT) / 7.0F, 0.0F, 1.0F);
-        float target = level.getRainLevel(partialTicks) * skyLight * (rainsInBiome ? 1.0F : 0.5F);
+        final BlockPos pos = camera.getBlockPosition();
+        final Biome biome = level.getBiome(pos);
+        final boolean rainsInBiome = biome.getPrecipitation() != Biome.Precipitation.NONE;
+        final float skyLight =
+                Mth.clamp(
+                        (level.getLightEngine().getLayerListener(LightLayer.SKY).getLightValue(pos)
+                                        - MIN_RAIN_FOG_SKY_LIGHT)
+                                / 7.0F,
+                        0.0F,
+                        1.0F);
+        final float target =
+                level.getRainLevel(partialTicks) * skyLight * (rainsInBiome ? 1.0F : 0.5F);
         rainFogMultiplier += (target - rainFogMultiplier) * deltaTicks * 0.2F;
         return rainFogMultiplier;
     }
 
-    static float sphericalDistance(float x, float y, float z) {
+    static float sphericalDistance(final float x, final float y, final float z) {
         return (float) Math.sqrt(x * x + y * y + z * z);
     }
 
-    static float cylindricalDistance(float x, float y, float z) {
+    static float cylindricalDistance(final float x, final float y, final float z) {
         return Math.max((float) Math.sqrt(x * x + z * z), Math.abs(y));
     }
 
     /**
      * The fog 26.4's shaders blend in, 0 (none) to 1 (fully the fog colour), for the two distances.
-     * The shaders get the distances per vertex and interpolate them across a line, so for a line they
-     * are the interpolated ones, not those of the fragment's actual position.
+     * The shaders get the distances per vertex and interpolate them across a line, so for a line
+     * they are the interpolated ones, not those of the fragment's actual position.
      */
-    float value(float sphericalDistance, float cylindricalDistance) {
+    float value(final float sphericalDistance, final float cylindricalDistance) {
         return Math.max(
-                linear(sphericalDistance, environmentalStart, environmentalEnd),
-                linear(cylindricalDistance, renderDistanceStart, renderDistanceEnd));
+                linear(sphericalDistance, this.environmentalStart, this.environmentalEnd),
+                linear(cylindricalDistance, this.renderDistanceStart, this.renderDistanceEnd));
     }
 
-    float[] splitPoints(float sphericalStart, float cylindricalStart, float sphericalEnd, float cylindricalEnd) {
-        float[] candidates = new float[6];
+    float[] splitPoints(
+            final float sphericalStart,
+            final float cylindricalStart,
+            final float sphericalEnd,
+            final float cylindricalEnd) {
+        final float[] candidates = new float[6];
         int count = 0;
-        count = addRampEdges(candidates, count, sphericalStart, sphericalEnd, environmentalStart, environmentalEnd);
-        count = addRampEdges(candidates, count, cylindricalStart, cylindricalEnd, renderDistanceStart, renderDistanceEnd);
-        float[] points = new float[count + 2];
+        count =
+                addRampEdges(
+                        candidates,
+                        count,
+                        sphericalStart,
+                        sphericalEnd,
+                        this.environmentalStart,
+                        this.environmentalEnd);
+        count =
+                addRampEdges(
+                        candidates,
+                        count,
+                        cylindricalStart,
+                        cylindricalEnd,
+                        this.renderDistanceStart,
+                        this.renderDistanceEnd);
+        final float[] points = new float[count + 2];
         System.arraycopy(candidates, 0, points, 1, count);
         points[count + 1] = 1.0F;
         Arrays.sort(points);
         // The ramps can cross inside a stretch where both are linear; split there too.
-        float[] result = new float[points.length * 2];
+        final float[] result = new float[points.length * 2];
         int resultCount = 0;
         for (int i = 0; i < points.length; i++) {
             if (i > 0) {
-                float a = points[i - 1];
-                float b = points[i];
-                float differenceA = rampDifference(a, sphericalStart, cylindricalStart, sphericalEnd, cylindricalEnd);
-                float differenceB = rampDifference(b, sphericalStart, cylindricalStart, sphericalEnd, cylindricalEnd);
+                final float a = points[i - 1];
+                final float b = points[i];
+                final float differenceA =
+                        this.rampDifference(
+                                a, sphericalStart, cylindricalStart, sphericalEnd, cylindricalEnd);
+                final float differenceB =
+                        this.rampDifference(
+                                b, sphericalStart, cylindricalStart, sphericalEnd, cylindricalEnd);
                 if (differenceA * differenceB < 0.0F) {
                     result[resultCount++] = a + (b - a) * differenceA / (differenceA - differenceB);
                 }
@@ -176,12 +225,18 @@ final class GizmoFog {
         return Arrays.copyOf(result, resultCount);
     }
 
-    private static int addRampEdges(float[] into, int count, float distanceStart, float distanceEnd, float rampStart, float rampEnd) {
+    private static int addRampEdges(
+            final float[] into,
+            final int count,
+            final float distanceStart,
+            final float distanceEnd,
+            final float rampStart,
+            final float rampEnd) {
         if (distanceStart == distanceEnd) {
             return count;
         }
         for (float edge : new float[] {rampStart, rampEnd}) {
-            float t = (edge - distanceStart) / (distanceEnd - distanceStart);
+            final float t = (edge - distanceStart) / (distanceEnd - distanceStart);
             if (t > 0.0F && t < 1.0F) {
                 into[count++] = t;
             }
@@ -189,12 +244,23 @@ final class GizmoFog {
         return count;
     }
 
-    private float rampDifference(float t, float sphericalStart, float cylindricalStart, float sphericalEnd, float cylindricalEnd) {
-        return linear(sphericalStart + (sphericalEnd - sphericalStart) * t, environmentalStart, environmentalEnd)
-                - linear(cylindricalStart + (cylindricalEnd - cylindricalStart) * t, renderDistanceStart, renderDistanceEnd);
+    private float rampDifference(
+            final float t,
+            final float sphericalStart,
+            final float cylindricalStart,
+            final float sphericalEnd,
+            final float cylindricalEnd) {
+        return linear(
+                        sphericalStart + (sphericalEnd - sphericalStart) * t,
+                        this.environmentalStart,
+                        this.environmentalEnd)
+                - linear(
+                        cylindricalStart + (cylindricalEnd - cylindricalStart) * t,
+                        this.renderDistanceStart,
+                        this.renderDistanceEnd);
     }
 
-    private static float linear(float distance, float start, float end) {
+    private static float linear(final float distance, final float start, final float end) {
         if (distance <= start) {
             return 0.0F;
         }
@@ -204,13 +270,13 @@ final class GizmoFog {
         return (distance - start) / (end - start);
     }
 
-    int apply(int argb, float fog) {
+    int apply(final int argb, final float fog) {
         if (fog <= 0.0F) {
             return argb;
         }
-        int r = Mth.floor(Mth.lerp(fog, Argb.red(argb), red * 255.0F) + 0.5F);
-        int g = Mth.floor(Mth.lerp(fog, Argb.green(argb), green * 255.0F) + 0.5F);
-        int b = Mth.floor(Mth.lerp(fog, Argb.blue(argb), blue * 255.0F) + 0.5F);
+        final int r = Mth.floor(Mth.lerp(fog, Argb.red(argb), this.red * 255.0F) + 0.5F);
+        final int g = Mth.floor(Mth.lerp(fog, Argb.green(argb), this.green * 255.0F) + 0.5F);
+        final int b = Mth.floor(Mth.lerp(fog, Argb.blue(argb), this.blue * 255.0F) + 0.5F);
         return Argb.color(Argb.alpha(argb), r, g, b);
     }
 }

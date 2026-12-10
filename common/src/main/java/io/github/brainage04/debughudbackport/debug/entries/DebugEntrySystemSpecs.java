@@ -3,43 +3,43 @@ package io.github.brainage04.debughudbackport.debug.entries;
 import com.mojang.blaze3d.platform.GlUtil;
 import com.mojang.blaze3d.platform.Window;
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
-import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
-import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.InfoParity;
-import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
-import javax.annotation.Nullable;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-public final class DebugEntrySystemSpecs implements DebugScreenEntry {
-    private final InfoParity parity;
+public final class DebugEntrySystemSpecs implements IDebugScreenEntry {
+    private final EnumInfoParity parity;
 
-    public DebugEntrySystemSpecs(InfoParity parity) {
+    public DebugEntrySystemSpecs(final EnumInfoParity parity) {
         this.parity = parity;
     }
 
     @Override
     public void display(
-            DebugScreenDisplayer displayer,
-            @Nullable Level serverOrClientLevel,
-            @Nullable LevelChunk clientChunk,
-            @Nullable LevelChunk serverChunk) {
-        Window window = Minecraft.getInstance().getWindow();
-        String vendor = GlUtil.getVendor();
-        double pixelDensity = window.getScreenWidth() == 0 ? 1.0 : (double) window.getWidth() / window.getScreenWidth();
-        if (displayer.vanillaShows(Line.JAVA)) {
+            final IDebugScreenDisplayer displayer,
+            @Nullable final Level serverOrClientLevel,
+            @Nullable final LevelChunk clientChunk,
+            @Nullable final LevelChunk serverChunk) {
+        final Window window = Minecraft.getInstance().getWindow();
+        final String vendor = GlUtil.getVendor();
+        final double pixelDensity = window.getScreenWidth() == 0 ? 1.0 : (double) window.getWidth() / window.getScreenWidth();
+        if (displayer.vanillaShows(EnumLine.JAVA)) {
             displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "Java", fact -> {
                 fact.value(System.getProperty("java.version"));
-                if (parity == InfoParity.VANILLA) {
+                if (this.parity == EnumInfoParity.VANILLA) {
                     fact.text(" ").value(Minecraft.getInstance().is64Bit() ? "64bit" : "32bit");
                 }
             });
         }
-        if (displayer.vanillaShows(Line.CPU)) {
+        if (displayer.vanillaShows(EnumLine.CPU)) {
             displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "CPU", fact -> fact.value(GlUtil.getCpuInfo()));
         }
-        if (displayer.vanillaShows(Line.DISPLAY)) {
+        if (displayer.vanillaShows(EnumLine.DISPLAY)) {
             displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "Display", fact -> fact.value(window.getWidth())
                     .text("x")
                     .value(window.getHeight())
@@ -47,7 +47,7 @@ public final class DebugEntrySystemSpecs implements DebugScreenEntry {
                     .value(vendor)
                     .text(")"));
         }
-        if (parity == InfoParity.MODERN) {
+        if (this.parity == EnumInfoParity.MODERN) {
             displayer.addFactToGroup(DebugGroups.SYSTEM_SPECS, "Window", fact -> fact.value(window.getScreenWidth())
                     .text("x")
                     .value(window.getScreenHeight())
@@ -55,16 +55,16 @@ public final class DebugEntrySystemSpecs implements DebugScreenEntry {
                     .formattedValue("%.2f", pixelDensity)
                     .text("x pixel density)"));
         }
-        if (displayer.vanillaShows(Line.GL_RENDERER)) {
+        if (displayer.vanillaShows(EnumLine.GL_RENDERER)) {
             displayer.addToGroup(DebugGroups.SYSTEM_SPECS, GlUtil.getRenderer());
         }
-        if (displayer.vanillaShows(Line.GL_VERSION)) {
+        if (displayer.vanillaShows(EnumLine.GL_VERSION)) {
             displayer.addToGroup(DebugGroups.SYSTEM_SPECS, "OpenGL " + GlUtil.getOpenGLVersion());
         }
     }
 
     @Override
-    public boolean isAllowed(boolean reducedDebugInfo) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

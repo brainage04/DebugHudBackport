@@ -1,30 +1,30 @@
 package io.github.brainage04.debughudbackport.debug;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
-public enum DebugScreenProfile {
+public enum EnumDebugScreenProfile {
     DEFAULT("default", "debug.options.profile.default"),
     PERFORMANCE("performance", "debug.options.profile.performance");
 
     private final String serializedName;
     private final String translationKey;
 
-    DebugScreenProfile(String serializedName, String translationKey) {
+    EnumDebugScreenProfile(final String serializedName, final String translationKey) {
         this.serializedName = serializedName;
         this.translationKey = translationKey;
     }
 
     public String getSerializedName() {
-        return serializedName;
+        return this.serializedName;
     }
 
     public String translationKey() {
-        return translationKey;
+        return this.translationKey;
     }
 
     @Nullable
-    public static DebugScreenProfile bySerializedName(String name) {
-        for (DebugScreenProfile profile : values()) {
+    public static EnumDebugScreenProfile bySerializedName(final String name) {
+        for (EnumDebugScreenProfile profile : values()) {
             if (profile.serializedName.equals(name)) {
                 return profile;
             }

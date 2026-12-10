@@ -9,21 +9,32 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-final class CollisionBoxRenderer implements DebugRenderer {
+final class CollisionBoxRenderer implements IDebugRenderer {
     private double lastUpdateTime = Double.MIN_VALUE;
     private List<VoxelShape> shapes = Collections.emptyList();
 
     @Override
-    public void emitGizmos(double camX, double camY, double camZ, DebugFrustum frustum, float partialTicks) {
-        double time = Util.getNanos();
-        if (time - lastUpdateTime > 1.0E8) {
-            lastUpdateTime = time;
-            Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
-            shapes = cameraEntity.level.getCollisions(cameraEntity, cameraEntity.getBoundingBox().inflate(6.0), entity -> true)
-                    .collect(Collectors.toList());
+    public void emitGizmos(
+            final double camX,
+            final double camY,
+            final double camZ,
+            final DebugFrustum frustum,
+            final float partialTicks) {
+        final double time = Util.getNanos();
+        if (time - this.lastUpdateTime > 1.0E8) {
+            this.lastUpdateTime = time;
+            final Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
+            this.shapes =
+                    cameraEntity
+                            .level
+                            .getCollisions(
+                                    cameraEntity,
+                                    cameraEntity.getBoundingBox().inflate(6.0),
+                                    entity -> true)
+                            .collect(Collectors.toList());
         }
-        GizmoStyle style = GizmoStyle.stroke(-1);
-        for (VoxelShape shape : shapes) {
+        final GizmoStyle style = GizmoStyle.stroke(-1);
+        for (VoxelShape shape : this.shapes) {
             for (AABB aabb : shape.toAabbs()) {
                 Gizmos.cuboid(aabb, style);
             }

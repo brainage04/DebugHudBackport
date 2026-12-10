@@ -16,7 +16,7 @@ public final class DebugModifier {
         return down;
     }
 
-    public static void set(boolean down) {
+    public static void set(final boolean down) {
         DebugModifier.down = down;
     }
 }

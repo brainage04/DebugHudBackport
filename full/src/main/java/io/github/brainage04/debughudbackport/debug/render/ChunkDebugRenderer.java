@@ -3,7 +3,6 @@ package io.github.brainage04.debughudbackport.debug.render;
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientChunkCache;
@@ -17,37 +16,44 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
-final class ChunkDebugRenderer implements DebugRenderer {
+final class ChunkDebugRenderer implements IDebugRenderer {
     private static final int RADIUS = 12;
 
     private double lastUpdateTime = Double.MIN_VALUE;
-    @Nullable
-    private ChunkData data;
+    @Nullable private ChunkData data;
 
     @Override
-    public void emitGizmos(double camX, double camY, double camZ, DebugFrustum frustum, float partialTicks) {
-        Minecraft minecraft = Minecraft.getInstance();
-        double time = Util.getNanos();
-        if (time - lastUpdateTime > 3.0E9) {
-            lastUpdateTime = time;
-            IntegratedServer server = minecraft.getSingleplayerServer();
-            data = server != null ? new ChunkData(minecraft, server, camX, camZ) : null;
+    public void emitGizmos(
+            final double camX,
+            final double camY,
+            final double camZ,
+            final DebugFrustum frustum,
+            final float partialTicks) {
+        final Minecraft minecraft = Minecraft.getInstance();
+        final double time = Util.getNanos();
+        if (time - this.lastUpdateTime > 3.0E9) {
+            this.lastUpdateTime = time;
+            final IntegratedServer server = minecraft.getSingleplayerServer();
+            this.data = server != null ? new ChunkData(minecraft, server, camX, camZ) : null;
         }
-        if (data == null) {
+        if (this.data == null) {
             return;
         }
-        Map<ChunkPos, String> serverData = data.serverData.getNow(null);
-        double y = minecraft.gameRenderer.getMainCamera().getPosition().y * 0.85;
-        for (Map.Entry<ChunkPos, String> entry : data.clientData.entrySet()) {
-            ChunkPos pos = entry.getKey();
+        final Map<ChunkPos, String> serverData = this.data.serverData.getNow(null);
+        final double y = minecraft.gameRenderer.getMainCamera().getPosition().y * 0.85;
+        for (Map.Entry<ChunkPos, String> entry : this.data.clientData.entrySet()) {
+            final ChunkPos pos = entry.getKey();
             String value = entry.getValue();
             if (serverData != null) {
                 value = value + serverData.get(pos);
             }
             int yOffset = 0;
             for (String part : value.split("\n")) {
-                Gizmos.billboardText(part, new Vec3(pos.x * 16 + 8, y + yOffset, pos.z * 16 + 8),
+                Gizmos.billboardText(
+                                part,
+                                new Vec3(pos.x * 16 + 8, y + yOffset, pos.z * 16 + 8),
                                 TextStyle.whiteAndCentered().withScale(2.4F))
                         .setAlwaysOnTop();
                 yOffset -= 2;
@@ -59,16 +65,21 @@ final class ChunkDebugRenderer implements DebugRenderer {
         private final Map<ChunkPos, String> clientData;
         private final CompletableFuture<Map<ChunkPos, String>> serverData;
 
-        private ChunkData(Minecraft minecraft, IntegratedServer server, double camX, double camZ) {
-            ClientLevel clientLevel = minecraft.level;
-            ResourceKey<Level> dimension = clientLevel.dimension();
-            int cx = (int) Math.floor(camX) >> 4;
-            int cz = (int) Math.floor(camZ) >> 4;
-            ImmutableMap.Builder<ChunkPos, String> builder = ImmutableMap.builder();
-            ClientChunkCache clientChunkSource = clientLevel.getChunkSource();
+        private ChunkData(
+                final Minecraft minecraft,
+                final IntegratedServer server,
+                final double camX,
+                final double camZ) {
+            final ClientLevel clientLevel = minecraft.level;
+            final ResourceKey<Level> dimension = clientLevel.dimension();
+            final int cx = (int) Math.floor(camX) >> 4;
+            final int cz = (int) Math.floor(camZ) >> 4;
+            final ImmutableMap.Builder<ChunkPos, String> builder = ImmutableMap.builder();
+            final ClientChunkCache clientChunkSource = clientLevel.getChunkSource();
             for (int x = cx - RADIUS; x <= cx + RADIUS; x++) {
                 for (int z = cz - RADIUS; z <= cz + RADIUS; z++) {
-                    LevelChunk clientChunk = clientChunkSource.getChunk(x, z, ChunkStatus.FULL, false);
+                    final LevelChunk clientChunk =
+                            clientChunkSource.getChunk(x, z, ChunkStatus.FULL, false);
                     String result = "Client: ";
                     if (clientChunk == null) {
                         result = result + "0n/a\n";
@@ -78,22 +89,29 @@ final class ChunkDebugRenderer implements DebugRenderer {
                     builder.put(new ChunkPos(x, z), result);
                 }
             }
-            clientData = builder.build();
-            serverData = server.submit(() -> {
-                ServerLevel serverLevel = server.getLevel(dimension);
-                if (serverLevel == null) {
-                    return ImmutableMap.of();
-                }
-                ImmutableMap.Builder<ChunkPos, String> serverBuilder = ImmutableMap.builder();
-                ServerChunkCache serverChunkSource = serverLevel.getChunkSource();
-                for (int x = cx - RADIUS; x <= cx + RADIUS; x++) {
-                    for (int z = cz - RADIUS; z <= cz + RADIUS; z++) {
-                        ChunkPos pos = new ChunkPos(x, z);
-                        serverBuilder.put(pos, "Server: " + serverChunkSource.getChunkDebugData(pos));
-                    }
-                }
-                return serverBuilder.build();
-            });
+            this.clientData = builder.build();
+            this.serverData =
+                    server.submit(
+                            () -> {
+                                final ServerLevel serverLevel = server.getLevel(dimension);
+                                if (serverLevel == null) {
+                                    return ImmutableMap.of();
+                                }
+                                final ImmutableMap.Builder<ChunkPos, String> serverBuilder =
+                                        ImmutableMap.builder();
+                                final ServerChunkCache serverChunkSource =
+                                        serverLevel.getChunkSource();
+                                for (int x = cx - RADIUS; x <= cx + RADIUS; x++) {
+                                    for (int z = cz - RADIUS; z <= cz + RADIUS; z++) {
+                                        final ChunkPos pos = new ChunkPos(x, z);
+                                        serverBuilder.put(
+                                                pos,
+                                                "Server: "
+                                                        + serverChunkSource.getChunkDebugData(pos));
+                                    }
+                                }
+                                return serverBuilder.build();
+                            });
         }
     }
 }

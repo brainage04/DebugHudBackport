@@ -21,31 +21,46 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MinecraftMixin {
     @Inject(
             method = "runTick",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/components/toasts/ToastComponent;render(Lcom/mojang/blaze3d/vertex/PoseStack;)V",
-                    shift = At.Shift.AFTER))
-    private void debughudbackport$renderDebugOverlay(boolean tick, CallbackInfo ci) {
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/gui/components/toasts/ToastComponent;render(Lcom/mojang/blaze3d/vertex/PoseStack;)V",
+                            shift = At.Shift.AFTER))
+    private void debughudbackport$renderDebugOverlay(final boolean tick, final CallbackInfo ci) {
         DebugOverlay.renderOnTop();
     }
 
     @Inject(method = "renderFpsMeter", at = @At("HEAD"), cancellable = true)
-    private void debughudbackport$skipVanillaPie(PoseStack poseStack, ProfileResults results, CallbackInfo ci) {
+    private void debughudbackport$skipVanillaPie(
+            final PoseStack poseStack, final ProfileResults results, final CallbackInfo ci) {
         ci.cancel();
     }
 
-    @Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/MouseHandler;turnPlayer()V"))
-    private void debughudbackport$beginGpuTimer(boolean tick, CallbackInfo ci) {
+    @Inject(
+            method = "runTick",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/MouseHandler;turnPlayer()V"))
+    private void debughudbackport$beginGpuTimer(final boolean tick, final CallbackInfo ci) {
         GpuUtilization.beginFrame();
     }
 
-    @Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;updateDisplay()V"))
-    private void debughudbackport$endGpuTimer(boolean tick, CallbackInfo ci) {
+    @Inject(
+            method = "runTick",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lcom/mojang/blaze3d/platform/Window;updateDisplay()V"))
+    private void debughudbackport$endGpuTimer(final boolean tick, final CallbackInfo ci) {
         GpuUtilization.endFrame();
     }
 
-    @ModifyArg(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/FrameTimer;logFrameDuration(J)V"))
-    private long debughudbackport$recordFrameDuration(long frameDuration) {
+    @ModifyArg(
+            method = "runTick",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lnet/minecraft/util/FrameTimer;logFrameDuration(J)V"))
+    private long debughudbackport$recordFrameDuration(final long frameDuration) {
         GpuUtilization.frameDuration(frameDuration);
         return frameDuration;
     }

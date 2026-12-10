@@ -1,8 +1,8 @@
 package io.github.brainage04.debughudbackport.speedrun;
 
-import io.github.brainage04.debughudbackport.debug.DebugEntrySelection;
-import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.InfoParity;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
+import io.github.brainage04.debughudbackport.debug.IDebugEntrySelection;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryChunkRenderStats;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryChunkSourceStats;
 import io.github.brainage04.debughudbackport.debug.entries.DebugEntryClientState;
@@ -22,79 +22,83 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
-final class SpeedrunEntries implements DebugEntrySelection {
-    private final Map<ResourceLocation, DebugScreenEntry> entries = new TreeMap<>();
+final class SpeedrunEntries implements IDebugEntrySelection {
+    private final Map<ResourceLocation, IDebugScreenEntry> entries = new TreeMap<>();
     private final List<ResourceLocation> currentlyEnabled = new ArrayList<>();
     private long currentlyEnabledVersion;
     private boolean built;
     private boolean builtForReducedInfo;
 
     SpeedrunEntries() {
-        register("game_version", new DebugEntryVersion(InfoParity.VANILLA));
-        register("fps", new DebugEntryFps(InfoParity.VANILLA));
-        register("tps", new DebugEntryTps(InfoParity.VANILLA));
-        register("memory", new DebugEntryMemory(InfoParity.VANILLA));
-        register("system_specs", new DebugEntrySystemSpecs(InfoParity.VANILLA));
-        register("looking_at_block_state", new DebugEntryLookingAt.BlockStateInfo());
-        register("looking_at_block_tags", new DebugEntryLookingAt.BlockTagInfo());
-        register("looking_at_fluid_state", new DebugEntryLookingAt.FluidStateInfo());
-        register("looking_at_fluid_tags", new DebugEntryLookingAt.FluidTagInfo());
-        register("looking_at_entity", new DebugEntryLookingAtEntity(InfoParity.VANILLA));
-        register("chunk_render_stats", new DebugEntryChunkRenderStats(InfoParity.VANILLA));
-        register("entity_render_stats", new DebugEntryEntityRenderStats(InfoParity.VANILLA));
-        register("particle_render_stats", new DebugEntryParticleRenderStats(InfoParity.VANILLA));
-        register("chunk_source_stats", new DebugEntryChunkSourceStats(InfoParity.VANILLA));
-        register("player_position", new DebugEntryPosition(InfoParity.VANILLA));
-        register("player_section_position", new DebugEntryPosition.Section());
-        register("light_levels", new DebugEntryWorld.Light(InfoParity.VANILLA));
-        register("heightmap", new DebugEntryWorld.HeightmapInfo(InfoParity.VANILLA));
-        register("biome", new DebugEntryWorld.Biome(InfoParity.VANILLA));
-        register("local_difficulty", new DebugEntryWorld.LocalDifficulty(InfoParity.VANILLA));
-        register("day_count", new DebugEntryWorld.DayCount(InfoParity.VANILLA));
-        register("entity_spawn_counts", new DebugEntryWorld.SpawnCounts(InfoParity.VANILLA));
-        register("sound_mood", new DebugEntryClientState.SoundMood(InfoParity.VANILLA));
-        register("post_effects", new DebugEntryClientState.PostEffects());
+        this.register("game_version", new DebugEntryVersion(EnumInfoParity.VANILLA));
+        this.register("fps", new DebugEntryFps(EnumInfoParity.VANILLA));
+        this.register("tps", new DebugEntryTps(EnumInfoParity.VANILLA));
+        this.register("memory", new DebugEntryMemory(EnumInfoParity.VANILLA));
+        this.register("system_specs", new DebugEntrySystemSpecs(EnumInfoParity.VANILLA));
+        this.register("looking_at_block_state", new DebugEntryLookingAt.BlockStateInfo());
+        this.register("looking_at_block_tags", new DebugEntryLookingAt.BlockTagInfo());
+        this.register("looking_at_fluid_state", new DebugEntryLookingAt.FluidStateInfo());
+        this.register("looking_at_fluid_tags", new DebugEntryLookingAt.FluidTagInfo());
+        this.register("looking_at_entity", new DebugEntryLookingAtEntity(EnumInfoParity.VANILLA));
+        this.register("chunk_render_stats", new DebugEntryChunkRenderStats(EnumInfoParity.VANILLA));
+        this.register(
+                "entity_render_stats", new DebugEntryEntityRenderStats(EnumInfoParity.VANILLA));
+        this.register(
+                "particle_render_stats", new DebugEntryParticleRenderStats(EnumInfoParity.VANILLA));
+        this.register("chunk_source_stats", new DebugEntryChunkSourceStats(EnumInfoParity.VANILLA));
+        this.register("player_position", new DebugEntryPosition(EnumInfoParity.VANILLA));
+        this.register("player_section_position", new DebugEntryPosition.Section());
+        this.register("light_levels", new DebugEntryWorld.Light(EnumInfoParity.VANILLA));
+        this.register("heightmap", new DebugEntryWorld.HeightmapInfo(EnumInfoParity.VANILLA));
+        this.register("biome", new DebugEntryWorld.Biome(EnumInfoParity.VANILLA));
+        this.register(
+                "local_difficulty", new DebugEntryWorld.LocalDifficulty(EnumInfoParity.VANILLA));
+        this.register("day_count", new DebugEntryWorld.DayCount(EnumInfoParity.VANILLA));
+        this.register(
+                "entity_spawn_counts", new DebugEntryWorld.SpawnCounts(EnumInfoParity.VANILLA));
+        this.register("sound_mood", new DebugEntryClientState.SoundMood(EnumInfoParity.VANILLA));
+        this.register("post_effects", new DebugEntryClientState.PostEffects());
     }
 
-    private void register(String path, DebugScreenEntry entry) {
-        entries.put(new ResourceLocation(path), entry);
+    private void register(final String path, final IDebugScreenEntry entry) {
+        this.entries.put(new ResourceLocation(path), entry);
     }
 
     @Override
     public List<ResourceLocation> getCurrentlyEnabled() {
-        refresh();
-        return Collections.unmodifiableList(currentlyEnabled);
+        this.refresh();
+        return Collections.unmodifiableList(this.currentlyEnabled);
     }
 
     @Override
     public long getCurrentlyEnabledVersion() {
-        refresh();
-        return currentlyEnabledVersion;
+        this.refresh();
+        return this.currentlyEnabledVersion;
     }
 
     @Nullable
     @Override
-    public DebugScreenEntry getEntry(ResourceLocation id) {
-        return entries.get(id);
+    public IDebugScreenEntry getEntry(final ResourceLocation id) {
+        return this.entries.get(id);
     }
 
     private void refresh() {
-        boolean reducedInfo = Minecraft.getInstance().showOnlyReducedInfo();
-        if (built && reducedInfo == builtForReducedInfo) {
+        final boolean reducedInfo = Minecraft.getInstance().showOnlyReducedInfo();
+        if (this.built && reducedInfo == this.builtForReducedInfo) {
             return;
         }
-        currentlyEnabled.clear();
-        for (Map.Entry<ResourceLocation, DebugScreenEntry> entry : entries.entrySet()) {
+        this.currentlyEnabled.clear();
+        for (Map.Entry<ResourceLocation, IDebugScreenEntry> entry : this.entries.entrySet()) {
             if (entry.getValue().isAllowed(reducedInfo)) {
-                currentlyEnabled.add(entry.getKey());
+                this.currentlyEnabled.add(entry.getKey());
             }
         }
-        currentlyEnabledVersion++;
-        builtForReducedInfo = reducedInfo;
-        built = true;
+        this.currentlyEnabledVersion++;
+        this.builtForReducedInfo = reducedInfo;
+        this.built = true;
     }
 }

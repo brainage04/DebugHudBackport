@@ -12,34 +12,34 @@ public final class DebugFact {
 
     private final MutableComponent component = new TextComponent("");
 
-    public DebugFact text(Component text) {
-        component.append(text);
+    public DebugFact text(final Component text) {
+        this.component.append(text);
         return this;
     }
 
-    public DebugFact text(String text) {
-        component.append(text);
+    public DebugFact text(final String text) {
+        this.component.append(text);
         return this;
     }
 
-    public DebugFact value(String value) {
-        component.append(new TextComponent(value).withStyle(VALUE_STYLE));
+    public DebugFact value(final String value) {
+        this.component.append(new TextComponent(value).withStyle(VALUE_STYLE));
         return this;
     }
 
-    public DebugFact value(long value) {
-        return value(String.valueOf(value));
+    public DebugFact value(final long value) {
+        return this.value(String.valueOf(value));
     }
 
-    public DebugFact value(int value) {
-        return value(String.valueOf(value));
+    public DebugFact value(final int value) {
+        return this.value(String.valueOf(value));
     }
 
-    public DebugFact formattedValue(String format, Object... args) {
-        return value(String.format(Locale.ROOT, format, args));
+    public DebugFact formattedValue(final String format, final Object... args) {
+        return this.value(String.format(Locale.ROOT, format, args));
     }
 
     public Component result() {
-        return component;
+        return this.component;
     }
 }

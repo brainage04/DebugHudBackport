@@ -14,29 +14,51 @@ import net.minecraft.util.Mth;
 final class CompactButton extends Button {
     private static final int TEXTURE_HEIGHT = 20;
 
-    CompactButton(int x, int y, int width, int height, Component message, OnPress onPress) {
+    CompactButton(
+            final int x,
+            final int y,
+            final int width,
+            final int height,
+            final Component message,
+            final OnPress onPress) {
         super(x, y, width, height, message, onPress);
     }
 
     @Override
-    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        Minecraft minecraft = Minecraft.getInstance();
+    public void renderButton(
+            final PoseStack poseStack,
+            final int mouseX,
+            final int mouseY,
+            final float partialTick) {
+        final Minecraft minecraft = Minecraft.getInstance();
         minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, alpha);
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, this.alpha);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableDepthTest();
-        int v = 46 + getYImage(isHovered()) * TEXTURE_HEIGHT;
-        int halfWidth = width / 2;
-        int topHeight = height / 2;
-        int bottomHeight = height - topHeight;
-        int bottomV = v + TEXTURE_HEIGHT - bottomHeight;
-        blit(poseStack, x, y, 0, v, halfWidth, topHeight);
-        blit(poseStack, x + halfWidth, y, 200 - halfWidth, v, halfWidth, topHeight);
-        blit(poseStack, x, y + topHeight, 0, bottomV, halfWidth, bottomHeight);
-        blit(poseStack, x + halfWidth, y + topHeight, 200 - halfWidth, bottomV, halfWidth, bottomHeight);
-        int color = active ? 0xFFFFFF : 0xA0A0A0;
-        drawCenteredString(poseStack, minecraft.font, getMessage(), x + width / 2, y + (height - 8) / 2,
-                color | Mth.ceil(alpha * 255.0F) << 24);
+        final int v = 46 + this.getYImage(this.isHovered()) * TEXTURE_HEIGHT;
+        final int halfWidth = this.width / 2;
+        final int topHeight = this.height / 2;
+        final int bottomHeight = this.height - topHeight;
+        final int bottomV = v + TEXTURE_HEIGHT - bottomHeight;
+        this.blit(poseStack, this.x, this.y, 0, v, halfWidth, topHeight);
+        this.blit(poseStack, this.x + halfWidth, this.y, 200 - halfWidth, v, halfWidth, topHeight);
+        this.blit(poseStack, this.x, this.y + topHeight, 0, bottomV, halfWidth, bottomHeight);
+        this.blit(
+                poseStack,
+                this.x + halfWidth,
+                this.y + topHeight,
+                200 - halfWidth,
+                bottomV,
+                halfWidth,
+                bottomHeight);
+        final int color = this.active ? 0xFFFFFF : 0xA0A0A0;
+        this.drawCenteredString(
+                poseStack,
+                minecraft.font,
+                this.getMessage(),
+                this.x + this.width / 2,
+                this.y + (this.height - 8) / 2,
+                color | Mth.ceil(this.alpha * 255.0F) << 24);
     }
 }

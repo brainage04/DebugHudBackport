@@ -1,44 +1,44 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
-import io.github.brainage04.debughudbackport.debug.DebugScreenDisplayer;
-import io.github.brainage04.debughudbackport.debug.DebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.InfoParity;
-import io.github.brainage04.debughudbackport.debug.VanillaLines.Line;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
+import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
+import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-public final class DebugEntryChunkSourceStats implements DebugScreenEntry {
+public final class DebugEntryChunkSourceStats implements IDebugScreenEntry {
     private static final Pattern CLIENT_STATISTICS = Pattern.compile("^Client Chunk Cache: (\\d+), (\\d+)$");
     private static final Pattern SERVER_STATISTICS = Pattern.compile("^ServerChunkCache: (\\d+)$");
 
-    private final InfoParity parity;
+    private final EnumInfoParity parity;
 
-    public DebugEntryChunkSourceStats(InfoParity parity) {
+    public DebugEntryChunkSourceStats(final EnumInfoParity parity) {
         this.parity = parity;
     }
 
     @Override
     public void display(
-            DebugScreenDisplayer displayer,
-            @Nullable Level serverOrClientLevel,
-            @Nullable LevelChunk clientChunk,
-            @Nullable LevelChunk serverChunk) {
-        ClientLevel level = Minecraft.getInstance().level;
+            final IDebugScreenDisplayer displayer,
+            @Nullable final Level serverOrClientLevel,
+            @Nullable final LevelChunk clientChunk,
+            @Nullable final LevelChunk serverChunk) {
+        final ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {
-            if (displayer.vanillaShows(Line.CLIENT_CHUNK_CACHE)) {
+            if (displayer.vanillaShows(EnumLine.CLIENT_CHUNK_CACHE)) {
                 // The string vanilla's F3 prints for the client chunk cache, so that a mod that changes it shows through.
-                String statistics = level.gatherChunkSourceStats();
-                Matcher matcher = CLIENT_STATISTICS.matcher(statistics);
+                final String statistics = level.gatherChunkSourceStats();
+                final Matcher matcher = CLIENT_STATISTICS.matcher(statistics);
                 if (matcher.matches()) {
-                    String max = matcher.group(1);
-                    String loaded = matcher.group(2);
+                    final String max = matcher.group(1);
+                    final String loaded = matcher.group(2);
                     displayer.addFactToGroup(DebugGroups.PERFORMANCE_IMPACTORS, "Client Chunks", fact -> fact.value(Integer.parseInt(loaded))
                             .text(" loaded (")
                             .value(Integer.parseInt(max))
@@ -47,25 +47,25 @@ public final class DebugEntryChunkSourceStats implements DebugScreenEntry {
                     displayer.addToGroup(DebugGroups.PERFORMANCE_IMPACTORS, statistics);
                 }
             }
-            if (displayer.vanillaShows(Line.ENTITY_STATISTICS)) {
-                int entities = level.getEntityCount();
+            if (displayer.vanillaShows(EnumLine.ENTITY_STATISTICS)) {
+                final int entities = level.getEntityCount();
                 displayer.addFactToGroup(DebugGroups.PERFORMANCE_IMPACTORS, "Client Entities", fact -> fact.value(entities));
             }
         }
 
         if (serverOrClientLevel instanceof ServerLevel) {
-            ServerLevel serverLevel = (ServerLevel) serverOrClientLevel;
-            if (parity == InfoParity.MODERN) {
-                int loaded = serverLevel.getChunkSource().getLoadedChunksCount();
-                int entities = serverLevel.entitiesById.size();
+            final ServerLevel serverLevel = (ServerLevel) serverOrClientLevel;
+            if (this.parity == EnumInfoParity.MODERN) {
+                final int loaded = serverLevel.getChunkSource().getLoadedChunksCount();
+                final int entities = serverLevel.entitiesById.size();
                 // 26.4 styles " loaded" as a value too (white), unlike the client line's filler text.
                 displayer.addFactToGroup(DebugGroups.PERFORMANCE_IMPACTORS, "Server Chunks", fact -> fact.value(loaded).value(" loaded"));
                 displayer.addFactToGroup(DebugGroups.PERFORMANCE_IMPACTORS, "Server Entities", fact -> fact.value(entities));
-            } else if (!Minecraft.getInstance().showOnlyReducedInfo() && displayer.vanillaShows(Line.SERVER_CHUNK_CACHE)) {
-                String statistics = serverLevel.gatherChunkSourceStats();
-                Matcher matcher = SERVER_STATISTICS.matcher(statistics);
+            } else if (!Minecraft.getInstance().showOnlyReducedInfo() && displayer.vanillaShows(EnumLine.SERVER_CHUNK_CACHE)) {
+                final String statistics = serverLevel.gatherChunkSourceStats();
+                final Matcher matcher = SERVER_STATISTICS.matcher(statistics);
                 if (matcher.matches()) {
-                    String loaded = matcher.group(1);
+                    final String loaded = matcher.group(1);
                     displayer.addFactToGroup(DebugGroups.PERFORMANCE_IMPACTORS, "Server Chunks", fact -> fact.value(Integer.parseInt(loaded)).value(" loaded"));
                 } else {
                     displayer.addToGroup(DebugGroups.PERFORMANCE_IMPACTORS, statistics);
@@ -75,7 +75,7 @@ public final class DebugEntryChunkSourceStats implements DebugScreenEntry {
     }
 
     @Override
-    public boolean isAllowed(boolean reducedDebugInfo) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

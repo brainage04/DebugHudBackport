@@ -1,25 +1,25 @@
 package io.github.brainage04.debughudbackport.debug;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
-public enum DebugScreenEntryStatus {
+public enum EnumDebugScreenEntryStatus {
     ALWAYS_ON("alwaysOn"),
     IN_OVERLAY("inOverlay"),
     NEVER("never");
 
     private final String serializedName;
 
-    DebugScreenEntryStatus(String serializedName) {
+    EnumDebugScreenEntryStatus(final String serializedName) {
         this.serializedName = serializedName;
     }
 
     public String getSerializedName() {
-        return serializedName;
+        return this.serializedName;
     }
 
     @Nullable
-    public static DebugScreenEntryStatus bySerializedName(String name) {
-        for (DebugScreenEntryStatus status : values()) {
+    public static EnumDebugScreenEntryStatus bySerializedName(final String name) {
+        for (EnumDebugScreenEntryStatus status : values()) {
             if (status.serializedName.equals(name)) {
                 return status;
             }

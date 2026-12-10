@@ -17,48 +17,65 @@ import net.minecraft.world.phys.AABB;
  * 26.4's {@code HeightMapRenderer}: the client's heightmaps in the 5x5 chunks around the camera.
  * 26.4 sends MOTION_BLOCKING_NO_LEAVES to the client and 1.16.1 does not: its client chunks hold
  * that heightmap unfilled, so it is computed from the client's blocks once per chunk instead.
- * Single block changes keep it up to date afterwards, as they do every heightmap of a client
- * chunk; a chunk packet replaces the blocks without touching it, so the chunk is primed again
- * ({@link #chunkReplaced}).
+ * Single block changes keep it up to date afterwards, as they do every heightmap of a client chunk;
+ * a chunk packet replaces the blocks without touching it, so the chunk is primed again ({@link
+ * #chunkReplaced}).
  */
-public final class HeightMapRenderer implements DebugRenderer {
+public final class HeightMapRenderer implements IDebugRenderer {
     private static final float BOX_HEIGHT = 0.09375F;
-    private static final Set<Heightmap.Types> CLIENT_ONLY_IN_26_4 = EnumSet.of(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES);
+    private static final Set<Heightmap.Types> CLIENT_ONLY_IN_26_4 =
+            EnumSet.of(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES);
 
-    private static final Set<ChunkAccess> primedChunks = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<ChunkAccess> primedChunks =
+            Collections.newSetFromMap(new WeakHashMap<>());
 
-    public static void chunkReplaced(ChunkAccess chunk) {
+    public static void chunkReplaced(final ChunkAccess chunk) {
         primedChunks.remove(chunk);
     }
 
     @Override
-    public void emitGizmos(double camX, double camY, double camZ, DebugFrustum frustum, float partialTicks) {
-        Level level = Minecraft.getInstance().level;
-        BlockPos playerPos = new BlockPos(camX, 0.0, camZ);
+    public void emitGizmos(
+            final double camX,
+            final double camY,
+            final double camZ,
+            final DebugFrustum frustum,
+            final float partialTicks) {
+        final Level level = Minecraft.getInstance().level;
+        final BlockPos playerPos = new BlockPos(camX, 0.0, camZ);
         for (int chunkX = -2; chunkX <= 2; chunkX++) {
             for (int chunkZ = -2; chunkZ <= 2; chunkZ++) {
-                ChunkAccess chunk = level.getChunk(playerPos.offset(chunkX * 16, 0, chunkZ * 16));
+                final ChunkAccess chunk =
+                        level.getChunk(playerPos.offset(chunkX * 16, 0, chunkZ * 16));
                 if (primedChunks.add(chunk)) {
                     // Priming only writes columns that still have a qualifying block, so a column
                     // emptied since the last priming would keep its old height: start from zero.
                     for (Heightmap.Types type : CLIENT_ONLY_IN_26_4) {
-                        Heightmap heightmap = chunk.getOrCreateHeightmapUnprimed(type);
+                        final Heightmap heightmap = chunk.getOrCreateHeightmapUnprimed(type);
                         heightmap.setRawData(new long[heightmap.getRawData().length]);
                     }
                     Heightmap.primeHeightmaps(chunk, CLIENT_ONLY_IN_26_4);
                 }
                 for (Map.Entry<Heightmap.Types, Heightmap> heightmapEntry : chunk.getHeightmaps()) {
-                    Heightmap.Types type = heightmapEntry.getKey();
-                    ChunkPos chunkPos = chunk.getPos();
-                    float[] color = color(type);
+                    final Heightmap.Types type = heightmapEntry.getKey();
+                    final ChunkPos chunkPos = chunk.getPos();
+                    final float[] color = color(type);
                     for (int relativeX = 0; relativeX < 16; relativeX++) {
                         for (int relativeZ = 0; relativeZ < 16; relativeZ++) {
-                            int xx = chunkPos.x * 16 + relativeX;
-                            int zz = chunkPos.z * 16 + relativeZ;
-                            float height = level.getHeight(type, xx, zz) + type.ordinal() * BOX_HEIGHT;
+                            final int xx = chunkPos.x * 16 + relativeX;
+                            final int zz = chunkPos.z * 16 + relativeZ;
+                            final float height =
+                                    level.getHeight(type, xx, zz) + type.ordinal() * BOX_HEIGHT;
                             Gizmos.cuboid(
-                                    new AABB(xx + 0.25F, height, zz + 0.25F, xx + 0.75F, height + BOX_HEIGHT, zz + 0.75F),
-                                    GizmoStyle.fill(Argb.colorFromFloat(1.0F, color[0], color[1], color[2])));
+                                    new AABB(
+                                            xx + 0.25F,
+                                            height,
+                                            zz + 0.25F,
+                                            xx + 0.75F,
+                                            height + BOX_HEIGHT,
+                                            zz + 0.75F),
+                                    GizmoStyle.fill(
+                                            Argb.colorFromFloat(
+                                                    1.0F, color[0], color[1], color[2])));
                         }
                     }
                 }
@@ -66,7 +83,7 @@ public final class HeightMapRenderer implements DebugRenderer {
         }
     }
 
-    private static float[] color(Heightmap.Types type) {
+    private static float[] color(final Heightmap.Types type) {
         switch (type) {
             case WORLD_SURFACE_WG:
                 return new float[] {1.0F, 1.0F, 0.0F};

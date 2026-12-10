@@ -11,10 +11,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 
 /**
- * Tells the lines of vanilla 1.16.1's two F3 lists that the {@link InfoParity#VANILLA} entries
+ * Tells the lines of vanilla 1.16.1's two F3 lists that the {@link EnumInfoParity#VANILLA} entries
  * account for from the ones they do not. The lists are what {@code getGameInformation} and
  * {@code getSystemInformation} return after every other mod has had its say. Vanilla prints each
- * kind of line ({@link Line}) once, so the first line of a kind is the entries' and any further
+ * kind of line ({@link EnumLine}) once, so the first line of a kind is the entries' and any further
  * line of that kind (a mod's addition that happens to start the same way) is shown as it is, as
  * is every line that is of no kind. A kind with no line in the lists is a line some mod removed:
  * every fact an entry prints from that line is left out ({@link Result#shows}), and the facts it
@@ -27,7 +27,7 @@ import net.minecraft.client.Minecraft;
  * value comes from is the one case that is not covered.
  */
 public final class VanillaLines {
-    public enum Line {
+    public enum EnumLine {
         VERSION, FPS, SERVER, CHUNK_STATISTICS, ENTITY_STATISTICS, PARTICLES, CLIENT_CHUNK_CACHE, SERVER_CHUNK_CACHE,
         FORCED_CHUNKS, XYZ, BLOCK, CHUNK, FACING, WAITING_FOR_CHUNK, OUTSIDE_OF_WORLD, CLIENT_LIGHT, SERVER_LIGHT,
         CLIENT_HEIGHTMAPS, SERVER_HEIGHTMAPS, BIOME, LOCAL_DIFFICULTY, SPAWN_COUNTS, SHADER, SOUNDS, CHUNK_RELATIVE,
@@ -37,19 +37,19 @@ public final class VanillaLines {
 
     public static final class Result {
         private final List<String> unaccounted;
-        private final Set<Line> present;
+        private final Set<EnumLine> present;
 
-        Result(List<String> unaccounted, Set<Line> present) {
+        Result(final List<String> unaccounted, final Set<EnumLine> present) {
             this.unaccounted = unaccounted;
             this.present = present;
         }
 
         public List<String> unaccounted() {
-            return unaccounted;
+            return this.unaccounted;
         }
 
-        public boolean shows(Line line) {
-            return present.contains(line);
+        public boolean shows(final EnumLine line) {
+            return this.present.contains(line);
         }
     }
 
@@ -63,20 +63,20 @@ public final class VanillaLines {
 
     private VanillaLines() {}
 
-    public static Result classify(Minecraft minecraft, List<String> game, List<String> system, int blockBody, int fluidBody) {
-        List<String> unaccounted = new ArrayList<>();
-        Set<Line> present = EnumSet.noneOf(Line.class);
+    public static Result classify(final Minecraft minecraft, final List<String> game, final List<String> system, final int blockBody, final int fluidBody) {
+        final List<String> unaccounted = new ArrayList<>();
+        final Set<EnumLine> present = EnumSet.noneOf(EnumLine.class);
         for (String line : game) {
             if (line.isEmpty()) {
                 continue;
             }
-            Line kind = gameLine(minecraft, line);
+            final EnumLine kind = gameLine(minecraft, line);
             if (kind == null || !present.add(kind)) {
                 unaccounted.add(line);
             }
         }
-        String renderer = GlUtil.getRenderer();
-        String version = GlUtil.getOpenGLVersion();
+        final String renderer = GlUtil.getRenderer();
+        final String version = GlUtil.getOpenGLVersion();
         int body = 0;
         for (String line : system) {
             if (body > 0) {
@@ -87,64 +87,136 @@ public final class VanillaLines {
             if (line.isEmpty()) {
                 continue;
             }
-            Line kind = systemLine(line, renderer, version);
+            final EnumLine kind = systemLine(line, renderer, version);
             if (kind == null || !present.add(kind)) {
                 unaccounted.add(line);
-            } else if (kind == Line.TARGETED_BLOCK) {
+            } else if (kind == EnumLine.TARGETED_BLOCK) {
                 body = blockBody;
-            } else if (kind == Line.TARGETED_FLUID) {
+            } else if (kind == EnumLine.TARGETED_FLUID) {
                 body = fluidBody;
-            } else if (kind == Line.TARGETED_ENTITY) {
+            } else if (kind == EnumLine.TARGETED_ENTITY) {
                 body = 1;
             }
         }
         return new Result(Collections.unmodifiableList(unaccounted), present);
     }
 
-    private static Line gameLine(Minecraft minecraft, String line) {
+    private static EnumLine gameLine(final Minecraft minecraft, final String line) {
         if (line.equals(minecraft.fpsString) || FPS.matcher(line).find()) {
-            return Line.FPS;
+            return EnumLine.FPS;
         }
-        if (line.startsWith("Minecraft ")) return Line.VERSION;
-        if (line.startsWith("Integrated server @ ") || SERVER.matcher(line).matches()) return Line.SERVER;
-        if (line.startsWith("C: ")) return Line.CHUNK_STATISTICS;
-        if (line.startsWith("E: ")) return Line.ENTITY_STATISTICS;
-        if (line.startsWith("P: ")) return Line.PARTICLES;
-        if (line.startsWith("Client Chunk Cache: ")) return Line.CLIENT_CHUNK_CACHE;
-        if (line.startsWith("ServerChunkCache: ")) return Line.SERVER_CHUNK_CACHE;
-        if (FORCED_CHUNKS.matcher(line).matches()) return Line.FORCED_CHUNKS;
-        if (line.startsWith("XYZ: ")) return Line.XYZ;
-        if (line.startsWith("Block: ")) return Line.BLOCK;
-        if (line.startsWith("Chunk: ")) return Line.CHUNK;
-        if (line.startsWith("Facing: ")) return Line.FACING;
-        if (line.equals("Waiting for chunk...")) return Line.WAITING_FOR_CHUNK;
-        if (line.equals("Outside of world...")) return Line.OUTSIDE_OF_WORLD;
-        if (line.startsWith("Client Light: ")) return Line.CLIENT_LIGHT;
-        if (line.startsWith("Server Light: ")) return Line.SERVER_LIGHT;
-        if (line.startsWith("CH ")) return Line.CLIENT_HEIGHTMAPS;
-        if (line.startsWith("SH ")) return Line.SERVER_HEIGHTMAPS;
-        if (line.startsWith("Biome: ")) return Line.BIOME;
-        if (line.startsWith("Local Difficulty: ")) return Line.LOCAL_DIFFICULTY;
-        if (line.startsWith("SC: ")) return Line.SPAWN_COUNTS;
-        if (line.startsWith("Shader: ")) return Line.SHADER;
-        if (SOUNDS.matcher(line).matches()) return Line.SOUNDS;
-        if (line.startsWith("Chunk-relative: ")) return Line.CHUNK_RELATIVE;
-        if (line.startsWith("Debug: Pie [shift]: ")) return Line.HELP_CHARTS;
-        if (line.equals("For help: press F3 + Q")) return Line.HELP_KEYS;
+        if (line.startsWith("Minecraft ")) {
+            return EnumLine.VERSION;
+        }
+        if (line.startsWith("Integrated server @ ") || SERVER.matcher(line).matches()) {
+            return EnumLine.SERVER;
+        }
+        if (line.startsWith("C: ")) {
+            return EnumLine.CHUNK_STATISTICS;
+        }
+        if (line.startsWith("E: ")) {
+            return EnumLine.ENTITY_STATISTICS;
+        }
+        if (line.startsWith("P: ")) {
+            return EnumLine.PARTICLES;
+        }
+        if (line.startsWith("Client Chunk Cache: ")) {
+            return EnumLine.CLIENT_CHUNK_CACHE;
+        }
+        if (line.startsWith("ServerChunkCache: ")) {
+            return EnumLine.SERVER_CHUNK_CACHE;
+        }
+        if (FORCED_CHUNKS.matcher(line).matches()) {
+            return EnumLine.FORCED_CHUNKS;
+        }
+        if (line.startsWith("XYZ: ")) {
+            return EnumLine.XYZ;
+        }
+        if (line.startsWith("Block: ")) {
+            return EnumLine.BLOCK;
+        }
+        if (line.startsWith("Chunk: ")) {
+            return EnumLine.CHUNK;
+        }
+        if (line.startsWith("Facing: ")) {
+            return EnumLine.FACING;
+        }
+        if (line.equals("Waiting for chunk...")) {
+            return EnumLine.WAITING_FOR_CHUNK;
+        }
+        if (line.equals("Outside of world...")) {
+            return EnumLine.OUTSIDE_OF_WORLD;
+        }
+        if (line.startsWith("Client Light: ")) {
+            return EnumLine.CLIENT_LIGHT;
+        }
+        if (line.startsWith("Server Light: ")) {
+            return EnumLine.SERVER_LIGHT;
+        }
+        if (line.startsWith("CH ")) {
+            return EnumLine.CLIENT_HEIGHTMAPS;
+        }
+        if (line.startsWith("SH ")) {
+            return EnumLine.SERVER_HEIGHTMAPS;
+        }
+        if (line.startsWith("Biome: ")) {
+            return EnumLine.BIOME;
+        }
+        if (line.startsWith("Local Difficulty: ")) {
+            return EnumLine.LOCAL_DIFFICULTY;
+        }
+        if (line.startsWith("SC: ")) {
+            return EnumLine.SPAWN_COUNTS;
+        }
+        if (line.startsWith("Shader: ")) {
+            return EnumLine.SHADER;
+        }
+        if (SOUNDS.matcher(line).matches()) {
+            return EnumLine.SOUNDS;
+        }
+        if (line.startsWith("Chunk-relative: ")) {
+            return EnumLine.CHUNK_RELATIVE;
+        }
+        if (line.startsWith("Debug: Pie [shift]: ")) {
+            return EnumLine.HELP_CHARTS;
+        }
+        if (line.equals("For help: press F3 + Q")) {
+            return EnumLine.HELP_KEYS;
+        }
         return null;
     }
 
-    private static Line systemLine(String line, String renderer, String version) {
-        if (line.startsWith("Java: ")) return Line.JAVA;
-        if (line.startsWith("Mem: ")) return Line.MEMORY;
-        if (line.startsWith("Allocated: ")) return Line.ALLOCATED;
-        if (line.startsWith("CPU: ")) return Line.CPU;
-        if (line.startsWith("Display: ")) return Line.DISPLAY;
-        if (line.startsWith(TARGETED_BLOCK)) return Line.TARGETED_BLOCK;
-        if (line.startsWith(TARGETED_FLUID)) return Line.TARGETED_FLUID;
-        if (line.equals(TARGETED_ENTITY)) return Line.TARGETED_ENTITY;
-        if (line.equals(renderer)) return Line.GL_RENDERER;
-        if (line.equals(version)) return Line.GL_VERSION;
+    private static EnumLine systemLine(final String line, final String renderer, final String version) {
+        if (line.startsWith("Java: ")) {
+            return EnumLine.JAVA;
+        }
+        if (line.startsWith("Mem: ")) {
+            return EnumLine.MEMORY;
+        }
+        if (line.startsWith("Allocated: ")) {
+            return EnumLine.ALLOCATED;
+        }
+        if (line.startsWith("CPU: ")) {
+            return EnumLine.CPU;
+        }
+        if (line.startsWith("Display: ")) {
+            return EnumLine.DISPLAY;
+        }
+        if (line.startsWith(TARGETED_BLOCK)) {
+            return EnumLine.TARGETED_BLOCK;
+        }
+        if (line.startsWith(TARGETED_FLUID)) {
+            return EnumLine.TARGETED_FLUID;
+        }
+        if (line.equals(TARGETED_ENTITY)) {
+            return EnumLine.TARGETED_ENTITY;
+        }
+        if (line.equals(renderer)) {
+            return EnumLine.GL_RENDERER;
+        }
+        if (line.equals(version)) {
+            return EnumLine.GL_VERSION;
+        }
         return null;
     }
 }

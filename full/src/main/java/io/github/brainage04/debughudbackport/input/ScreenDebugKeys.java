@@ -12,7 +12,7 @@ import org.lwjgl.glfw.GLFW;
 public final class ScreenDebugKeys {
     private ScreenDebugKeys() {}
 
-    public static boolean isCombinationKey(int key) {
+    public static boolean isCombinationKey(final int key) {
         switch (key) {
             case GLFW.GLFW_KEY_A:
             case GLFW.GLFW_KEY_B:

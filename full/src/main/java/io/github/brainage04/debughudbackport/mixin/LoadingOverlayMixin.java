@@ -15,12 +15,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(LoadingOverlay.class)
 public abstract class LoadingOverlayMixin {
-    @Shadow
-    private long fadeOutStart;
+    @Shadow private long fadeOutStart;
 
     @Inject(method = "render", at = @At("TAIL"))
-    private void debughudbackport$gameLoadFinished(PoseStack poseStack, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        if (fadeOutStart != -1L) {
+    private void debughudbackport$gameLoadFinished(
+            final PoseStack poseStack,
+            final int mouseX,
+            final int mouseY,
+            final float partialTick,
+            final CallbackInfo ci) {
+        if (this.fadeOutStart != -1L) {
             DebugOverlay.gameLoadFinished();
         }
     }

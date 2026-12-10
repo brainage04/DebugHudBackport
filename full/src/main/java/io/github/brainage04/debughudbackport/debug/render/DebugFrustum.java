@@ -18,47 +18,60 @@ public final class DebugFrustum {
     private final double camY;
     private final double camZ;
 
-    public DebugFrustum(Matrix4f modelView, Matrix4f projection, double camX, double camY, double camZ) {
+    public DebugFrustum(
+            final Matrix4f modelView,
+            final Matrix4f projection,
+            final double camX,
+            final double camY,
+            final double camZ) {
         this.camX = camX;
         this.camY = camY;
         this.camZ = camZ;
-        Matrix4f matrix = projection.copy();
+        final Matrix4f matrix = projection.copy();
         matrix.multiply(modelView);
         // Rows of the combined matrix, read by transforming the unit vectors.
-        float[][] columns = new float[4][];
+        final float[][] columns = new float[4][];
         for (int i = 0; i < 4; i++) {
-            Vector4f unit = new Vector4f(i == 0 ? 1 : 0, i == 1 ? 1 : 0, i == 2 ? 1 : 0, i == 3 ? 1 : 0);
+            final Vector4f unit =
+                    new Vector4f(i == 0 ? 1 : 0, i == 1 ? 1 : 0, i == 2 ? 1 : 0, i == 3 ? 1 : 0);
             unit.transform(matrix);
             columns[i] = new float[] {unit.x(), unit.y(), unit.z(), unit.w()};
         }
         for (int plane = 0; plane < 6; plane++) {
-            int row = plane / 2;
-            double sign = plane % 2 == 0 ? 1.0 : -1.0;
+            final int row = plane / 2;
+            final double sign = plane % 2 == 0 ? 1.0 : -1.0;
             for (int column = 0; column < 4; column++) {
-                planes[plane][column] = columns[column][3] + sign * columns[column][row];
+                this.planes[plane][column] = columns[column][3] + sign * columns[column][row];
             }
         }
     }
 
-    public boolean isVisible(AABB box) {
-        return cubeInFrustum(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ) != OUTSIDE;
+    public boolean isVisible(final AABB box) {
+        return this.cubeInFrustum(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)
+                != OUTSIDE;
     }
 
-    public int cubeInFrustum(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
-        double x0 = minX - camX;
-        double y0 = minY - camY;
-        double z0 = minZ - camZ;
-        double x1 = maxX - camX;
-        double y1 = maxY - camY;
-        double z1 = maxZ - camZ;
+    public int cubeInFrustum(
+            final double minX,
+            final double minY,
+            final double minZ,
+            final double maxX,
+            final double maxY,
+            final double maxZ) {
+        final double x0 = minX - this.camX;
+        final double y0 = minY - this.camY;
+        final double z0 = minZ - this.camZ;
+        final double x1 = maxX - this.camX;
+        final double y1 = maxY - this.camY;
+        final double z1 = maxZ - this.camZ;
         boolean inside = true;
-        for (double[] plane : planes) {
-            double nearX = plane[0] < 0 ? x1 : x0;
-            double nearY = plane[1] < 0 ? y1 : y0;
-            double nearZ = plane[2] < 0 ? z1 : z0;
-            double farX = plane[0] < 0 ? x0 : x1;
-            double farY = plane[1] < 0 ? y0 : y1;
-            double farZ = plane[2] < 0 ? z0 : z1;
+        for (double[] plane : this.planes) {
+            final double nearX = plane[0] < 0 ? x1 : x0;
+            final double nearY = plane[1] < 0 ? y1 : y0;
+            final double nearZ = plane[2] < 0 ? z1 : z0;
+            final double farX = plane[0] < 0 ? x0 : x1;
+            final double farY = plane[1] < 0 ? y0 : y1;
+            final double farZ = plane[2] < 0 ? z0 : z1;
             if (plane[0] * farX + plane[1] * farY + plane[2] * farZ + plane[3] < 0) {
                 return OUTSIDE;
             }
