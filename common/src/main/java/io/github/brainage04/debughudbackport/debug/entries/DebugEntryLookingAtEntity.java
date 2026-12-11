@@ -1,16 +1,16 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Registry;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jetbrains.annotations.Nullable;
 
 public final class DebugEntryLookingAtEntity implements IDebugScreenEntry {
     private final EnumInfoParity parity;
@@ -33,13 +33,19 @@ public final class DebugEntryLookingAtEntity implements IDebugScreenEntry {
             return;
         }
         if (this.parity == EnumInfoParity.MODERN) {
-            displayer.addFactToGroup(DebugGroups.LOOKING_AT_ENTITY, "Coordinates", fact -> fact.formattedValue("%.2f", entity.getX())
-                    .text(", ")
-                    .formattedValue("%.2f", entity.getY())
-                    .text(", ")
-                    .formattedValue("%.2f", entity.getZ()));
+            displayer.addFactToGroup(
+                    DebugGroups.LOOKING_AT_ENTITY,
+                    "Coordinates",
+                    fact ->
+                            fact.formattedValue("%.2f", entity.getX())
+                                    .text(", ")
+                                    .formattedValue("%.2f", entity.getY())
+                                    .text(", ")
+                                    .formattedValue("%.2f", entity.getZ()));
         }
-        displayer.addFactToGroup(DebugGroups.LOOKING_AT_ENTITY, "Type", fact -> fact
-                .value(String.valueOf(Registry.ENTITY_TYPE.getKey(entity.getType()))));
+        displayer.addFactToGroup(
+                DebugGroups.LOOKING_AT_ENTITY,
+                "Type",
+                fact -> fact.value(String.valueOf(Registry.ENTITY_TYPE.getKey(entity.getType()))));
     }
 }

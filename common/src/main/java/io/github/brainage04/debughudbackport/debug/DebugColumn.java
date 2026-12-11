@@ -3,8 +3,8 @@ package io.github.brainage04.debughudbackport.debug;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.gui.Font;
+import org.jetbrains.annotations.Nullable;
 
 public final class DebugColumn {
 
@@ -17,8 +17,7 @@ public final class DebugColumn {
     private List<DebugGroup> currentGroups = new ArrayList<>();
     private int heightSoFar;
     private int widest;
-    @Nullable
-    private List<int[]> boxes;
+    @Nullable private List<int[]> boxes;
 
     public DebugColumn(final EnumSide side) {
         this.side = side;
@@ -40,17 +39,26 @@ public final class DebugColumn {
         return this.heightSoFar >= maxHeight;
     }
 
-    public void add(final DebugGroupContents contents, @Nullable final PoseStack poseStack, final Font font, final int scaledScreenWidth) {
+    public void add(
+            final DebugGroupContents contents,
+            @Nullable final PoseStack poseStack,
+            final Font font,
+            final int scaledScreenWidth) {
         final int top = this.heightSoFar;
-        final int height = poseStack == null
-                ? contents.height(font)
-                : contents.render(poseStack, this.heightSoFar, font, this.side, scaledScreenWidth);
+        final int height =
+                poseStack == null
+                        ? contents.height(font)
+                        : contents.render(
+                                poseStack, this.heightSoFar, font, this.side, scaledScreenWidth);
         final int width = contents.width(font);
         this.widest = Math.max(this.widest, width);
         this.heightSoFar += height + GROUP_SPACING;
         this.currentGroups.add(contents.group());
         if (this.boxes != null) {
-            final int left = this.side == EnumSide.LEFT ? DebugGroupContents.MARGIN : scaledScreenWidth - DebugGroupContents.MARGIN - width;
+            final int left =
+                    this.side == EnumSide.LEFT
+                            ? DebugGroupContents.MARGIN
+                            : scaledScreenWidth - DebugGroupContents.MARGIN - width;
             this.boxes.add(new int[] {left - 1, top - 1, left + width + 1, top + height + 1});
         }
     }

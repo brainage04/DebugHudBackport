@@ -12,27 +12,59 @@ import net.minecraft.client.Minecraft;
 
 /**
  * Tells the lines of vanilla 1.16.1's two F3 lists that the {@link EnumInfoParity#VANILLA} entries
- * account for from the ones they do not. The lists are what {@code getGameInformation} and
- * {@code getSystemInformation} return after every other mod has had its say. Vanilla prints each
- * kind of line ({@link EnumLine}) once, so the first line of a kind is the entries' and any further
- * line of that kind (a mod's addition that happens to start the same way) is shown as it is, as
- * is every line that is of no kind. A kind with no line in the lists is a line some mod removed:
- * every fact an entry prints from that line is left out ({@link Result#shows}), and the facts it
- * prints from other lines stay.
+ * account for from the ones they do not. The lists are what {@code getGameInformation} and {@code
+ * getSystemInformation} return after every other mod has had its say. Vanilla prints each kind of
+ * line ({@link EnumLine}) once, so the first line of a kind is the entries' and any further line of
+ * that kind (a mod's addition that happens to start the same way) is shown as it is, as is every
+ * line that is of no kind. A kind with no line in the lists is a line some mod removed: every fact
+ * an entry prints from that line is left out ({@link Result#shows}), and the facts it prints from
+ * other lines stay.
  *
- * <p>A line is recognised by its fixed text, or by the data it prints where that is the same
- * string the entries read (the frame rate line, the OpenGL strings). The entries read the same
- * sources vanilla prints each of these lines from, so recognising a line means its content is on
- * screen in the groups; a mod that rewrites the text of a vanilla line without changing where its
- * value comes from is the one case that is not covered.
+ * <p>A line is recognised by its fixed text, or by the data it prints where that is the same string
+ * the entries read (the frame rate line, the OpenGL strings). The entries read the same sources
+ * vanilla prints each of these lines from, so recognising a line means its content is on screen in
+ * the groups; a mod that rewrites the text of a vanilla line without changing where its value comes
+ * from is the one case that is not covered.
  */
 public final class VanillaLines {
     public enum EnumLine {
-        VERSION, FPS, SERVER, CHUNK_STATISTICS, ENTITY_STATISTICS, PARTICLES, CLIENT_CHUNK_CACHE, SERVER_CHUNK_CACHE,
-        FORCED_CHUNKS, XYZ, BLOCK, CHUNK, FACING, WAITING_FOR_CHUNK, OUTSIDE_OF_WORLD, CLIENT_LIGHT, SERVER_LIGHT,
-        CLIENT_HEIGHTMAPS, SERVER_HEIGHTMAPS, BIOME, LOCAL_DIFFICULTY, SPAWN_COUNTS, SHADER, SOUNDS, CHUNK_RELATIVE,
-        HELP_CHARTS, HELP_KEYS, JAVA, MEMORY, ALLOCATED, CPU, DISPLAY, GL_RENDERER, GL_VERSION, TARGETED_BLOCK,
-        TARGETED_FLUID, TARGETED_ENTITY
+        VERSION,
+        FPS,
+        SERVER,
+        CHUNK_STATISTICS,
+        ENTITY_STATISTICS,
+        PARTICLES,
+        CLIENT_CHUNK_CACHE,
+        SERVER_CHUNK_CACHE,
+        FORCED_CHUNKS,
+        XYZ,
+        BLOCK,
+        CHUNK,
+        FACING,
+        WAITING_FOR_CHUNK,
+        OUTSIDE_OF_WORLD,
+        CLIENT_LIGHT,
+        SERVER_LIGHT,
+        CLIENT_HEIGHTMAPS,
+        SERVER_HEIGHTMAPS,
+        BIOME,
+        LOCAL_DIFFICULTY,
+        SPAWN_COUNTS,
+        SHADER,
+        SOUNDS,
+        CHUNK_RELATIVE,
+        HELP_CHARTS,
+        HELP_KEYS,
+        JAVA,
+        MEMORY,
+        ALLOCATED,
+        CPU,
+        DISPLAY,
+        GL_RENDERER,
+        GL_VERSION,
+        TARGETED_BLOCK,
+        TARGETED_FLUID,
+        TARGETED_ENTITY
     }
 
     public static final class Result {
@@ -63,7 +95,12 @@ public final class VanillaLines {
 
     private VanillaLines() {}
 
-    public static Result classify(final Minecraft minecraft, final List<String> game, final List<String> system, final int blockBody, final int fluidBody) {
+    public static Result classify(
+            final Minecraft minecraft,
+            final List<String> game,
+            final List<String> system,
+            final int blockBody,
+            final int fluidBody) {
         final List<String> unaccounted = new ArrayList<>();
         final Set<EnumLine> present = EnumSet.noneOf(EnumLine.class);
         for (String line : game) {
@@ -186,7 +223,8 @@ public final class VanillaLines {
         return null;
     }
 
-    private static EnumLine systemLine(final String line, final String renderer, final String version) {
+    private static EnumLine systemLine(
+            final String line, final String renderer, final String version) {
         if (line.startsWith("Java: ")) {
             return EnumLine.JAVA;
         }

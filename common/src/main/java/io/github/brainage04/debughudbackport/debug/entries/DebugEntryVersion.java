@@ -1,15 +1,15 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jetbrains.annotations.Nullable;
 
 public final class DebugEntryVersion implements IDebugScreenEntry {
     private final EnumInfoParity parity;
@@ -34,14 +34,15 @@ public final class DebugEntryVersion implements IDebugScreenEntry {
                 && !"release".equalsIgnoreCase(minecraft.getVersionType())) {
             versionType = "/" + minecraft.getVersionType();
         }
-        displayer.addPriorityLine("Minecraft "
-                + SharedConstants.getCurrentVersion().getName()
-                + " ("
-                + minecraft.getLaunchedVersion()
-                + "/"
-                + ClientBrandRetriever.getClientModName()
-                + versionType
-                + ")");
+        displayer.addPriorityLine(
+                "Minecraft "
+                        + SharedConstants.getCurrentVersion().getName()
+                        + " ("
+                        + minecraft.getLaunchedVersion()
+                        + "/"
+                        + ClientBrandRetriever.getClientModName()
+                        + versionType
+                        + ")");
     }
 
     @Override

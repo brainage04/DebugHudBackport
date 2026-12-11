@@ -11,7 +11,6 @@ import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.server.IntegratedServer;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jetbrains.annotations.Nullable;
 
 public final class DebugScreenRenderer {
     private final Minecraft minecraft;
@@ -33,24 +33,25 @@ public final class DebugScreenRenderer {
     private final DebugColumn leftColumn = new DebugColumn(DebugColumn.EnumSide.LEFT);
     private final DebugColumn rightColumn = new DebugColumn(DebugColumn.EnumSide.RIGHT);
     private long lastEntriesVersion = -1L;
-    @Nullable
-    private ClientLevel lastLevel;
-    @Nullable
-    private ChunkPos lastPos;
-    @Nullable
-    private CompletableFuture<LevelChunk> serverChunk;
+    @Nullable private ClientLevel lastLevel;
+    @Nullable private ChunkPos lastPos;
+    @Nullable private CompletableFuture<LevelChunk> serverChunk;
     private boolean vanillaLayout;
     private int vanillaLayoutWidth = -1;
     private int vanillaLayoutHeight = -1;
 
     /**
      * @param chunkCaching {@link EnumInfoParity#VANILLA} reads vanilla 1.16.1's own F3 cache
-     *     ({@link IVanillaOverlay}): both chunks are fetched once per chunk position (a dimension change
-     *     at the same chunk keeps them), only while full debug info is shown, the server chunk falls
-     *     back to the client chunk without an integrated server, and vanilla empties it itself.
+     *     ({@link IVanillaOverlay}): both chunks are fetched once per chunk position (a dimension
+     *     change at the same chunk keeps them), only while full debug info is shown, the server
+     *     chunk falls back to the client chunk without an integrated server, and vanilla empties it
+     *     itself.
      */
     public DebugScreenRenderer(
-            final Minecraft minecraft, final IDebugEntrySelection entries, final Supplier<List<String>> helpLines, final EnumInfoParity chunkCaching) {
+            final Minecraft minecraft,
+            final IDebugEntrySelection entries,
+            final Supplier<List<String>> helpLines,
+            final EnumInfoParity chunkCaching) {
         this.minecraft = minecraft;
         this.entries = entries;
         this.helpLines = helpLines;
@@ -84,38 +85,42 @@ public final class DebugScreenRenderer {
         final DebugGroupContents leftPriority = new DebugGroupContents(DebugGroups.PRIORITY);
         final DebugGroupContents rightPriority = new DebugGroupContents(DebugGroups.PRIORITY);
         final Map<DebugGroup, DebugGroupContents> groups = new LinkedHashMap<>();
-        final IDebugScreenDisplayer displayer = new IDebugScreenDisplayer() {
-            @Override
-            public void addPriorityLine(final String line) {
-                if (leftPriority.lines().size() > rightPriority.lines().size()) {
-                    rightPriority.lines().add(line);
-                } else {
-                    leftPriority.lines().add(line);
-                }
-            }
+        final IDebugScreenDisplayer displayer =
+                new IDebugScreenDisplayer() {
+                    @Override
+                    public void addPriorityLine(final String line) {
+                        if (leftPriority.lines().size() > rightPriority.lines().size()) {
+                            rightPriority.lines().add(line);
+                        } else {
+                            leftPriority.lines().add(line);
+                        }
+                    }
 
-            @Override
-            public void addToGroup(final DebugGroup group, final Collection<String> lines) {
-                contents(groups, group).lines().addAll(lines);
-            }
+                    @Override
+                    public void addToGroup(final DebugGroup group, final Collection<String> lines) {
+                        contents(groups, group).lines().addAll(lines);
+                    }
 
-            @Override
-            public void addToGroup(final DebugGroup group, final String line) {
-                contents(groups, group).lines().add(line);
-            }
+                    @Override
+                    public void addToGroup(final DebugGroup group, final String line) {
+                        contents(groups, group).lines().add(line);
+                    }
 
-            @Override
-            public void addFactToGroup(final DebugGroup group, final String name, final Consumer<DebugFact> builder) {
-                final DebugFact fact = new DebugFact();
-                builder.accept(fact);
-                contents(groups, group).addFact(name, fact.result());
-            }
+                    @Override
+                    public void addFactToGroup(
+                            final DebugGroup group,
+                            final String name,
+                            final Consumer<DebugFact> builder) {
+                        final DebugFact fact = new DebugFact();
+                        builder.accept(fact);
+                        contents(groups, group).addFact(name, fact.result());
+                    }
 
-            @Override
-            public boolean vanillaShows(final VanillaLines.EnumLine line) {
-                return lists == null || lists.shows(line);
-            }
-        };
+                    @Override
+                    public boolean vanillaShows(final VanillaLines.EnumLine line) {
+                        return lists == null || lists.shows(line);
+                    }
+                };
 
         final Level level = this.getLevel();
         LevelChunk client;
@@ -126,7 +131,9 @@ public final class DebugScreenRenderer {
             client = null;
             server = null;
             final Entity camera = this.minecraft.getCameraEntity();
-            if (!this.minecraft.showOnlyReducedInfo() && camera != null && this.minecraft.level.hasChunkAt(camera.blockPosition())) {
+            if (!this.minecraft.showOnlyReducedInfo()
+                    && camera != null
+                    && this.minecraft.level.hasChunkAt(camera.blockPosition())) {
                 client = vanillaCache.debughudbackport$clientChunk();
                 if (client != null && !client.isEmpty()) {
                     server = vanillaCache.debughudbackport$serverChunk();
@@ -160,13 +167,21 @@ public final class DebugScreenRenderer {
         groups.values().removeIf(DebugGroupContents::isEmpty);
         this.leftColumn.newFrame();
         this.rightColumn.newFrame();
-        if (this.chunkCaching == EnumInfoParity.VANILLA && this.useVanillaLayout(leftPriority, rightPriority, groups)) {
+        if (this.chunkCaching == EnumInfoParity.VANILLA
+                && this.useVanillaLayout(leftPriority, rightPriority, groups)) {
             this.minecraft.getProfiler().pop();
             return false;
         }
         DebugOverlayScale.push();
-        this.layout(this.leftColumn, this.rightColumn, leftPriority, rightPriority, groups, poseStack,
-                DebugOverlayScale.width(), DebugOverlayScale.height());
+        this.layout(
+                this.leftColumn,
+                this.rightColumn,
+                leftPriority,
+                rightPriority,
+                groups,
+                poseStack,
+                DebugOverlayScale.width(),
+                DebugOverlayScale.height());
         DebugOverlayScale.pop();
 
         this.minecraft.getProfiler().pop();
@@ -175,8 +190,8 @@ public final class DebugScreenRenderer {
 
     /**
      * Vanilla 1.16.1 shows all of its F3 information at any window size and GUI scale, and the
-     * titled groups take more room than its plain lines. When they do not all fit on screen (or
-     * the two columns would overlap), the {@link EnumInfoParity#VANILLA} edition leaves the screen to
+     * titled groups take more room than its plain lines. When they do not all fit on screen (or the
+     * two columns would overlap), the {@link EnumInfoParity#VANILLA} edition leaves the screen to
      * vanilla's own F3 text, which shows exactly vanilla's information and covers exactly as much
      * of the view. Shrinking the groups instead would cover less than vanilla, an advantage.
      *
@@ -184,7 +199,9 @@ public final class DebugScreenRenderer {
      * so lines that come and go (e.g. looking at the edge of a block) cannot flip it every frame.
      */
     private boolean useVanillaLayout(
-            final DebugGroupContents leftPriority, final DebugGroupContents rightPriority, final Map<DebugGroup, DebugGroupContents> groups) {
+            final DebugGroupContents leftPriority,
+            final DebugGroupContents rightPriority,
+            final Map<DebugGroup, DebugGroupContents> groups) {
         final Window window = this.minecraft.getWindow();
         final int width = window.getGuiScaledWidth();
         final int height = window.getGuiScaledHeight();
@@ -196,13 +213,16 @@ public final class DebugScreenRenderer {
         if (!this.vanillaLayout) {
             final DebugColumn left = DebugColumn.measuring(this.leftColumn);
             final DebugColumn right = DebugColumn.measuring(this.rightColumn);
-            final boolean placedAll = this.layout(left, right, leftPriority, rightPriority, groups, null, width, height);
-            this.vanillaLayout = !placedAll
-                    || left.getBottom() > height
-                    || right.getBottom() > height
-                    || left.getWidest() + right.getWidest() + COLUMN_GAP > width
-                    || this.coversVanillaCharts(left, width, height)
-                    || this.coversVanillaCharts(right, width, height);
+            final boolean placedAll =
+                    this.layout(
+                            left, right, leftPriority, rightPriority, groups, null, width, height);
+            this.vanillaLayout =
+                    !placedAll
+                            || left.getBottom() > height
+                            || right.getBottom() > height
+                            || left.getWidest() + right.getWidest() + COLUMN_GAP > width
+                            || this.coversVanillaCharts(left, width, height)
+                            || this.coversVanillaCharts(right, width, height);
         }
         return this.vanillaLayout;
     }
@@ -212,7 +232,8 @@ public final class DebugScreenRenderer {
      * edition leaves as they are. The taller groups could hide facts there that vanilla's shorter
      * text keeps clear, so vanilla's text is used instead.
      */
-    private boolean coversVanillaCharts(final DebugColumn column, final int width, final int height) {
+    private boolean coversVanillaCharts(
+            final DebugColumn column, final int width, final int height) {
         if (this.minecraft.options.renderDebugCharts) {
             // 1.16.1's pie background, in window pixels: from width - 346, 352 wide (6 past the
             // right edge) and 432 tall from height - 432.
@@ -225,17 +246,28 @@ public final class DebugScreenRenderer {
             }
         }
         if (this.minecraft.options.renderFpsChart) {
-            // 1.16.1's charts: fps left, tps right with a server, each at most 240 wide. The panel is
-            // 60 high plus its min/avg/max line, but a bar is as tall as its frame time demands, so a
+            // 1.16.1's charts: fps left, tps right with a server, each at most 240 wide. The panel
+            // is
+            // 60 high plus its min/avg/max line, but a bar is as tall as its frame time demands, so
+            // a
             // slow frame reaches far above the panel.
             final int chartWidth = Math.min(width / 2, 240);
-            final int fpsTop = height - Math.max(69, tallestBar(this.minecraft.getFrameTimer(), chartWidth, 30, 60) - 1);
+            final int fpsTop =
+                    height
+                            - Math.max(
+                                    69,
+                                    tallestBar(this.minecraft.getFrameTimer(), chartWidth, 30, 60)
+                                            - 1);
             if (column.overlaps(0, fpsTop, chartWidth, height)) {
                 return true;
             }
             final IntegratedServer server = this.minecraft.getSingleplayerServer();
             if (server != null) {
-                final int tpsTop = height - Math.max(69, tallestBar(server.getFrameTimer(), chartWidth, 60, 20) - 1);
+                final int tpsTop =
+                        height
+                                - Math.max(
+                                        69,
+                                        tallestBar(server.getFrameTimer(), chartWidth, 60, 20) - 1);
                 if (column.overlaps(width - chartWidth, tpsTop, width, height)) {
                     return true;
                 }
@@ -244,13 +276,19 @@ public final class DebugScreenRenderer {
         return false;
     }
 
-    private static int tallestBar(final FrameTimer frameTimer, final int samples, final int scale, final int ticksPerSecond) {
+    private static int tallestBar(
+            final FrameTimer frameTimer,
+            final int samples,
+            final int scale,
+            final int ticksPerSecond) {
         final long[] log = frameTimer.getLog();
         final int skipped = Math.max(0, log.length - samples);
         int tallest = 0;
-        for (int index = frameTimer.wrapIndex(frameTimer.getLogStart() + skipped); index != frameTimer.getLogEnd();
+        for (int index = frameTimer.wrapIndex(frameTimer.getLogStart() + skipped);
+                index != frameTimer.getLogEnd();
                 index = frameTimer.wrapIndex(index + 1)) {
-            tallest = Math.max(tallest, frameTimer.scaleSampleTo(log[index], scale, ticksPerSecond));
+            tallest =
+                    Math.max(tallest, frameTimer.scaleSampleTo(log[index], scale, ticksPerSecond));
         }
         return tallest;
     }
@@ -318,7 +356,8 @@ public final class DebugScreenRenderer {
         }
     }
 
-    private static DebugGroupContents contents(final Map<DebugGroup, DebugGroupContents> groups, final DebugGroup group) {
+    private static DebugGroupContents contents(
+            final Map<DebugGroup, DebugGroupContents> groups, final DebugGroup group) {
         DebugGroupContents contents = groups.get(group);
         if (contents == null) {
             contents = new DebugGroupContents(group);
@@ -360,7 +399,9 @@ public final class DebugScreenRenderer {
     @Nullable
     private ServerLevel getServerLevel() {
         final IntegratedServer server = this.minecraft.getSingleplayerServer();
-        return server == null || this.minecraft.level == null ? null : server.getLevel(this.minecraft.level.dimension());
+        return server == null || this.minecraft.level == null
+                ? null
+                : server.getLevel(this.minecraft.level.dimension());
     }
 
     @Nullable
@@ -391,16 +432,21 @@ public final class DebugScreenRenderer {
             if (serverLevel == null) {
                 return null;
             }
-            this.serverChunk = serverLevel.getChunkSource()
-                    .getChunkFuture(this.lastPos.x, this.lastPos.z, ChunkStatus.FULL, false)
-                    .thenApply(result -> result.map(chunk -> (LevelChunk) chunk, failure -> null));
+            this.serverChunk =
+                    serverLevel
+                            .getChunkSource()
+                            .getChunkFuture(this.lastPos.x, this.lastPos.z, ChunkStatus.FULL, false)
+                            .thenApply(
+                                    result ->
+                                            result.map(
+                                                    chunk -> (LevelChunk) chunk, failure -> null));
         }
         final LevelChunk chunk = this.serverChunk.getNow(null);
         if (chunk == null && this.serverChunk.isDone()) {
-            // The chunk was not loaded to FULL yet (e.g. right after a teleport): ask again next frame.
+            // The chunk was not loaded to FULL yet (e.g. right after a teleport): ask again next
+            // frame.
             this.serverChunk = null;
         }
         return chunk;
     }
-
 }

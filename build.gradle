@@ -12,6 +12,25 @@ plugins {
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 }
 
+// common/ is not a Gradle project, so the plugin's per-project src/**/*.java target misses it and
+// Spotless refuses targets outside a project's directory. The root project formats it once for
+// both editions, with the same settings the plugin gives the subprojects.
+apply plugin: 'com.diffplug.spotless'
+
+repositories {
+	mavenCentral()
+}
+
+spotless {
+	java {
+		target 'common/src/main/java/**/*.java'
+		googleJavaFormat('1.36.1').aosp()
+		removeUnusedImports()
+		trimTrailingWhitespace()
+		endWithNewline()
+	}
+}
+
 subprojects {
 	// The mod compiles for Java 8, but Checkstyle 13 needs Java 17 or newer to run.
 	tasks.withType(Checkstyle).configureEach {

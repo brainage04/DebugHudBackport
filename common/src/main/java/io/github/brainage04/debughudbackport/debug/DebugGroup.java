@@ -7,10 +7,12 @@ public final class DebugGroup {
     private static final int RGB_MASK = 0xFFFFFF;
     private final String title;
     private final int accentColor;
-    @Nullable
-    private final DebugColumn.EnumSide preferredColumn;
+    @Nullable private final DebugColumn.EnumSide preferredColumn;
 
-    private DebugGroup(final String title, final int accentColor, @Nullable final DebugColumn.EnumSide preferredColumn) {
+    private DebugGroup(
+            final String title,
+            final int accentColor,
+            @Nullable final DebugColumn.EnumSide preferredColumn) {
         this.title = title;
         this.accentColor = accentColor;
         this.preferredColumn = preferredColumn;
@@ -44,8 +46,7 @@ public final class DebugGroup {
     public static final class Builder {
         private final String title;
         private int accentColor = -1;
-        @Nullable
-        private DebugColumn.EnumSide preferredColumn;
+        @Nullable private DebugColumn.EnumSide preferredColumn;
 
         private Builder(final String title) {
             this.title = title;

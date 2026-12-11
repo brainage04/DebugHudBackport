@@ -1,17 +1,17 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.Connection;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jetbrains.annotations.Nullable;
 
 public final class DebugEntryTps implements IDebugScreenEntry {
     /** 1.16.1 has no tick rate manager; the target is always 20 TPS. */
@@ -44,28 +44,35 @@ public final class DebugEntryTps implements IDebugScreenEntry {
         final float averageSentPackets = connection.getAverageSentPackets();
         final float averageReceivedPackets = connection.getAverageReceivedPackets();
         final String serverBrand = minecraft.player.getServerBrand();
-        displayer.addFactToGroup(DebugGroups.MISC, "Server", fact -> {
-            if (server != null && this.parity == EnumInfoParity.MODERN) {
-                fact.value("Integrated")
-                        .text(" @ ")
-                        .formattedValue("%.1f", server.getAverageTickTime())
-                        .text("/")
-                        .value(TARGET_MS_PER_TICK)
-                        .text(" ms");
-            } else if (server != null) {
-                // Vanilla: "Integrated server @ <ms> ms ticks", with no target.
-                fact.value("Integrated")
-                        .text(" @ ")
-                        .formattedValue("%.0f", server.getAverageTickTime())
-                        .text(" ms ticks");
-            } else {
-                fact.text("\"").value(String.valueOf(serverBrand)).text("\"");
-            }
-        });
-        displayer.addFactToGroup(DebugGroups.MISC, "Packets", fact -> fact.formattedValue("%.0f", averageSentPackets)
-                .text(" tx, ")
-                .formattedValue("%.0f", averageReceivedPackets)
-                .text(" rx"));
+        displayer.addFactToGroup(
+                DebugGroups.MISC,
+                "Server",
+                fact -> {
+                    if (server != null && this.parity == EnumInfoParity.MODERN) {
+                        fact.value("Integrated")
+                                .text(" @ ")
+                                .formattedValue("%.1f", server.getAverageTickTime())
+                                .text("/")
+                                .value(TARGET_MS_PER_TICK)
+                                .text(" ms");
+                    } else if (server != null) {
+                        // Vanilla: "Integrated server @ <ms> ms ticks", with no target.
+                        fact.value("Integrated")
+                                .text(" @ ")
+                                .formattedValue("%.0f", server.getAverageTickTime())
+                                .text(" ms ticks");
+                    } else {
+                        fact.text("\"").value(String.valueOf(serverBrand)).text("\"");
+                    }
+                });
+        displayer.addFactToGroup(
+                DebugGroups.MISC,
+                "Packets",
+                fact ->
+                        fact.formattedValue("%.0f", averageSentPackets)
+                                .text(" tx, ")
+                                .formattedValue("%.0f", averageReceivedPackets)
+                                .text(" rx"));
     }
 
     @Override

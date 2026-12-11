@@ -2,16 +2,16 @@ package io.github.brainage04.debughudbackport.debug.entries;
 
 import com.mojang.blaze3d.audio.Library;
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.PostChain;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jetbrains.annotations.Nullable;
 
 public final class DebugEntryClientState {
     private DebugEntryClientState() {}
@@ -45,19 +45,27 @@ public final class DebugEntryClientState {
             final int staticMax = staticChannels.getMaxCount();
             final int streamingUsed = streamingChannels.getUsedCount();
             final int streamingMax = streamingChannels.getMaxCount();
-            displayer.addFactToGroup(DebugGroups.MISC, "Sounds", fact -> fact.value(staticUsed)
-                    .text("/")
-                    .value(staticMax)
-                    .text(" static + ")
-                    .value(streamingUsed)
-                    .text("/")
-                    .value(streamingMax)
-                    .text(" streaming"));
+            displayer.addFactToGroup(
+                    DebugGroups.MISC,
+                    "Sounds",
+                    fact ->
+                            fact.value(staticUsed)
+                                    .text("/")
+                                    .value(staticMax)
+                                    .text(" static + ")
+                                    .value(streamingUsed)
+                                    .text("/")
+                                    .value(streamingMax)
+                                    .text(" streaming"));
             final float mood = player.getCurrentMood() * 100.0F;
             if (this.parity == EnumInfoParity.MODERN) {
-                displayer.addFactToGroup(DebugGroups.MISC, "Mood", fact -> fact.formattedValue("%.2f", mood).text("%"));
+                displayer.addFactToGroup(
+                        DebugGroups.MISC,
+                        "Mood",
+                        fact -> fact.formattedValue("%.2f", mood).text("%"));
             } else {
-                displayer.addFactToGroup(DebugGroups.MISC, "Mood", fact -> fact.value(Math.round(mood)).text("%"));
+                displayer.addFactToGroup(
+                        DebugGroups.MISC, "Mood", fact -> fact.value(Math.round(mood)).text("%"));
             }
         }
     }
@@ -78,11 +86,15 @@ public final class DebugEntryClientState {
             final PostChain effect = Minecraft.getInstance().gameRenderer.currentEffect();
             if (effect != null) {
                 final String name = effectId(effect.getName());
-                displayer.addFactToGroup(DebugGroups.MISC, "Post Effects", fact -> fact.value(name));
+                displayer.addFactToGroup(
+                        DebugGroups.MISC, "Post Effects", fact -> fact.value(name));
             }
         }
 
-        /** 1.16.1 names a post chain by its file, {@code ns:shaders/post/<id>.json}; 26.4 shows {@code ns:<id>}. */
+        /**
+         * 1.16.1 names a post chain by its file, {@code ns:shaders/post/<id>.json}; 26.4 shows
+         * {@code ns:<id>}.
+         */
         private static String effectId(final String resourcePath) {
             final int colon = resourcePath.indexOf(':');
             final String namespace = colon < 0 ? "minecraft" : resourcePath.substring(0, colon);

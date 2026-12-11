@@ -1,12 +1,11 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
 import java.util.Locale;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jetbrains.annotations.Nullable;
 
 public final class DebugEntryPosition implements IDebugScreenEntry {
 
@@ -57,59 +57,79 @@ public final class DebugEntryPosition implements IDebugScreenEntry {
             default:
                 faceString = "Invalid";
         }
-        final int forcedChunks = serverOrClientLevel instanceof ServerLevel
-                ? ((ServerLevel) serverOrClientLevel).getForcedChunks().size()
-                : 0;
+        final int forcedChunks =
+                serverOrClientLevel instanceof ServerLevel
+                        ? ((ServerLevel) serverOrClientLevel).getForcedChunks().size()
+                        : 0;
 
         if (displayer.vanillaShows(EnumLine.XYZ)) {
-            displayer.addFactToGroup(DebugGroups.POSITION, "XYZ", fact -> fact.formattedValue("%.3f", entity.getX())
-                    .text(" / ")
-                    .formattedValue("%.5f", entity.getY())
-                    .text(" / ")
-                    .formattedValue("%.3f", entity.getZ()));
+            displayer.addFactToGroup(
+                    DebugGroups.POSITION,
+                    "XYZ",
+                    fact ->
+                            fact.formattedValue("%.3f", entity.getX())
+                                    .text(" / ")
+                                    .formattedValue("%.5f", entity.getY())
+                                    .text(" / ")
+                                    .formattedValue("%.3f", entity.getZ()));
         }
         if (displayer.vanillaShows(EnumLine.BLOCK)) {
-            displayer.addFactToGroup(DebugGroups.POSITION, "Block", fact -> fact.value(feetPos.getX())
-                    .text(" ")
-                    .value(feetPos.getY())
-                    .text(" ")
-                    .value(feetPos.getZ()));
+            displayer.addFactToGroup(
+                    DebugGroups.POSITION,
+                    "Block",
+                    fact ->
+                            fact.value(feetPos.getX())
+                                    .text(" ")
+                                    .value(feetPos.getY())
+                                    .text(" ")
+                                    .value(feetPos.getZ()));
         }
         if (displayer.vanillaShows(EnumLine.CHUNK)) {
-            displayer.addFactToGroup(DebugGroups.POSITION, "Chunk", fact -> {
-                fact.value(chunkPos.x)
-                        .text(" ")
-                        .value(feetPos.getY() >> SECTION_SHIFT)
-                        .text(" ")
-                        .value(chunkPos.z);
-                if (this.parity == EnumInfoParity.MODERN) {
-                    fact.text(" [")
-                            .value(chunkPos.getRegionLocalX())
-                            .text(" ")
-                            .value(chunkPos.getRegionLocalZ())
-                            .text(" in ")
-                            .formattedValue("r.%d.%d.mca", chunkPos.getRegionX(), chunkPos.getRegionZ())
-                            .text("]");
-                }
-            });
+            displayer.addFactToGroup(
+                    DebugGroups.POSITION,
+                    "Chunk",
+                    fact -> {
+                        fact.value(chunkPos.x)
+                                .text(" ")
+                                .value(feetPos.getY() >> SECTION_SHIFT)
+                                .text(" ")
+                                .value(chunkPos.z);
+                        if (this.parity == EnumInfoParity.MODERN) {
+                            fact.text(" [")
+                                    .value(chunkPos.getRegionLocalX())
+                                    .text(" ")
+                                    .value(chunkPos.getRegionLocalZ())
+                                    .text(" in ")
+                                    .formattedValue(
+                                            "r.%d.%d.mca",
+                                            chunkPos.getRegionX(), chunkPos.getRegionZ())
+                                    .text("]");
+                        }
+                    });
         }
         if (displayer.vanillaShows(EnumLine.FACING)) {
-            displayer.addFactToGroup(DebugGroups.POSITION, "Facing", fact -> fact.value(direction.toString())
-                    .text(" (")
-                    .value(faceString)
-                    .text(") (")
-                    .formattedValue("%.1f", Mth.wrapDegrees(entity.yRot))
-                    .text(" / ")
-                    .formattedValue("%.1f", Mth.wrapDegrees(entity.xRot))
-                    .text(")"));
+            displayer.addFactToGroup(
+                    DebugGroups.POSITION,
+                    "Facing",
+                    fact ->
+                            fact.value(direction.toString())
+                                    .text(" (")
+                                    .value(faceString)
+                                    .text(") (")
+                                    .formattedValue("%.1f", Mth.wrapDegrees(entity.yRot))
+                                    .text(" / ")
+                                    .formattedValue("%.1f", Mth.wrapDegrees(entity.xRot))
+                                    .text(")"));
         }
         // Vanilla prints "<dimension> FC: <n>" always, 0 in multiplayer; 26.4 lists the dimension
         // and only lists forced chunks when there are any.
         if (displayer.vanillaShows(EnumLine.FORCED_CHUNKS)) {
             final String dimension = minecraft.level.dimension().location().toString();
-            displayer.addFactToGroup(DebugGroups.POSITION, "Dimension", fact -> fact.value(dimension));
+            displayer.addFactToGroup(
+                    DebugGroups.POSITION, "Dimension", fact -> fact.value(dimension));
             if (forcedChunks > 0 || this.parity == EnumInfoParity.VANILLA) {
-                displayer.addFactToGroup(DebugGroups.POSITION, "Forced Chunks", fact -> fact.value(forcedChunks));
+                displayer.addFactToGroup(
+                        DebugGroups.POSITION, "Forced Chunks", fact -> fact.value(forcedChunks));
             }
         }
     }
@@ -128,12 +148,23 @@ public final class DebugEntryPosition implements IDebugScreenEntry {
                 @Nullable final LevelChunk serverChunk) {
             final Minecraft minecraft = Minecraft.getInstance();
             final Entity entity = minecraft.getCameraEntity();
-            if (entity == null || !displayer.vanillaShows(minecraft.showOnlyReducedInfo() ? EnumLine.CHUNK_RELATIVE : EnumLine.CHUNK)) {
+            if (entity == null
+                    || !displayer.vanillaShows(
+                            minecraft.showOnlyReducedInfo()
+                                    ? EnumLine.CHUNK_RELATIVE
+                                    : EnumLine.CHUNK)) {
                 return;
             }
             final BlockPos feetPos = entity.blockPosition();
-            final String relative = String.format(Locale.ROOT, "%02d %02d %02d", feetPos.getX() & 15, feetPos.getY() & 15, feetPos.getZ() & 15);
-            displayer.addFactToGroup(DebugGroups.POSITION, "Section-Relative", fact -> fact.value(relative));
+            final String relative =
+                    String.format(
+                            Locale.ROOT,
+                            "%02d %02d %02d",
+                            feetPos.getX() & 15,
+                            feetPos.getY() & 15,
+                            feetPos.getZ() & 15);
+            displayer.addFactToGroup(
+                    DebugGroups.POSITION, "Section-Relative", fact -> fact.value(relative));
         }
 
         @Override

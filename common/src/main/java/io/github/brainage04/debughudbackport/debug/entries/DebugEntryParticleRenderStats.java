@@ -1,19 +1,19 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
 import java.util.Map;
 import java.util.Queue;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jetbrains.annotations.Nullable;
 
 public final class DebugEntryParticleRenderStats implements IDebugScreenEntry {
     private final EnumInfoParity parity;
@@ -32,11 +32,18 @@ public final class DebugEntryParticleRenderStats implements IDebugScreenEntry {
             return;
         }
         final ParticleEngine engine = Minecraft.getInstance().particleEngine;
-        final String particles = this.parity == EnumInfoParity.MODERN ? countParticles(engine) : engine.countParticles();
-        displayer.addFactToGroup(DebugGroups.PERFORMANCE_IMPACTORS, "Particles", fact -> fact.value(particles));
+        final String particles =
+                this.parity == EnumInfoParity.MODERN
+                        ? countParticles(engine)
+                        : engine.countParticles();
+        displayer.addFactToGroup(
+                DebugGroups.PERFORMANCE_IMPACTORS, "Particles", fact -> fact.value(particles));
     }
 
-    /** Vanilla 1.16.1 keeps the particle count ({@code P:}) when debug info is reduced; 26.4 hides it. */
+    /**
+     * Vanilla 1.16.1 keeps the particle count ({@code P:}) when debug info is reduced; 26.4 hides
+     * it.
+     */
     @Override
     public boolean isAllowed(final boolean reducedDebugInfo) {
         return this.parity == EnumInfoParity.VANILLA || !reducedDebugInfo;
@@ -57,7 +64,10 @@ public final class DebugEntryParticleRenderStats implements IDebugScreenEntry {
         return builder.append("T ").append(total).toString();
     }
 
-    private static int appendGroup(final StringBuilder builder, final ParticleRenderType type, @Nullable final Queue<Particle> particles) {
+    private static int appendGroup(
+            final StringBuilder builder,
+            final ParticleRenderType type,
+            @Nullable final Queue<Particle> particles) {
         if (particles == null) {
             return 0;
         }
@@ -66,7 +76,10 @@ public final class DebugEntryParticleRenderStats implements IDebugScreenEntry {
         return size;
     }
 
-    /** 26.4 abbreviates render types by their initials (SINGLE_QUADS = SQ); 1.16.1's names get the same. */
+    /**
+     * 26.4 abbreviates render types by their initials (SINGLE_QUADS = SQ); 1.16.1's names get the
+     * same.
+     */
     private static String shorthand(final ParticleRenderType type) {
         final StringBuilder shorthand = new StringBuilder();
         for (String word : type.toString().split("_")) {

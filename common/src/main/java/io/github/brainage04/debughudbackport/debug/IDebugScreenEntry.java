@@ -1,8 +1,8 @@
 package io.github.brainage04.debughudbackport.debug;
 
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jetbrains.annotations.Nullable;
 
 public interface IDebugScreenEntry {
     void display(

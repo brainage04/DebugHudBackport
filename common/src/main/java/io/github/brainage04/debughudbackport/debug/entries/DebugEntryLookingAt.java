@@ -9,14 +9,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import org.jetbrains.annotations.Nullable;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -28,6 +27,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class DebugEntryLookingAt implements IDebugScreenEntry {
 
@@ -47,8 +47,10 @@ public abstract class DebugEntryLookingAt implements IDebugScreenEntry {
             @Nullable final Level serverOrClientLevel,
             @Nullable final LevelChunk clientChunk,
             @Nullable final LevelChunk serverChunk) {
-        // The heading and the lines under it (the type, the properties, the tags) are one vanilla section.
-        if (!displayer.vanillaShows(this.fluids ? EnumLine.TARGETED_FLUID : EnumLine.TARGETED_BLOCK)) {
+        // The heading and the lines under it (the type, the properties, the tags) are one vanilla
+        // section.
+        if (!displayer.vanillaShows(
+                this.fluids ? EnumLine.TARGETED_FLUID : EnumLine.TARGETED_BLOCK)) {
             return;
         }
         final Minecraft minecraft = Minecraft.getInstance();
@@ -68,7 +70,8 @@ public abstract class DebugEntryLookingAt implements IDebugScreenEntry {
         }
     }
 
-    protected abstract void extractInfo(IDebugScreenDisplayer displayer, List<String> lines, Level level, BlockPos pos);
+    protected abstract void extractInfo(
+            IDebugScreenDisplayer displayer, List<String> lines, Level level, BlockPos pos);
 
     protected final DebugGroup group() {
         return this.fluids ? DebugGroups.LOOKING_AT_FLUID : DebugGroups.LOOKING_AT_BLOCK;
@@ -81,26 +84,45 @@ public abstract class DebugEntryLookingAt implements IDebugScreenEntry {
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    protected final void addStateInfo(final IDebugScreenDisplayer displayer, final BlockPos pos, final ResourceLocation type, final StateHolder<?, ?> state) {
+    protected final void addStateInfo(
+            final IDebugScreenDisplayer displayer,
+            final BlockPos pos,
+            final ResourceLocation type,
+            final StateHolder<?, ?> state) {
         final DebugGroup group = this.group();
-        displayer.addFactToGroup(group, "Coordinates", fact -> fact.value(pos.getX())
-                .text(", ")
-                .value(pos.getY())
-                .text(", ")
-                .value(pos.getZ()));
+        displayer.addFactToGroup(
+                group,
+                "Coordinates",
+                fact ->
+                        fact.value(pos.getX())
+                                .text(", ")
+                                .value(pos.getY())
+                                .text(", ")
+                                .value(pos.getZ()));
         displayer.addFactToGroup(group, "Type", fact -> fact.value(String.valueOf(type)));
         for (Map.Entry<Property<?>, Comparable<?>> entry : state.getValues().entrySet()) {
             final Comparable<?> value = entry.getValue();
             final String valueName = Util.getPropertyName((Property) entry.getKey(), value);
-            displayer.addFactToGroup(group, entry.getKey().getName(), fact -> {
-                if (Boolean.TRUE.equals(value)) {
-                    fact.text(new TextComponent("true").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(TRUE_COLOR))));
-                } else if (Boolean.FALSE.equals(value)) {
-                    fact.text(new TextComponent("false").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(FALSE_COLOR))));
-                } else {
-                    fact.value(valueName);
-                }
-            });
+            displayer.addFactToGroup(
+                    group,
+                    entry.getKey().getName(),
+                    fact -> {
+                        if (Boolean.TRUE.equals(value)) {
+                            fact.text(
+                                    new TextComponent("true")
+                                            .withStyle(
+                                                    Style.EMPTY.withColor(
+                                                            TextColor.fromRgb(TRUE_COLOR))));
+                        } else if (Boolean.FALSE.equals(value)) {
+                            fact.text(
+                                    new TextComponent("false")
+                                            .withStyle(
+                                                    Style.EMPTY.withColor(
+                                                            TextColor.fromRgb(FALSE_COLOR))));
+                        } else {
+                            fact.value(valueName);
+                        }
+                    });
         }
     }
 
@@ -110,7 +132,11 @@ public abstract class DebugEntryLookingAt implements IDebugScreenEntry {
         }
 
         @Override
-        protected void extractInfo(final IDebugScreenDisplayer displayer, final List<String> lines, final Level level, final BlockPos pos) {
+        protected void extractInfo(
+                final IDebugScreenDisplayer displayer,
+                final List<String> lines,
+                final Level level,
+                final BlockPos pos) {
             final BlockState state = level.getBlockState(pos);
             this.addStateInfo(displayer, pos, Registry.BLOCK.getKey(state.getBlock()), state);
         }
@@ -122,10 +148,19 @@ public abstract class DebugEntryLookingAt implements IDebugScreenEntry {
         }
 
         @Override
-        protected void extractInfo(final IDebugScreenDisplayer displayer, final List<String> lines, final Level level, final BlockPos pos) {
+        protected void extractInfo(
+                final IDebugScreenDisplayer displayer,
+                final List<String> lines,
+                final Level level,
+                final BlockPos pos) {
             final ClientPacketListener connection = Minecraft.getInstance().getConnection();
             if (connection != null) {
-                addTagEntries(lines, connection.getTags().getBlocks().getMatchingTags(level.getBlockState(pos).getBlock()));
+                addTagEntries(
+                        lines,
+                        connection
+                                .getTags()
+                                .getBlocks()
+                                .getMatchingTags(level.getBlockState(pos).getBlock()));
             }
         }
     }
@@ -136,7 +171,11 @@ public abstract class DebugEntryLookingAt implements IDebugScreenEntry {
         }
 
         @Override
-        protected void extractInfo(final IDebugScreenDisplayer displayer, final List<String> lines, final Level level, final BlockPos pos) {
+        protected void extractInfo(
+                final IDebugScreenDisplayer displayer,
+                final List<String> lines,
+                final Level level,
+                final BlockPos pos) {
             final FluidState state = level.getFluidState(pos);
             this.addStateInfo(displayer, pos, Registry.FLUID.getKey(state.getType()), state);
         }
@@ -148,10 +187,19 @@ public abstract class DebugEntryLookingAt implements IDebugScreenEntry {
         }
 
         @Override
-        protected void extractInfo(final IDebugScreenDisplayer displayer, final List<String> lines, final Level level, final BlockPos pos) {
+        protected void extractInfo(
+                final IDebugScreenDisplayer displayer,
+                final List<String> lines,
+                final Level level,
+                final BlockPos pos) {
             final ClientPacketListener connection = Minecraft.getInstance().getConnection();
             if (connection != null) {
-                addTagEntries(lines, connection.getTags().getFluids().getMatchingTags(level.getFluidState(pos).getType()));
+                addTagEntries(
+                        lines,
+                        connection
+                                .getTags()
+                                .getFluids()
+                                .getMatchingTags(level.getFluidState(pos).getType()));
             }
         }
     }

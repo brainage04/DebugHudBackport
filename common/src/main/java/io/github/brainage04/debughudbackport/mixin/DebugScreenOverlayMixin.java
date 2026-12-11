@@ -3,12 +3,11 @@ package io.github.brainage04.debughudbackport.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.brainage04.debughudbackport.DebugHudBackport;
 import io.github.brainage04.debughudbackport.debug.DiscardingList;
-import io.github.brainage04.debughudbackport.debug.VanillaLines;
 import io.github.brainage04.debughudbackport.debug.IVanillaOverlay;
+import io.github.brainage04.debughudbackport.debug.VanillaLines;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.world.level.ChunkPos;
@@ -17,6 +16,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -27,49 +27,33 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * The lines other mods add to vanilla's two lists are taken by running vanilla's own
- * {@code drawGameInformation} and {@code drawSystemInformation} with each list swapped for a
- * {@link DiscardingList} as it is stored in their local variable: everything that happens to the
- * list before that point (a mod's redirect of the getter call, an injection into the getter) is in
- * the real list that is kept, and nothing is drawn, whichever way a mod draws the list.
+ * The lines other mods add to vanilla's two lists are taken by running vanilla's own {@code
+ * drawGameInformation} and {@code drawSystemInformation} with each list swapped for a {@link
+ * DiscardingList} as it is stored in their local variable: everything that happens to the list
+ * before that point (a mod's redirect of the getter call, an injection into the getter) is in the
+ * real list that is kept, and nothing is drawn, whichever way a mod draws the list.
  */
 @Mixin(DebugScreenOverlay.class)
 public abstract class DebugScreenOverlayMixin implements IVanillaOverlay {
-    @Shadow
-    @Nullable
-    private ChunkPos lastPos;
+    @Shadow @Nullable private ChunkPos lastPos;
 
-    @Shadow
-    @Final
-    private Minecraft minecraft;
+    @Shadow @Final private Minecraft minecraft;
 
-    @Shadow
-    private HitResult block;
+    @Shadow private HitResult block;
 
-    @Shadow
-    private HitResult liquid;
+    @Shadow private HitResult liquid;
 
-    @Unique
-    private boolean debughudbackport$drewGroups;
+    @Unique private boolean debughudbackport$drewGroups;
 
-    @Unique
-    private boolean debughudbackport$capturing;
+    @Unique private boolean debughudbackport$capturing;
 
-    @Unique
-    @Nullable
-    private List<String> debughudbackport$gameList;
+    @Unique @Nullable private List<String> debughudbackport$gameList;
 
-    @Unique
-    @Nullable
-    private DiscardingList debughudbackport$gameSwap;
+    @Unique @Nullable private DiscardingList debughudbackport$gameSwap;
 
-    @Unique
-    @Nullable
-    private List<String> debughudbackport$systemList;
+    @Unique @Nullable private List<String> debughudbackport$systemList;
 
-    @Unique
-    @Nullable
-    private DiscardingList debughudbackport$systemSwap;
+    @Unique @Nullable private DiscardingList debughudbackport$systemSwap;
 
     @Shadow
     protected abstract void drawGameInformation(PoseStack poseStack);
@@ -140,7 +124,12 @@ public abstract class DebugScreenOverlayMixin implements IVanillaOverlay {
         gameLines.addAll(gameSwap.added());
         final List<String> systemLines = new ArrayList<>(system);
         systemLines.addAll(systemSwap.added());
-        return VanillaLines.classify(this.minecraft, gameLines, systemLines, this.debughudbackport$targetBody(this.block, false), this.debughudbackport$targetBody(this.liquid, true));
+        return VanillaLines.classify(
+                this.minecraft,
+                gameLines,
+                systemLines,
+                this.debughudbackport$targetBody(this.block, false),
+                this.debughudbackport$targetBody(this.liquid, true));
     }
 
     @Unique
@@ -151,10 +140,24 @@ public abstract class DebugScreenOverlayMixin implements IVanillaOverlay {
         final BlockHitResult blockHit = (BlockHitResult) hit;
         if (fluid) {
             final FluidState state = this.minecraft.level.getFluidState(blockHit.getBlockPos());
-            return 1 + state.getValues().size() + this.minecraft.getConnection().getTags().getFluids().getMatchingTags(state.getType()).size();
+            return 1
+                    + state.getValues().size()
+                    + this.minecraft
+                            .getConnection()
+                            .getTags()
+                            .getFluids()
+                            .getMatchingTags(state.getType())
+                            .size();
         }
         final BlockState state = this.minecraft.level.getBlockState(blockHit.getBlockPos());
-        return 1 + state.getValues().size() + this.minecraft.getConnection().getTags().getBlocks().getMatchingTags(state.getBlock()).size();
+        return 1
+                + state.getValues().size()
+                + this.minecraft
+                        .getConnection()
+                        .getTags()
+                        .getBlocks()
+                        .getMatchingTags(state.getBlock())
+                        .size();
     }
 
     @ModifyVariable(method = "drawGameInformation", at = @At("STORE"), ordinal = 0)
@@ -189,7 +192,8 @@ public abstract class DebugScreenOverlayMixin implements IVanillaOverlay {
     }
 
     @Inject(method = "drawSystemInformation", at = @At("HEAD"), cancellable = true)
-    private void debughudbackport$skipSystemInformation(final PoseStack poseStack, final CallbackInfo ci) {
+    private void debughudbackport$skipSystemInformation(
+            final PoseStack poseStack, final CallbackInfo ci) {
         if (!this.debughudbackport$capturing && this.debughudbackport$drewGroups) {
             ci.cancel();
         }

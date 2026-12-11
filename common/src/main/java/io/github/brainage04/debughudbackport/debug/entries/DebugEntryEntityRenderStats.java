@@ -1,16 +1,16 @@
 package io.github.brainage04.debughudbackport.debug.entries;
 
 import io.github.brainage04.debughudbackport.debug.DebugGroups;
+import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenDisplayer;
 import io.github.brainage04.debughudbackport.debug.IDebugScreenEntry;
-import io.github.brainage04.debughudbackport.debug.EnumInfoParity;
 import io.github.brainage04.debughudbackport.debug.VanillaLines.EnumLine;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jetbrains.annotations.Nullable;
 
 public final class DebugEntryEntityRenderStats implements IDebugScreenEntry {
     private static final Pattern STATISTICS = Pattern.compile("^E: (\\d+)/(\\d+), B: (\\d+)$");
@@ -34,7 +34,8 @@ public final class DebugEntryEntityRenderStats implements IDebugScreenEntry {
         if (minecraft.level == null) {
             return;
         }
-        // The string vanilla's F3 prints on its E: line, so a mod that changes the counting shows through.
+        // The string vanilla's F3 prints on its E: line, so a mod that changes the counting shows
+        // through.
         final String statistics = minecraft.levelRenderer.getEntityStatistics();
         final Matcher matcher = STATISTICS.matcher(statistics);
         if (!matcher.matches()) {
@@ -43,10 +44,14 @@ public final class DebugEntryEntityRenderStats implements IDebugScreenEntry {
         }
         final int rendered = Integer.parseInt(matcher.group(1));
         final int total = Integer.parseInt(matcher.group(2));
-        displayer.addFactToGroup(DebugGroups.MISC, "Entities", fact -> fact.value(rendered).text(" / ").value(total));
+        displayer.addFactToGroup(
+                DebugGroups.MISC,
+                "Entities",
+                fact -> fact.value(rendered).text(" / ").value(total));
         if (this.parity == EnumInfoParity.VANILLA) {
             final int culled = Integer.parseInt(matcher.group(3));
-            displayer.addFactToGroup(DebugGroups.MISC, "Culled Entities", fact -> fact.value(culled));
+            displayer.addFactToGroup(
+                    DebugGroups.MISC, "Culled Entities", fact -> fact.value(culled));
         }
     }
 

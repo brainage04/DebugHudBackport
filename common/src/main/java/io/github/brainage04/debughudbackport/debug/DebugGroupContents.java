@@ -53,7 +53,9 @@ public final class DebugGroupContents {
         fullWidth = Math.max(fullWidth, font.width(this.group.title()) + TITLE_LEFT_PADDING);
         final int factNameWidth = this.factNameWidth(font);
         for (Component value : this.factValues) {
-            fullWidth = Math.max(fullWidth, factNameWidth + FACT_NAME_VALUE_PADDING + font.width(value));
+            fullWidth =
+                    Math.max(
+                            fullWidth, factNameWidth + FACT_NAME_VALUE_PADDING + font.width(value));
         }
         return fullWidth;
     }
@@ -74,26 +76,45 @@ public final class DebugGroupContents {
         return factNameWidth;
     }
 
-    public int render(final PoseStack poseStack, final int top, final Font font, final DebugColumn.EnumSide side, final int scaledScreenWidth) {
+    public int render(
+            final PoseStack poseStack,
+            final int top,
+            final Font font,
+            final DebugColumn.EnumSide side,
+            final int scaledScreenWidth) {
         final int fullWidth = this.width(font);
         final int fullHeight = this.height(font);
         final int titleWidth = font.width(this.group.title());
         final int factNameWidth = this.factNameWidth(font);
 
-        final int left = side == DebugColumn.EnumSide.LEFT ? MARGIN : scaledScreenWidth - MARGIN - fullWidth;
+        final int left =
+                side == DebugColumn.EnumSide.LEFT ? MARGIN : scaledScreenWidth - MARGIN - fullWidth;
         int y = top;
         if (titleWidth > 0) {
-            GuiComponent.fill(poseStack, left - 1, top - 1, left + fullWidth + 1, top + LINE_HEIGHT - 1, TITLE_BACKGROUND);
+            GuiComponent.fill(
+                    poseStack,
+                    left - 1,
+                    top - 1,
+                    left + fullWidth + 1,
+                    top + LINE_HEIGHT - 1,
+                    TITLE_BACKGROUND);
             font.draw(poseStack, this.group.title(), left + TITLE_LEFT_PADDING, top, TITLE_COLOR);
             y = top + LINE_HEIGHT;
         }
 
-        GuiComponent.fill(poseStack, left - 1, y - 1, left + fullWidth + 1, top + fullHeight + 1, BACKGROUND);
+        GuiComponent.fill(
+                poseStack, left - 1, y - 1, left + fullWidth + 1, top + fullHeight + 1, BACKGROUND);
 
         for (int i = 0; i < this.factNames.size(); i++) {
             final String name = this.factNames.get(i);
-            font.draw(poseStack, name + ":", left + factNameWidth - font.width(name), y, TEXT_COLOR);
-            font.draw(poseStack, this.factValues.get(i), left + factNameWidth + FACT_NAME_VALUE_PADDING, y, FILLER_COLOR);
+            font.draw(
+                    poseStack, name + ":", left + factNameWidth - font.width(name), y, TEXT_COLOR);
+            font.draw(
+                    poseStack,
+                    this.factValues.get(i),
+                    left + factNameWidth + FACT_NAME_VALUE_PADDING,
+                    y,
+                    FILLER_COLOR);
             y += LINE_HEIGHT;
         }
 
@@ -113,7 +134,13 @@ public final class DebugGroupContents {
             if (side == DebugColumn.EnumSide.LEFT) {
                 GuiComponent.fill(poseStack, 0, top - 1, 1, top + fullHeight + 1, accent);
             } else {
-                GuiComponent.fill(poseStack, scaledScreenWidth - 1, top - 1, scaledScreenWidth, top + fullHeight + 1, accent);
+                GuiComponent.fill(
+                        poseStack,
+                        scaledScreenWidth - 1,
+                        top - 1,
+                        scaledScreenWidth,
+                        top + fullHeight + 1,
+                        accent);
             }
         }
 
