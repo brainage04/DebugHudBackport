@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.brainage04.debughudbackport.DebugHudBackportClient;
 import io.github.brainage04.debughudbackport.debug.DebugScreenEntries;
 import io.github.brainage04.debughudbackport.input.DebugModifier;
-import io.github.brainage04.debughudbackport.input.ScreenDebugKeys;
 import io.github.brainage04.debughudbackport.screen.DebugOptionsScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.KeyboardHandler;
