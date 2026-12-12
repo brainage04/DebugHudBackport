@@ -33,6 +33,7 @@ public abstract class GuiMixin {
         }
     }
 
+    // BetterF3 may already redirect this read, so require no match (docs/COMPATIBILITY.md:17).
     @Redirect(
             method = "renderCrosshair",
             at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;renderDebug:Z"),

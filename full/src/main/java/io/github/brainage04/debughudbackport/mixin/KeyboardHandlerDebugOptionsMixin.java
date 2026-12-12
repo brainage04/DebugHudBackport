@@ -17,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+// Keep F3+F6 ahead of Atum's F6 world reset (docs/COMPATIBILITY.md:18).
 @Mixin(value = KeyboardHandler.class, priority = 500)
 public abstract class KeyboardHandlerDebugOptionsMixin {
     @Shadow @Final private Minecraft minecraft;
