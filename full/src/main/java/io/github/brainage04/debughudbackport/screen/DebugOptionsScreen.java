@@ -61,20 +61,9 @@ public final class DebugOptionsScreen extends Screen {
     private static final int FOOTER_HEIGHT = 33;
     private static final int FOOTER_HEIGHT_TWO_ROWS = 57;
     private static final int ROW_WIDTH = 350;
-    // Vanilla's own footer: LinearLayout.horizontal().spacing(4) and Done at width(60)
-    // (26.3 DebugOptionsScreen.java:70, 76).
     private static final int FOOTER_GAP = 4;
     private static final int DONE_WIDTH = 60;
     private static final int PROFILE_BUTTON_PADDING = 12;
-    // The caption is drawn in the player's language, 2 px inside each edge of its button. 87 leaves
-    // the en_us
-    // "GUI Scale: Auto" label (75 px) about 6 px each side. Longer captions scroll, as vanilla's do
-    // (26.3
-    // AbstractButton.java:39-41). .gridlines/check-labels.py fails if the en_us caption would
-    // scroll.
-    // At 87, 35 of 122 languages take a second footer row. Vanilla's 110 (26.3
-    // DebugOptionsScreen.java:74) would
-    // make it 85.
     private static final int GUI_SCALE_MIN_WIDTH = 87;
     private static final int WARNING_COLOR = 0xDF5050;
     private static final int TITLE_ROW_HEIGHT = 20;
@@ -126,14 +115,9 @@ public final class DebugOptionsScreen extends Screen {
                         SEARCH);
         this.searchBox.setValue(previousSearch);
 
-        // The footer sits on the rows' content column, so its buttons line up with the rows above
-        // them.
         final int footerLeft = this.width / 2 - ROW_WIDTH / 2 + 2;
         final int footerWidth = contentWidth(ROW_WIDTH);
-        // A profile button is never narrower than its own label: 1.16.1 draws a button label with
-        // no scissor
-        // (AbstractWidget.java:114), so a narrower button spills its label into the gap and over
-        // its neighbour.
+        // 1.16.1 draws the full label even past the button edge (AbstractWidget.java:114).
         int defaultWidth = this.profileButtonWidth(EnumDebugScreenProfile.DEFAULT);
         int performanceWidth = this.profileButtonWidth(EnumDebugScreenProfile.PERFORMANCE);
         int guiScaleWidth =
@@ -143,7 +127,6 @@ public final class DebugOptionsScreen extends Screen {
                         - FOOTER_GAP * FOOTER_GAP_COUNT
                         - DONE_WIDTH;
         if (guiScaleWidth < GUI_SCALE_MIN_WIDTH) {
-            // The caption gives way first, down to its floor, and scrolls whatever does not fit.
             final int shortfall = GUI_SCALE_MIN_WIDTH - guiScaleWidth;
             final int defaultSlack =
                     defaultWidth - this.profileLabelWidth(EnumDebugScreenProfile.DEFAULT);
@@ -161,9 +144,6 @@ public final class DebugOptionsScreen extends Screen {
                             - FOOTER_GAP * FOOTER_GAP_COUNT
                             - DONE_WIDTH;
         }
-        // The caption keeps its floor, so a language whose labels leave less than that takes a
-        // second row:
-        // the profiles above, the caption and Done below.
         final boolean twoRows = guiScaleWidth < GUI_SCALE_MIN_WIDTH;
         final int footerHeight = twoRows ? FOOTER_HEIGHT_TWO_ROWS : FOOTER_HEIGHT;
         if (twoRows) {
@@ -208,10 +188,6 @@ public final class DebugOptionsScreen extends Screen {
                                 button ->
                                         DebugOptionsScreen.this.cycleGuiScale(
                                                 Screen.hasShiftDown())) {
-                            /**
-                             * Set while the vanilla button draws its background, so that it leaves
-                             * the caption to {@link #renderScrollingString}.
-                             */
                             private boolean drawingBackground;
 
                             @Override
@@ -267,19 +243,12 @@ public final class DebugOptionsScreen extends Screen {
         this.setInitialFocus(this.searchBox);
     }
 
-    /**
-     * Places the header on the list's row column, so the title row and the warning share the rows'
-     * left and right edges. The title row is the search box a third of the column wide, the title,
-     * and the search box again, 8 pixels apart; the warning is centred in the same column.
-     */
     private void arrangeHeader() {
         final int thirdOfRow = ROW_WIDTH / 3;
         final int titleWidth = this.font.width(TITLE);
         this.warningLines = this.font.split(WARNING, ROW_WIDTH);
         final int columnHeight =
                 TITLE_ROW_HEIGHT + HEADER_SPACING + this.warningLines.size() * LINE_HEIGHT;
-        // The same column the footer and the rows use, so all three share one left edge at every
-        // width.
         final int columnWidth = contentWidth(ROW_WIDTH);
         final int columnLeft = this.width / 2 - ROW_WIDTH / 2 + 2;
         this.headerTop =
@@ -302,7 +271,6 @@ public final class DebugOptionsScreen extends Screen {
         return this.font.width(new TranslatableComponent(profile.translationKey()));
     }
 
-    /** The label plus its padding, so the button never cuts the label it draws. */
     private int profileButtonWidth(final EnumDebugScreenProfile profile) {
         return this.profileLabelWidth(profile) + PROFILE_BUTTON_PADDING;
     }
@@ -341,9 +309,6 @@ public final class DebugOptionsScreen extends Screen {
 
     @Override
     public void removed() {
-        // F3 is usually released while this screen is open, and vanilla only clears its
-        // "F3 combination handled" flag on an F3 release with no screen open. Left set, it would
-        // swallow the next plain F3 press. If F3 is still held, the release clears it as usual.
         if (!InputConstants.isKeyDown(this.minecraft.getWindow().getWindow(), GLFW.GLFW_KEY_F3)) {
             ((IKeyboardHandlerAccessor) minecraft.keyboardHandler)
                     .debughudbackport$setHandledDebugKey(false);
@@ -357,13 +322,10 @@ public final class DebugOptionsScreen extends Screen {
             final int mouseY,
             final float partialTick) {
         this.pendingTooltip = null;
-        // As in 26.4, this screen draws the overlay itself, under its background, and the overlay
-        // is left out of the usual place over the screen.
         DebugOverlay.render(poseStack);
         this.renderBackground(poseStack);
         this.optionList.render(poseStack, mouseX, mouseY, partialTick);
 
-        // The title is a 9-pixel-high string centred (rounded up) in the 20-pixel title row.
         this.font.drawShadow(
                 poseStack,
                 TITLE,
@@ -472,10 +434,6 @@ public final class DebugOptionsScreen extends Screen {
             return this.width / 2 - ROW_WIDTH / 2 + ROW_WIDTH + SCROLLBAR_WIDTH + 2;
         }
 
-        /**
-         * Like the vanilla list, minus its opaque dirt background, so the world and the debug
-         * overlay stay visible behind the screen as in 26.4. Rows are clipped to the list area.
-         */
         @Override
         public void render(
                 final PoseStack poseStack,
@@ -484,8 +442,6 @@ public final class DebugOptionsScreen extends Screen {
                 final float partialTick) {
             final Window window = this.minecraft.getWindow();
             final double scale = window.getGuiScale();
-            // The list area is empty or inverted in very short windows; a negative size is a GL
-            // error.
             final int scissorBottom =
                     Mth.clamp((int) (window.getHeight() - this.y1 * scale), 0, window.getHeight());
             final int scissorHeight =
@@ -554,7 +510,6 @@ public final class DebugOptionsScreen extends Screen {
 
         void updateSearch(final String value) {
             this.clearEntries();
-            // The focused row is gone; Tab would otherwise resume on its hidden buttons.
             this.setFocused(null);
             EnumDebugEntryCategory currentCategory = null;
             for (EnumDebugEntryCategory category : EnumDebugEntryCategory.values()) {
@@ -579,10 +534,6 @@ public final class DebugOptionsScreen extends Screen {
         abstract void refreshEntry();
     }
 
-    /**
-     * The category heading; like 26.4's FocusableTextWidget it takes keyboard focus. Focus is read
-     * from the list and screen, which 1.16.1 updates on clicks without notifying the old child.
-     */
     private final class CategoryEntry extends AbstractOptionEntry {
         private static final int PADDING = 4;
 
@@ -628,8 +579,6 @@ public final class DebugOptionsScreen extends Screen {
 
         @Override
         public boolean changeFocus(final boolean forward) {
-            // Take focus when arriving from elsewhere; pass it on when Tab is pressed on the
-            // heading.
             return !this.hasKeyboardFocus();
         }
 

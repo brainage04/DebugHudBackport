@@ -13,7 +13,6 @@ public final class DebugEntryRenderer implements IDebugScreenEntry {
 
     private static final int NOTICES_ACCENT = 0xFF5555;
 
-    /** Not one of 26.4's groups: where renderers say that another mod stops them. */
     private static final DebugGroup NOTICES =
             DebugGroup.titled("Renderer Notices").withAccentColor(NOTICES_ACCENT).build();
 

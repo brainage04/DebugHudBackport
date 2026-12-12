@@ -17,23 +17,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * The render sections the level renderer drew this frame, for the octree, section path and section
- * visibility renderers. 1.16.1's {@code LevelRenderer.renderChunks} holds them, with the direction
- * each was reached from and the step; Sodium replaces that graph with its own, which is read by
- * reflection (the mod has no dependency on Sodium). Two layouts are known: - Sodium 2.x (MCSR's
- * 2.4.1 and 2.5.1): the breadth first search keeps its visited sections in order with the direction
- * each was reached from, and the path's steps follow from the order. - Sodium Mac 3.5.1, an older
- * Sodium: every section remembers the direction it was reached from and its own face to face
- * visibility, and the steps follow from walking back along those directions. If only a section's
- * visibility query can be used (another version), the sections come without paths.
- */
 final class RenderedSections {
 
     private static final int SECTION_SHIFT = 4;
     private static final boolean SODIUM = FabricLoader.getInstance().isModLoaded("sodium");
 
-    /** 1.16.1's worlds are 16 sections tall. */
     private static final int SECTIONS_HIGH = 16;
 
     private RenderedSections() {}
@@ -44,11 +32,6 @@ final class RenderedSections {
     }
 
     interface IVisitor {
-        /**
-         * @param sourceDirection the direction the path to this section came from (1.16.1's
-         *     convention: the direction of the step that reached it, so the path leads back the
-         *     other way); null at the camera's section
-         */
         void visit(
                 BlockPos origin,
                 @Nullable Direction sourceDirection,
@@ -105,19 +88,12 @@ final class RenderedSections {
         private static Method getData;
         private static Method isEmpty;
 
-        /** Sodium 2.x: the section data's visibility, null in Sodium Mac. */
         @Nullable private static Method getOcclusionData;
 
-        /** Sodium Mac: the section's own visibility query, null in Sodium 2.x. */
         @Nullable private static Method isVisibleThrough;
 
-        /**
-         * Sodium Mac: the direction back to the section a section was reached from, null in Sodium
-         * 2.x.
-         */
         @Nullable private static Method getDirection;
 
-        /** Sodium 2.x: the breadth first search's queue, null when it cannot be read. */
         @Nullable private static Field culler;
 
         private static Field visibleQueue;
@@ -228,11 +204,6 @@ final class RenderedSections {
             }
         }
 
-        /**
-         * The sections Sodium 2.x's last search reached, in the order it reached them. Its queue
-         * stores the direction from each back to the section it came from, which is 1.16.1's source
-         * direction turned around; a section is one step further than that section.
-         */
         private static void forEachInQueue(
                 final Object manager, final Object queue, final IVisitor visitor)
                 throws ReflectiveOperationException {
@@ -294,11 +265,6 @@ final class RenderedSections {
         private static final int UNKNOWN = -1;
         private static final int IN_PROGRESS = -2;
 
-        /**
-         * Every section within the render distance that Sodium's last search reached. Sodium Mac
-         * keeps the direction each came from on the section, so the steps are found by walking back
-         * along them; a version that does not has no paths.
-         */
         private static void forEachByScan(final Object manager, final IVisitor visitor)
                 throws ReflectiveOperationException {
             final Minecraft minecraft = Minecraft.getInstance();
@@ -353,7 +319,6 @@ final class RenderedSections {
                 return section.step;
             }
             if (section.step == IN_PROGRESS) {
-                // a loop in the directions, which a search's tree does not have
                 return 0;
             }
             section.step = IN_PROGRESS;

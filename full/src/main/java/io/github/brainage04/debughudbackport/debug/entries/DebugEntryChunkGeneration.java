@@ -15,11 +15,6 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * World generation inputs at the player's feet. 1.16.1 has no noise router, so where 26.4 lists
- * density-function values this shows the generator, biome source and, for multi-noise biome sources
- * (the Nether), the four climate noise values that pick the biome.
- */
 public final class DebugEntryChunkGeneration implements IDebugScreenEntry {
     @Override
     public void display(
@@ -49,7 +44,6 @@ public final class DebugEntryChunkGeneration implements IDebugScreenEntry {
         if (biomeSource instanceof MultiNoiseBiomeSource) {
             final MultiNoiseBiomeSource multiNoise = (MultiNoiseBiomeSource) biomeSource;
             final BlockPos pos = entity.blockPosition();
-            // Biomes are sampled per 4x4x4 cell, like MultiNoiseBiomeSource.getNoiseBiome.
             final int x = pos.getX() >> 2;
             final int y = multiNoise.useY ? pos.getY() >> 2 : 0;
             final int z = pos.getZ() >> 2;

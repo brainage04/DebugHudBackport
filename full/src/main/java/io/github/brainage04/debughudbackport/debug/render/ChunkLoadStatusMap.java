@@ -19,10 +19,6 @@ public final class ChunkLoadStatusMap {
     private static final int CENTER_COLOR = 0xFFFF0000;
     private static final int OPAQUE_ALPHA_MASK = 0xFF000000;
 
-    /**
-     * 26.4 shows 16 chunks plus the full-chunk generation radius around the player; that radius is
-     * 11 in both versions (1.16.1's {@code ChunkStatus.maxDistance()}).
-     */
     private static final int RADIUS = 16 + ChunkStatus.maxDistance();
 
     private static final int SIZE = 4;
@@ -37,7 +33,6 @@ public final class ChunkLoadStatusMap {
         final Minecraft minecraft = Minecraft.getInstance();
         final IntegratedServer server = minecraft.getSingleplayerServer();
         if (server == null || minecraft.player == null) {
-            // A future submitted to a stopped server may never finish, and its map is stale.
             pending = null;
             statuses = null;
             return;

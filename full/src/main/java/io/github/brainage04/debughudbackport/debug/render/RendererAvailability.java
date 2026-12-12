@@ -33,13 +33,6 @@ public final class RendererAvailability {
     private static final String LIGHT_REASON =
             "the light engine keeps no section data (a lighting mod such as Starlight replaces it)";
 
-    /**
-     * Whether the light engine reports sections' states. Vanilla's block light engine always
-     * exists, so its states are there for the player's own section; a replaced light engine has
-     * none and answers {@code n/a}. The sky light engine is left out of the question: 1.16.1 has no
-     * sky light in the Nether or the End, while 26.4 has it in the End, so only the block engine
-     * reads the same in both versions.
-     */
     static boolean lightSectionStates() {
         final Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null) {

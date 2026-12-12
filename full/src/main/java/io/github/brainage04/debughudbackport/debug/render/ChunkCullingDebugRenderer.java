@@ -5,13 +5,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * 26.4's {@code ChunkCullingDebugRenderer} (chunk_section_paths, chunk_section_visibility), drawn
- * from the level renderer's section graph ({@link RenderedSections}): in 1.16.1's each section
- * records one source direction, where 26.4 records several, and its compiled sections answer the
- * same face-to-face visibility question. Sodium's graph answers the visibility question but records
- * no paths.
- */
 final class ChunkCullingDebugRenderer implements IDebugRenderer {
 
     private static final float FILL_ALPHA = 0.2F;
@@ -40,7 +33,6 @@ final class ChunkCullingDebugRenderer implements IDebugRenderer {
             final float partialTicks) {
         RenderedSections.forEach(
                 (origin, sourceDirection, step, hasRenderableLayers, visibility) -> {
-                    // 26.4 iterates its octree's visible sections, which never include empty ones.
                     if (!OctreeDebugRenderer.hasBlocks(origin)) {
                         return;
                     }

@@ -34,8 +34,6 @@ public final class DebugEntryChunkSourceStats implements IDebugScreenEntry {
         final ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {
             if (displayer.vanillaShows(EnumLine.CLIENT_CHUNK_CACHE)) {
-                // The string vanilla's F3 prints for the client chunk cache, so that a mod that
-                // changes it shows through.
                 final String statistics = level.gatherChunkSourceStats();
                 final Matcher matcher = CLIENT_STATISTICS.matcher(statistics);
                 if (matcher.matches()) {
@@ -67,8 +65,6 @@ public final class DebugEntryChunkSourceStats implements IDebugScreenEntry {
             if (this.parity == EnumInfoParity.MODERN) {
                 final int loaded = serverLevel.getChunkSource().getLoadedChunksCount();
                 final int entities = serverLevel.entitiesById.size();
-                // 26.4 styles " loaded" as a value too (white), unlike the client line's filler
-                // text.
                 displayer.addFactToGroup(
                         DebugGroups.PERFORMANCE_IMPACTORS,
                         "Server Chunks",

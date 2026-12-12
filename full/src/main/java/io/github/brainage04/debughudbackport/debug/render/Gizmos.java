@@ -261,7 +261,6 @@ public final class Gizmos {
     private static Quaternion rotationTo(final Vector3f from, final Vector3f to) {
         final float dot = from.dot(to);
         if (dot < -1.0F + OPPOSITE_DIRECTION_EPSILON) {
-            // Opposite directions: rotate half a turn around any perpendicular axis.
             return new Quaternion(0.0F, 1.0F, 0.0F, 0.0F);
         }
         final Vector3f cross = from.copy();

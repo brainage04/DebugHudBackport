@@ -11,11 +11,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * The video settings that cost the most. 26.4 lists OIT, clouds, biome blend, texture filtering and
- * multi-draw; 1.16.1's equivalents are the graphics mode (Fabulous! is its transparency shader),
- * clouds, biome blend and mipmap levels.
- */
 public final class DebugEntrySimplePerformanceImpactors implements IDebugScreenEntry {
     @Override
     public void display(

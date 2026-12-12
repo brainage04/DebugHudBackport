@@ -20,13 +20,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * 26.4's {@code SupportBlockRenderer}: the block each entity stands on (red for the player, green
- * for others) and, in cyan, the block 1.16.1-style logic would use when it differs. 1.16.1 entities
- * do not track a supporting block, so it is worked out here the way 26.4's {@code
- * Entity.checkSupportingBlock} does: the colliding block under the feet nearest the entity's
- * position.
- */
 final class SupportBlockRenderer implements IDebugRenderer {
 
     private static final double BIAS_SEED_OFFSET = 0.132453657;

@@ -1,20 +1,9 @@
-// Minecraft 1.16.1 is obfuscated and has no NeoForge, so this mod cannot use the
-// multiloader/fabric conventions plugins (both assume unobfuscated 26.x). It is a
-// plain remapping Fabric Loom project with Mojang mappings instead.
-//
-// Two editions are built from one source tree: full/ (DebugHudBackport) and speedrun/
-// (DebugHudBackport (Speedrun)). Each compiles common/ into its own jar, so the editions share
-// code without either jar depending on the other. testworld/ is a test-only helper for the
-// test instances (gradle/test-instances.gradle) and is never published.
 plugins {
 	id 'base'
 	id 'io.github.brainage04.java-quality-conventions' version "${minecraftmodconventions_version}"
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 }
 
-// common/ is not a Gradle project, so the plugin's per-project src/**/*.java target misses it and
-// Spotless refuses targets outside a project's directory. The root project formats it once for
-// both editions, with the same settings the plugin gives the subprojects.
 apply plugin: 'com.diffplug.spotless'
 
 repositories {
@@ -31,14 +20,12 @@ spotless {
 	}
 }
 
-// The plugin attaches this guard only to Java projects, and the root is not one.
 def strictQuality = !providers.gradleProperty('strictQuality').map { it.equalsIgnoreCase('false') }.getOrElse(false)
 tasks.matching { it.name.startsWith('spotless') && it.name.endsWith('Check') }.configureEach {
 	onlyIf { strictQuality }
 }
 
 subprojects {
-	// The mod compiles for Java 8, but Checkstyle 13 needs Java 17 or newer to run.
 	tasks.withType(Checkstyle).configureEach {
 		javaLauncher = javaToolchains.launcherFor {
 			languageVersion = JavaLanguageVersion.of(25)
@@ -77,10 +64,6 @@ configure([project(':full'), project(':speedrun')]) {
 		compileOnly "org.jetbrains:annotations:24.1.0"
 	}
 
-	// A jar has one access widener: the shared entries plus the edition's own. Loom reads it while
-	// configuring, so it is assembled here rather than in a task. It lives under the project's
-	// .gradle/ (ignored by git) rather than build/, so `clean build` does not delete it before
-	// processResources packs it.
 	def accessWidenerName = 'debughudbackport.accesswidener'
 	def generatedResources = file('.gradle/generated/accesswidener')
 	def accessWidener = new File(generatedResources, accessWidenerName)
@@ -96,7 +79,6 @@ configure([project(':full'), project(':speedrun')]) {
 			client {
 				runDir = "run/client"
 			}
-			// Client-only mod: no dedicated server run.
 			remove server
 		}
 	}
@@ -112,20 +94,12 @@ configure([project(':full'), project(':speedrun')]) {
 		options.encoding = "UTF-8"
 	}
 
-	// Loom passes the run classpath in an @argfile, which the Java 8 launcher cannot read, so the
-	// development client runs on Java 17 (Minecraft 1.16.1 supports it); the mod is still compiled
-	// for Java 8.
 	tasks.named("runClient", JavaExec) {
 		javaLauncher = javaToolchains.launcherFor {
 			languageVersion = JavaLanguageVersion.of(17)
 		}
 	}
 
-	// Launches the remapped release JAR the way a launcher does: the obfuscated vanilla client and
-	// Fabric Loader from Maven (plus whatever the edition adds to productionRuntimeMods), on Java 8.
-	// (MinecraftModConventions' production-gametests plugin wraps this same Loom task, but it also
-	// requires Fabric API's client GameTest module, which does not exist for 1.16.1.)
-	// -PproductionRunDir=<dir> gives parallel runs their own game directory.
 	tasks.register("runProductionClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 		group = "fabric"
 		description = "Runs the release JAR in a production Fabric client."
@@ -142,7 +116,6 @@ configure([project(':full'), project(':speedrun')]) {
 			"mod_version"       : project.version,
 			"mod_name"          : project.mod_name,
 			"loader_version"    : project.loader_version,
-			// The oldest Fabric Loader the edition declares support for; defaults to the dev Loader.
 			"loader_min_version": project.findProperty("loader_min_version") ?: project.loader_version,
 			"minecraft_version" : project.minecraft_version,
 			"java_version"      : project.java_version,
@@ -163,8 +136,6 @@ configure([project(':full'), project(':speedrun')]) {
 	}
 }
 
-// MinecraftModConventions' reusable build/release workflows read build/libs. Collect only the two installable
-// remapped editions; neither source JARs nor the testworld helper belong in a release.
 tasks.register('collectReleaseArtifacts', Sync) {
 	from project(':full').tasks.named('remapJar').flatMap { it.archiveFile }
 	from project(':speedrun').tasks.named('remapJar').flatMap { it.archiveFile }
@@ -175,7 +146,6 @@ tasks.named('build') {
 	dependsOn tasks.named('collectReleaseArtifacts')
 }
 
-// The footer guard reads only the lang files and the 1.16.1 font from Loom's cache, so it runs with every build.
 tasks.register('checkFooterLabels', Exec) {
 	group = 'verification'
 	description = 'Fails if a debug options footer label does not fit its button in a shipped language.'

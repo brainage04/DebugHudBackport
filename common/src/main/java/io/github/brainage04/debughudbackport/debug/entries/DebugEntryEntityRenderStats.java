@@ -34,8 +34,6 @@ public final class DebugEntryEntityRenderStats implements IDebugScreenEntry {
         if (minecraft.level == null) {
             return;
         }
-        // The string vanilla's F3 prints on its E: line, so a mod that changes the counting shows
-        // through.
         final String statistics = minecraft.levelRenderer.getEntityStatistics();
         final Matcher matcher = STATISTICS.matcher(statistics);
         if (!matcher.matches()) {

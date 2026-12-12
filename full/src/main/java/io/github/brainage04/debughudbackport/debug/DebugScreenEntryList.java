@@ -21,11 +21,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Which entries are shown always, only with the overlay (F3) open, or never. Saved to the config
- * directory in 26.4's format: {@code {"profile": "default"}} while a built-in profile is unchanged,
- * otherwise {@code {"custom": {"minecraft:fps": "alwaysOn", ...}}}.
- */
 public final class DebugScreenEntryList implements IDebugEntrySelection {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -75,8 +70,6 @@ public final class DebugScreenEntryList implements IDebugEntrySelection {
                 this.resetToProfile(EnumDebugScreenProfile.DEFAULT);
             }
         } catch (IOException | RuntimeException exception) {
-            // RuntimeException covers malformed JSON (JsonParseException, IllegalStateException)
-            // and invalid ids (ResourceLocationException).
             DebugHudBackport.LOGGER.error(
                     "Could not load debug profile {}; using the default profile",
                     this.file,
@@ -134,10 +127,6 @@ public final class DebugScreenEntryList implements IDebugEntrySelection {
         this.save();
     }
 
-    /**
-     * 26.4's key toggle (F3+B, F3+G): with the overlay open an entry goes between In Overlay and
-     * Off, with it closed between Always and Off. Returns whether the entry is now shown.
-     */
     public boolean toggleStatus(final ResourceLocation id) {
         final EnumDebugScreenEntryStatus status = this.allStatuses.get(id);
         final boolean overlay = this.isOverlayVisible();

@@ -14,7 +14,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 
 public final class DebugEntryTps implements IDebugScreenEntry {
-    /** 1.16.1 has no tick rate manager; the target is always 20 TPS. */
     private static final String TARGET_MS_PER_TICK = "50.0";
 
     private final EnumInfoParity parity;
@@ -29,7 +28,6 @@ public final class DebugEntryTps implements IDebugScreenEntry {
             @Nullable final Level serverOrClientLevel,
             @Nullable final LevelChunk clientChunk,
             @Nullable final LevelChunk serverChunk) {
-        // One vanilla line, "Integrated server @ N ms ticks, N tx, N rx", carries both facts.
         if (!displayer.vanillaShows(EnumLine.SERVER)) {
             return;
         }
@@ -56,7 +54,6 @@ public final class DebugEntryTps implements IDebugScreenEntry {
                                 .value(TARGET_MS_PER_TICK)
                                 .text(" ms");
                     } else if (server != null) {
-                        // Vanilla: "Integrated server @ <ms> ms ticks", with no target.
                         fact.value("Integrated")
                                 .text(" @ ")
                                 .formattedValue("%.0f", server.getAverageTickTime())

@@ -142,14 +142,6 @@ public final class DebugEntryWorld {
         }
     }
 
-    /**
-     * In multiplayer the renderer's vanilla chunk cache hands over the client chunk as the server
-     * chunk; the heightmaps the client is not sent then read -1.
-     *
-     * <p>Vanilla prints the client heightmaps on one line ({@code CH}) and the server ones on
-     * another ({@code SH}); a type on both is one fact here. With only one of the two lines in
-     * vanilla's lists that fact shows the one value, named {@code (client)} or {@code (server)}.
-     */
     public static final class HeightmapInfo implements IDebugScreenEntry {
         private static final Map<Heightmap.Types, String> NAMES =
                 new EnumMap<>(Heightmap.Types.class);
@@ -181,7 +173,6 @@ public final class DebugEntryWorld {
                 return;
             }
             if (clientChunk.isEmpty()) {
-                // Not received yet: 1.16.1's placeholder chunk has no heightmaps.
                 return;
             }
             final BlockPos feetPos = entity.blockPosition();
@@ -191,15 +182,9 @@ public final class DebugEntryWorld {
             final boolean clientLine = displayer.vanillaShows(EnumLine.CLIENT_HEIGHTMAPS);
             final boolean serverLine = displayer.vanillaShows(EnumLine.SERVER_HEIGHTMAPS);
             for (Heightmap.Types type : Heightmap.Types.values()) {
-                // 1.16.1's full chunk creates the four heightmaps a full chunk has, but the client
-                // is sent only the two sendToClient ones (the others read -1), and the
-                // worldgen-only
-                // (WG) types are never created, so reading one would hit a missing heightmap.
                 final boolean onClient = type.sendToClient() && clientLine;
                 final boolean onServer =
                         serverChunk != null && type.keepAfterWorldgen() && serverLine;
-                // Vanilla's SH line prints ?? for every server heightmap while the server chunk is
-                // unknown.
                 final boolean serverUnknown =
                         this.parity == EnumInfoParity.VANILLA
                                 && type.keepAfterWorldgen()
@@ -255,11 +240,6 @@ public final class DebugEntryWorld {
         }
     }
 
-    /**
-     * {@link EnumInfoParity#VANILLA} computes it in multiplayer too, from the client level and
-     * chunk, and with no inhabited time or moon brightness until the integrated server's chunk has
-     * loaded, as vanilla does.
-     */
     public static final class LocalDifficulty implements IDebugScreenEntry {
         private final EnumInfoParity parity;
 
@@ -320,10 +300,6 @@ public final class DebugEntryWorld {
         }
     }
 
-    /**
-     * {@link EnumInfoParity#VANILLA} shows the client's day only where vanilla's Local Difficulty
-     * line (which carries it) appears: in the build height, once the camera's chunk has arrived.
-     */
     public static final class DayCount implements IDebugScreenEntry {
         private final EnumInfoParity parity;
 
@@ -359,10 +335,6 @@ public final class DebugEntryWorld {
         }
     }
 
-    /**
-     * {@link EnumInfoParity#VANILLA} shows vanilla's {@code SC: N/A} while the server has no spawn
-     * state yet.
-     */
     public static final class SpawnCounts implements IDebugScreenEntry {
         private static final Map<MobCategory, String> NAMES = new EnumMap<>(MobCategory.class);
 

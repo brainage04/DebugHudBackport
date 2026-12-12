@@ -28,8 +28,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LANG_DIR = ROOT / "full/src/main/resources/assets/debughudbackport/lang"
 
-# Mod key -> 26.4 key. Each mod key is a verbatim copy of a 26.4 key, so the mapping is the
-# identity; it is spelled out so that adding a mod key without naming its 26.4 counterpart fails.
 KEY_MAP = {
     "debug.entry.always": "debug.entry.always",
     "debug.entry.overlay": "debug.entry.overlay",

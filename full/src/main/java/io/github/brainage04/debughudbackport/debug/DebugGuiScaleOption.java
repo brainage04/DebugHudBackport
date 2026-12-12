@@ -5,10 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 
-/**
- * 26.4's {@code debugGuiScale} option, kept in {@code options.txt} under the same key: the debug
- * overlay's own GUI scale, from -1 (unchanged) and 0 (auto) up to the largest scale that fits.
- */
 public final class DebugGuiScaleOption {
     private static int value = DebugOverlayScale.AUTO;
 

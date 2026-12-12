@@ -13,21 +13,11 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.opengl.GL11;
 
-/**
- * Draws the gizmos collected this frame the way 26.4's {@code GizmoFeatureRenderer} does: filled
- * quads translucent without depth writes, lines and points a fixed number of window pixels wide
- * (26.4's line shader, done on the CPU because 1.16.1's GL line width is unreliable), and text as
- * camera-facing billboards. Always-on-top gizmos are drawn last without the depth test.
- */
 public final class GizmoRenderer {
 
     private static final float PARALLEL_EPSILON = 1.0E-9F;
     private static final float ZERO_LENGTH_EPSILON = 1.0E-6F;
 
-    /**
-     * 26.4's line shader pulls lines 1/256 towards the camera so they win against faces they lie
-     * on.
-     */
     private static final float VIEW_SHRINK = 1.0F - 1.0F / 256.0F;
 
     private static final float NEAR_CLIP = -0.05F;
@@ -35,10 +25,6 @@ public final class GizmoRenderer {
 
     private GizmoRenderer() {}
 
-    /**
-     * @param fogged whether the lines and labels fade into the frame's fog; 26.4 draws its 3D
-     *     crosshair with fog off
-     */
     public static void render(
             final Matrix4f modelView,
             final Matrix4f projection,
@@ -106,7 +92,6 @@ public final class GizmoRenderer {
         }
     }
 
-    /** Untextured, blended, double-sided; text rendering resets some of this. */
     private static void colorState(final boolean onTop, final boolean depthWrite) {
         RenderSystem.disableTexture();
         RenderSystem.disableAlphaTest();
@@ -145,8 +130,6 @@ public final class GizmoRenderer {
             return;
         }
         colorState(onTop, group.opaque);
-        // LevelRenderer leaves flat shading on, which would give each quad its last vertex's
-        // colour.
         RenderSystem.shadeModel(GL11.GL_SMOOTH);
         projector.beginLineSpace();
         final BufferBuilder builder = Tesselator.getInstance().getBuilder();
@@ -269,11 +252,6 @@ public final class GizmoRenderer {
             RenderSystem.loadIdentity();
         }
 
-        /**
-         * Lines are drawn in view space with the world projection, so the hardware interpolates
-         * their colours (the fog) perspective-correct along them, as it does 26.4's distance
-         * varyings. Points are flat and use {@link #beginScreenSpace()}.
-         */
         void beginLineSpace() {
             RenderSystem.matrixMode(GL11.GL_PROJECTION);
             RenderSystem.pushMatrix();
@@ -310,14 +288,6 @@ public final class GizmoRenderer {
             return clip;
         }
 
-        /**
-         * Draws a line as 26.4's line shader does, but with the fog of its fragments worked out
-         * here. The shader fogs by the two distances of each vertex, interpolated along the line
-         * perspective-correct, so a chunk border guide whose clipped ends are both far away is
-         * fogged along its whole length, even where it passes the camera. The line is cut where the
-         * fog ramps start, end or cross, so that the colours at the cuts (interpolated by the
-         * hardware, perspective-correct, in view space) give the same fog everywhere.
-         */
         void line(
                 final BufferBuilder builder,
                 final Vec3 start,
@@ -396,12 +366,6 @@ public final class GizmoRenderer {
             }
         }
 
-        /**
-         * One quad of a line, {@code width} window pixels wide, from view-space {@code startView}
-         * to {@code endView}. The corners are the ends moved sideways in the view plane by the
-         * clip-space offset 26.4's shader applies (a screen-space offset times w), so they keep the
-         * ends' depth and w and the hardware interpolates perspective-correct.
-         */
         private void lineSegment(
                 final BufferBuilder builder,
                 final Vector4f startView,

@@ -26,13 +26,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * The lines other mods add to vanilla's two lists are taken by running vanilla's own {@code
- * drawGameInformation} and {@code drawSystemInformation} with each list swapped for a {@link
- * DiscardingList} as it is stored in their local variable: everything that happens to the list
- * before that point (a mod's redirect of the getter call, an injection into the getter) is in the
- * real list that is kept, and nothing is drawn, whichever way a mod draws the list.
- */
 @Mixin(DebugScreenOverlay.class)
 public abstract class DebugScreenOverlayMixin implements IVanillaOverlay {
     @Shadow @Nullable private ChunkPos lastPos;
@@ -119,7 +112,6 @@ public abstract class DebugScreenOverlayMixin implements IVanillaOverlay {
         if (game == null || system == null || gameSwap == null || systemSwap == null) {
             return null;
         }
-        // Lines a mod appended after the list was stored come last, as they would on screen.
         final List<String> gameLines = new ArrayList<>(game);
         gameLines.addAll(gameSwap.added());
         final List<String> systemLines = new ArrayList<>(system);

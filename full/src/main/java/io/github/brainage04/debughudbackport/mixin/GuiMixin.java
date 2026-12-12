@@ -12,12 +12,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Takes the debug overlay out of {@code Gui.render}: 26.4 draws it over the screen and the toasts,
- * world or not, so {@link MinecraftMixin} draws it there. The crosshair follows 26.4 too: no GUI
- * crosshair while the 3d_crosshair entry is shown (it is drawn in the world pass by {@link
- * GameRendererMixin}), otherwise the normal crosshair, even with F3 open.
- */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
     @Redirect(
@@ -39,12 +33,6 @@ public abstract class GuiMixin {
         }
     }
 
-    /**
-     * 1.16.1 swaps in its own 3D crosshair while F3 is open; 26.4's is an entry instead. Only one
-     * mod can redirect this field read, and another F3 replacement (BetterF3) redirects it to hide
-     * the same crosshair, so this is not required: if the other redirect is applied first, it has
-     * the same effect and the game starts instead of failing.
-     */
     @Redirect(
             method = "renderCrosshair",
             at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;renderDebug:Z"),

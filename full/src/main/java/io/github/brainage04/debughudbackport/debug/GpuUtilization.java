@@ -51,7 +51,6 @@ public final class GpuUtilization {
         }
     }
 
-    /** With the frame's CPU duration, including the frame limiter, as 26.4 measures it. */
     public static void frameDuration(final long nanos) {
         if (recordingFrame) {
             savedCpuDuration = Math.max(1, nanos);

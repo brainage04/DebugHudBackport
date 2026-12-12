@@ -35,8 +35,6 @@ final class LightDebugRenderer implements IDebugRenderer {
             final DebugFrustum frustum,
             final float partialTicks) {
         final Level level = Minecraft.getInstance().level;
-        // A replaced light engine (Starlight) answers n/a for every section; the entries say so
-        // instead.
         final boolean sectionStates = RendererAvailability.lightSectionStates();
         final BlockPos playerPos = new BlockPos(camX, camY, camZ);
         final LongSet sections = new LongOpenHashSet();

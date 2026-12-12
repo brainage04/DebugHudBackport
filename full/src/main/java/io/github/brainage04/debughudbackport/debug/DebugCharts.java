@@ -9,15 +9,6 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.util.FrameTimer;
 import net.minecraft.util.Mth;
 
-/**
- * 26.4's fps and tps charts ({@code AbstractDebugChart}, {@code FpsDebugChart}, {@code
- * TpsDebugChart}), drawn from 1.16.1's frame timers.
- *
- * <p>26.4 logs each server tick's whole slot (tick method, scheduled tasks, other work and idle
- * time) and stacks those parts; 1.16.1 only logs the tick method's duration. A tick's slot is
- * therefore taken as that duration or the 50 ms tick interval, whichever is longer, and only the
- * tick method part is stacked on it.
- */
 public final class DebugCharts {
 
     private static final double NANOS_PER_MILLI = 1_000_000.0;
@@ -36,7 +27,6 @@ public final class DebugCharts {
     private static final int TEXT_BACKGROUND_HEIGHT = 9;
     private static final int CHART_HEIGHT = 60;
 
-    /** 26.4's sample storages and 1.16.1's frame timers both hold 240 samples. */
     private static final int CAPACITY = 240;
 
     private static final int BACKGROUND = 0x90505050;

@@ -13,14 +13,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
-/**
- * 26.4's {@code HeightMapRenderer}: the client's heightmaps in the 5x5 chunks around the camera.
- * 26.4 sends MOTION_BLOCKING_NO_LEAVES to the client and 1.16.1 does not: its client chunks hold
- * that heightmap unfilled, so it is computed from the client's blocks once per chunk instead.
- * Single block changes keep it up to date afterwards, as they do every heightmap of a client chunk;
- * a chunk packet replaces the blocks without touching it, so the chunk is primed again ({@link
- * #chunkReplaced}).
- */
 public final class HeightMapRenderer implements IDebugRenderer {
 
     private static final float QUAD_MINIMUM = 0.25F;
@@ -55,8 +47,6 @@ public final class HeightMapRenderer implements IDebugRenderer {
                 final ChunkAccess chunk =
                         level.getChunk(playerPos.offset(chunkX * 16, 0, chunkZ * 16));
                 if (primedChunks.add(chunk)) {
-                    // Priming only writes columns that still have a qualifying block, so a column
-                    // emptied since the last priming would keep its old height: start from zero.
                     for (Heightmap.Types type : CLIENT_ONLY_IN_26_4) {
                         final Heightmap heightmap = chunk.getOrCreateHeightmapUnprimed(type);
                         heightmap.setRawData(new long[heightmap.getRawData().length]);

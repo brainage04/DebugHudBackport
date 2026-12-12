@@ -4,12 +4,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-/**
- * Stands in for one of vanilla's F3 text lists while the {@link EnumInfoParity#VANILLA} layout runs
- * vanilla's draw methods only to read the list: it holds nothing, so those methods (and any mod
- * that draws the list itself) find no line to draw, and what is added to it afterwards is kept
- * apart in {@link #added()}.
- */
 public final class DiscardingList extends ArrayList<String> {
     private static final long serialVersionUID = 1L;
 

@@ -1,12 +1,7 @@
-
-# Full edition only (appended to common/debughudbackport.accesswidener by the build).
-
-# Profiler pie chart, drawn by the mod in GUI coordinates
 accessible field net/minecraft/client/Minecraft fpsPieResults Lnet/minecraft/util/profiling/ProfileResults;
 accessible field net/minecraft/client/Minecraft debugPath Ljava/lang/String;
 accessible method net/minecraft/client/Minecraft debugFpsMeterKeyPress (I)V
 
-# Chunk generation
 accessible method net/minecraft/world/level/chunk/ChunkGenerator codec ()Lcom/mojang/serialization/Codec;
 accessible method net/minecraft/world/level/biome/BiomeSource codec ()Lcom/mojang/serialization/Codec;
 accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource temperatureNoise Lnet/minecraft/world/level/levelgen/synth/NormalNoise;
@@ -15,11 +10,9 @@ accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource altitudeN
 accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource weirdnessNoise Lnet/minecraft/world/level/levelgen/synth/NormalNoise;
 accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource useY Z
 
-# Sound cache entry
 accessible field net/minecraft/client/sounds/SoundEngine soundBuffers Lnet/minecraft/client/sounds/SoundBufferLibrary;
 accessible field net/minecraft/client/sounds/SoundBufferLibrary cache Ljava/util/Map;
 
-# Debug renderers: 1.16.1's render section graph, server chunk holders, loading screen colours
 accessible field net/minecraft/client/renderer/LevelRenderer renderChunks Lit/unimi/dsi/fastutil/objects/ObjectList;
 accessible class net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo
 accessible field net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo chunk Lnet/minecraft/client/renderer/chunk/ChunkRenderDispatcher$RenderChunk;
@@ -28,7 +21,6 @@ accessible field net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo ste
 accessible method net/minecraft/server/level/ChunkMap getVisibleChunkIfPresent (J)Lnet/minecraft/server/level/ChunkHolder;
 accessible field net/minecraft/client/gui/screens/LevelLoadingScreen COLORS Lit/unimi/dsi/fastutil/objects/Object2IntMap;
 
-# Fog colour of the frame, for the fog on the debug renderers' lines and labels
 accessible field net/minecraft/client/renderer/FogRenderer fogRed F
 accessible field net/minecraft/client/renderer/FogRenderer fogGreen F
 accessible field net/minecraft/client/renderer/FogRenderer fogBlue F

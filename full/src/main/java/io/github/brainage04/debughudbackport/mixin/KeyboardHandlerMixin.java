@@ -83,13 +83,6 @@ public abstract class KeyboardHandlerMixin {
         }
     }
 
-    /**
-     * F3+Esc (pause without the menu) is a combination in 26.4: the F3 release that follows does
-     * not toggle the overlay. 1.16.1 runs it outside {@code handleDebugKeys} and leaves {@code
-     * handledDebugKey} unset, which only went unnoticed because its F3 release over the pause
-     * screen it opens did nothing; the release over screens below does handle it. Marked at the
-     * pause call itself, so an Esc a screen uses (closing the inventory) is not a combination.
-     */
     @Inject(
             method = "keyPress",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;pauseGame(Z)V"))
@@ -105,23 +98,6 @@ public abstract class KeyboardHandlerMixin {
         }
     }
 
-    /**
-     * 26.4 hands every key an open screen does not consume on to its debug keys while F3 is held
-     * (the {@link DebugModifier}, which opening a screen clears); vanilla 1.16.1 does so only with
-     * no screen open. This runs at the point where vanilla's {@code keyPress} decides whether a
-     * screen lets the key through to the game (the one read of {@code passEvents}), so it sees the
-     * keys the screen did not consume, and takes the F3 combinations 26.4 runs over screens: reload
-     * chunks, hitboxes, clear chat, chunk borders, advanced tooltips, recreate command, copy
-     * location, spectate, pause on lost focus, reload resource packs, and F3+1 and F3+2. (F3+F6 is
-     * {@link KeyboardHandlerDebugOptionsMixin}.) F3+F4 (26.4 opens its game mode switcher only with
-     * no screen) and F3+Esc, which 26.4 reads only on the pause screen it opens itself, stay as in
-     * 1.16.1, and so do F3+F and F3+Q, which 26.4 no longer has. The rows of the debug options
-     * screen are refreshed after each handled combination, as 26.4 does.
-     *
-     * <p>1.16.1's handlers assume a player; 26.4's answer the same keys with no world (the title
-     * screen) by doing nothing, or, for F3+N, by reporting that the player may not switch game
-     * mode.
-     */
     @Inject(
             method = "keyPress",
             at =
@@ -142,10 +118,6 @@ public abstract class KeyboardHandlerMixin {
             return;
         }
         if (action == GLFW.GLFW_RELEASE) {
-            // Vanilla handles the F3 release only with no screen open (or one that passes events
-            // on).
-            // 26.4 handles it over any screen that did not use the release itself (which got it
-            // first, just above): it ends an F3 combination, or else toggles the overlay.
             if (key == GLFW.GLFW_KEY_F3 && !screen.passEvents) {
                 if (this.handledDebugKey) {
                     this.handledDebugKey = false;
@@ -167,15 +139,10 @@ public abstract class KeyboardHandlerMixin {
         if (screen instanceof DebugOptionsScreen) {
             ((DebugOptionsScreen) screen).refreshRows();
         }
-        // As vanilla does for a handled F3 combination: the key is not also pressed in the game.
         KeyMapping.set(InputConstants.getKey(key, scancode), false);
         ci.cancel();
     }
 
-    /**
-     * Runs the debug key as 26.4 does over a screen; false when 26.4 does not handle it there. The
-     * keys are those of {@link ScreenDebugKeys}.
-     */
     private boolean debughudbackport$handleOverScreen(final int key) {
         switch (key) {
             case GLFW.GLFW_KEY_A:
@@ -206,10 +173,6 @@ public abstract class KeyboardHandlerMixin {
         }
     }
 
-    /**
-     * Digit keys walk the profiler pie's tree, but 26.4 ignores them while F3 is held, so that F3+1
-     * and F3+2 only toggle the charts. 1.16.1 would also descend into slice 1 or 2.
-     */
     @Redirect(
             method = "keyPress",
             at =

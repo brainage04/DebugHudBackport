@@ -121,8 +121,6 @@ public final class DebugEntryPosition implements IDebugScreenEntry {
                                     .formattedValue("%.1f", Mth.wrapDegrees(entity.xRot))
                                     .text(")"));
         }
-        // Vanilla prints "<dimension> FC: <n>" always, 0 in multiplayer; 26.4 lists the dimension
-        // and only lists forced chunks when there are any.
         if (displayer.vanillaShows(EnumLine.FORCED_CHUNKS)) {
             final String dimension = minecraft.level.dimension().location().toString();
             displayer.addFactToGroup(
@@ -134,11 +132,6 @@ public final class DebugEntryPosition implements IDebugScreenEntry {
         }
     }
 
-    /**
-     * The feet position inside its 16x16x16 section; allowed with reduced debug info. Vanilla
-     * prints it on its {@code Chunk-relative:} line with reduced debug info, and as the first three
-     * numbers of its {@code Chunk:} line otherwise.
-     */
     public static final class Section implements IDebugScreenEntry {
         @Override
         public void display(

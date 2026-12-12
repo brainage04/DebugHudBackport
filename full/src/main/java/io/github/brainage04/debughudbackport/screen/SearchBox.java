@@ -23,7 +23,6 @@ final class SearchBox extends EditBox {
             final int width,
             final int height,
             final Component hint) {
-        // Unbordered 1.16.1 EditBoxes draw text at (x, y); the frame is drawn here instead.
         super(font, x + PADDING, y, width - 2 * PADDING, height, hint);
         this.font = font;
         this.hint = hint.copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
@@ -59,7 +58,6 @@ final class SearchBox extends EditBox {
         if (this.getValue().isEmpty() && !this.isFocused()) {
             this.font.drawShadow(poseStack, this.hint, this.x, textY, HINT_COLOR);
         }
-        // The unbordered renderer draws at this.y; shift it to the vertically centred text line.
         final int widgetY = this.y;
         this.y = textY;
         try {

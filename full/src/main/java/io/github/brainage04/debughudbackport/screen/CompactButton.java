@@ -7,10 +7,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
-/**
- * A button shorter than 1.16.1's 20-pixel texture, like 26.4's 16-pixel status buttons. Vanilla
- * would crop the texture's bottom border; this draws its top and bottom halves instead.
- */
 final class CompactButton extends Button {
 
     private static final float ALPHA_SCALE = 255.0F;

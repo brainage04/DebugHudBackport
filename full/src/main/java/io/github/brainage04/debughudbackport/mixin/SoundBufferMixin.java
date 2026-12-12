@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Keeps the decoded size, which 1.16.1 drops once the data is uploaded to OpenAL. */
 @Mixin(SoundBuffer.class)
 public abstract class SoundBufferMixin implements ISoundBufferInfo {
     @Shadow @Nullable private ByteBuffer data;

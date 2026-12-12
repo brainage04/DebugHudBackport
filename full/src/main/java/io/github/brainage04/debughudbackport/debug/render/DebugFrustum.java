@@ -4,10 +4,6 @@ import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector4f;
 import net.minecraft.world.phys.AABB;
 
-/**
- * The view frustum in world coordinates, with 26.4's three-way box test (inside, intersecting,
- * outside) that 1.16.1's {@code Frustum} lacks.
- */
 public final class DebugFrustum {
 
     private static final int PLANE_COUNT = 6;
@@ -35,7 +31,6 @@ public final class DebugFrustum {
         this.camZ = camZ;
         final Matrix4f matrix = projection.copy();
         matrix.multiply(modelView);
-        // Rows of the combined matrix, read by transforming the unit vectors.
         final float[][] columns = new float[MATRIX_SIZE][];
         for (int i = 0; i < MATRIX_SIZE; i++) {
             final Vector4f unit =

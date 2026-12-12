@@ -1,3 +1,0 @@
-// DebugHudBackport (Speedrun): vanilla 1.16.1's F3 information in the 26.4 layout, built for
-// speedrun.com's legal-mods review. Speedrun rules ban Fabric API (rule A.8.2.c), so this edition
-// depends on Fabric Loader only. Shared configuration is in the root build.gradle.

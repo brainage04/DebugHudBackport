@@ -22,10 +22,6 @@ import net.minecraft.util.profiling.ResultField;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
-/**
- * 26.4's profiler pie chart ({@code ProfilerPieChart} and {@code GuiProfilerChartRenderer}), drawn
- * in GUI coordinates so it follows the GUI scale, instead of 1.16.1's window-pixel pie.
- */
 public final class ProfilerPieChart {
 
     private static final double PERCENT_SCALE = 100.0;
@@ -44,7 +40,6 @@ public final class ProfilerPieChart {
     private static final int LINE_HEIGHT = 9;
     private static final int BACKGROUND = 0x90505050;
 
-    /** 1.16.1's fps/tps charts: 60 pixels plus the min/avg/max line (26.4's getFullHeight()). */
     public static final int CHART_FULL_HEIGHT = 60 + 9;
 
     public static final int DEFAULT_BOTTOM_OFFSET = 10;
@@ -91,7 +86,6 @@ public final class ProfilerPieChart {
                 right + MARGIN,
                 bottom + MARGIN,
                 BACKGROUND);
-        // 26.4 renders the pie into a texture covering exactly this region, which clips it.
         final boolean scissorWasEnabled =
                 pushScissor(
                         left,
@@ -204,10 +198,6 @@ public final class ProfilerPieChart {
         RenderSystem.enableTexture();
     }
 
-    /**
-     * Clips drawing to a GUI-coordinate rectangle (GL scissor works in window pixels, bottom-up),
-     * within any scissor the caller has already set. Returns whether one was set.
-     */
     private static boolean pushScissor(final int x0, final int y0, final int x1, final int y1) {
         final Window window = Minecraft.getInstance().getWindow();
         final double scale = DebugOverlayScale.scale();
@@ -280,7 +270,6 @@ public final class ProfilerPieChart {
                 index++;
             }
         }
-        // An empty name (1.16.1's root node) still needs one line to draw.
         if (!currentLine.isEmpty() || lines.isEmpty()) {
             lines.add(currentLine);
         }

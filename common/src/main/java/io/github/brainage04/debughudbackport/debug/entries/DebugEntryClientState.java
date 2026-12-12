@@ -29,7 +29,6 @@ public final class DebugEntryClientState {
                 @Nullable final Level serverOrClientLevel,
                 @Nullable final LevelChunk clientChunk,
                 @Nullable final LevelChunk serverChunk) {
-            // One vanilla line, "Sounds: ... (Mood N%)", carries both facts.
             if (!displayer.vanillaShows(EnumLine.SOUNDS)) {
                 return;
             }
@@ -91,10 +90,6 @@ public final class DebugEntryClientState {
             }
         }
 
-        /**
-         * 1.16.1 names a post chain by its file, {@code ns:shaders/post/<id>.json}; 26.4 shows
-         * {@code ns:<id>}.
-         */
         private static String effectId(final String resourcePath) {
             final int colon = resourcePath.indexOf(':');
             final String namespace = colon < 0 ? "minecraft" : resourcePath.substring(0, colon);

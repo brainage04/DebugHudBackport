@@ -40,10 +40,6 @@ public final class DebugEntryParticleRenderStats implements IDebugScreenEntry {
                 DebugGroups.PERFORMANCE_IMPACTORS, "Particles", fact -> fact.value(particles));
     }
 
-    /**
-     * Vanilla 1.16.1 keeps the particle count ({@code P:}) when debug info is reduced; 26.4 hides
-     * it.
-     */
     @Override
     public boolean isAllowed(final boolean reducedDebugInfo) {
         return this.parity == EnumInfoParity.VANILLA || !reducedDebugInfo;
@@ -52,7 +48,6 @@ public final class DebugEntryParticleRenderStats implements IDebugScreenEntry {
     private static String countParticles(final ParticleEngine engine) {
         final StringBuilder builder = new StringBuilder();
         int total = 0;
-        // 1.16.1 keeps the groups in an identity map; walk them in render order for a stable line.
         for (ParticleRenderType type : ParticleEngine.RENDER_ORDER) {
             total += appendGroup(builder, type, engine.particles.get(type));
         }
@@ -76,10 +71,6 @@ public final class DebugEntryParticleRenderStats implements IDebugScreenEntry {
         return size;
     }
 
-    /**
-     * 26.4 abbreviates render types by their initials (SINGLE_QUADS = SQ); 1.16.1's names get the
-     * same.
-     */
     private static String shorthand(final ParticleRenderType type) {
         final StringBuilder shorthand = new StringBuilder();
         for (String word : type.toString().split("_")) {

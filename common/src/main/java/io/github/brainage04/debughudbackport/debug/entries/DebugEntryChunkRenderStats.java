@@ -12,21 +12,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Reads the numbers from {@code LevelRenderer.getChunkStatistics()}, the string vanilla's F3 prints
- * on its {@code C:} line, rather than from the fields behind it: a renderer mod that replaces the
- * chunk renderer (Sodium) overrides that method, and its totals are the ones vanilla's F3 shows
- * with the mod. A string of another shape is shown as it is.
- */
 public final class DebugEntryChunkRenderStats implements IDebugScreenEntry {
 
     private static final int SMART_CULL_GROUP = 3;
 
-    /**
-     * Vanilla's {@code C: rendered/total [(s) ]D: distance, pC: n, pU: n, aB: n}; the part from
-     * {@code D:} on is missing from a replacement's string, and its tail reads {@code null} until
-     * the chunk dispatcher exists.
-     */
     private static final Pattern STATISTICS =
             Pattern.compile(
                     "^C: (\\d+)/(\\d+)(?: (\\(s\\)))?(?: D: (\\d+), (?:null|pC: (\\d+), pU: (\\d+), aB: (\\d+)))?$");

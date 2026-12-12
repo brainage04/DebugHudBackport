@@ -9,10 +9,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Tells the debug overlay when the game's resource load is done: the first loading overlay starts
- * fading out then, which is when 26.4's {@code Minecraft.isGameLoadFinished} turns true.
- */
 @Mixin(LoadingOverlay.class)
 public abstract class LoadingOverlayMixin {
     @Shadow private long fadeOutStart;

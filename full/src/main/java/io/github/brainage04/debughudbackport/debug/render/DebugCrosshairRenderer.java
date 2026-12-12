@@ -5,13 +5,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * 26.4's 3D crosshair: the world axes (x red, y green, z blue), outlined in black, drawn one block
- * in front of the camera. As in 26.4's {@code GameRenderer.render3dHud} it is drawn after the hand,
- * with the HUD projection (the hand's, so the Speed and sprint field of view changes do not resize
- * it and view bobbing does not move it) and without fog. 1.16.1 draws its version in the GUI
- * instead.
- */
 public final class DebugCrosshairRenderer {
 
     private static final int OUTLINE_COLOR = 0xFF000000;

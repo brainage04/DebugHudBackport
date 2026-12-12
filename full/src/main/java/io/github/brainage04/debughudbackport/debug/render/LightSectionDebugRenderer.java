@@ -11,12 +11,6 @@ import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * 26.4's {@code LightSectionDebugRenderer}: the light engine's sections within 10 sections, yellow
- * where the section has light and block data, dark green where it only has light. 1.16.1 reports
- * the same three states as 26.4's {@code SectionType} through {@code getDebugData}: 0 light and
- * data, 1 light only, 2 empty.
- */
 final class LightSectionDebugRenderer implements IDebugRenderer {
 
     private static final int SECTION_SIZE = 16;

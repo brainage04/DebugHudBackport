@@ -47,8 +47,6 @@ public abstract class DebugEntryLookingAt implements IDebugScreenEntry {
             @Nullable final Level serverOrClientLevel,
             @Nullable final LevelChunk clientChunk,
             @Nullable final LevelChunk serverChunk) {
-        // The heading and the lines under it (the type, the properties, the tags) are one vanilla
-        // section.
         if (!displayer.vanillaShows(
                 this.fluids ? EnumLine.TARGETED_FLUID : EnumLine.TARGETED_BLOCK)) {
             return;

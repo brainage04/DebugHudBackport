@@ -40,13 +40,6 @@ public final class DebugScreenRenderer {
     private int vanillaLayoutWidth = -1;
     private int vanillaLayoutHeight = -1;
 
-    /**
-     * @param chunkCaching {@link EnumInfoParity#VANILLA} reads vanilla 1.16.1's own F3 cache
-     *     ({@link IVanillaOverlay}): both chunks are fetched once per chunk position (a dimension
-     *     change at the same chunk keeps them), only while full debug info is shown, the server
-     *     chunk falls back to the client chunk without an integrated server, and vanilla empties it
-     *     itself.
-     */
     public DebugScreenRenderer(
             final Minecraft minecraft,
             final IDebugEntrySelection entries,
@@ -126,8 +119,6 @@ public final class DebugScreenRenderer {
         LevelChunk client;
         LevelChunk server;
         if (this.chunkCaching == EnumInfoParity.VANILLA) {
-            // Vanilla fetches the chunks only when about to show the per-block lines; fetching
-            // earlier would cache the empty placeholder of a chunk that has not arrived yet.
             client = null;
             server = null;
             final Entity camera = this.minecraft.getCameraEntity();
@@ -188,16 +179,6 @@ public final class DebugScreenRenderer {
         return true;
     }
 
-    /**
-     * Vanilla 1.16.1 shows all of its F3 information at any window size and GUI scale, and the
-     * titled groups take more room than its plain lines. When they do not all fit on screen (or the
-     * two columns would overlap), the {@link EnumInfoParity#VANILLA} edition leaves the screen to
-     * vanilla's own F3 text, which shows exactly vanilla's information and covers exactly as much
-     * of the view. Shrinking the groups instead would cover less than vanilla, an advantage.
-     *
-     * <p>The choice sticks until F3 closes ({@link #debugScreenClosed}) or the screen size changes,
-     * so lines that come and go (e.g. looking at the edge of a block) cannot flip it every frame.
-     */
     private boolean useVanillaLayout(
             final DebugGroupContents leftPriority,
             final DebugGroupContents rightPriority,
@@ -227,16 +208,9 @@ public final class DebugScreenRenderer {
         return this.vanillaLayout;
     }
 
-    /**
-     * Whether a group would sit under vanilla's profiler pie or fps/tps charts, which the speedrun
-     * edition leaves as they are. The taller groups could hide facts there that vanilla's shorter
-     * text keeps clear, so vanilla's text is used instead.
-     */
     private boolean coversVanillaCharts(
             final DebugColumn column, final int width, final int height) {
         if (this.minecraft.options.renderDebugCharts) {
-            // 1.16.1's pie background, in window pixels: from width - 346, 352 wide (6 past the
-            // right edge) and 432 tall from height - 432.
             final Window window = this.minecraft.getWindow();
             final double scale = window.getGuiScale();
             final int x0 = (int) Math.floor((window.getWidth() - 346) / scale);
@@ -246,11 +220,6 @@ public final class DebugScreenRenderer {
             }
         }
         if (this.minecraft.options.renderFpsChart) {
-            // 1.16.1's charts: fps left, tps right with a server, each at most 240 wide. The panel
-            // is
-            // 60 high plus its min/avg/max line, but a bar is as tall as its frame time demands, so
-            // a
-            // slow frame reaches far above the panel.
             final int chartWidth = Math.min(width / 2, 240);
             final int fpsTop =
                     height
@@ -371,10 +340,6 @@ public final class DebugScreenRenderer {
         this.rightColumn.clear();
     }
 
-    /**
-     * Called when vanilla's {@code Gui.clearCache} runs, every tick while F3 is closed: the next
-     * time F3 opens, the {@link EnumInfoParity#VANILLA} layout tries the groups again.
-     */
     public void debugScreenClosed() {
         this.vanillaLayout = false;
     }
@@ -383,7 +348,6 @@ public final class DebugScreenRenderer {
         final Entity camera = this.minecraft.getCameraEntity();
         final ChunkPos chunkPos = camera == null ? null : new ChunkPos(camera.blockPosition());
         if (this.chunkCaching == EnumInfoParity.VANILLA) {
-            // Vanilla tracks the position only while showing full info, and ignores level changes.
             if (!this.minecraft.showOnlyReducedInfo()) {
                 vanillaCache.debughudbackport$moveTo(chunkPos);
             }
@@ -410,10 +374,6 @@ public final class DebugScreenRenderer {
         return serverLevel != null ? serverLevel : this.minecraft.level;
     }
 
-    /**
-     * Looked up every frame rather than cached: until its packet arrives the client returns an
-     * empty placeholder, and reloading a chunk replaces the object. The lookup is an array read.
-     */
     @Nullable
     private LevelChunk getClientChunk() {
         if (this.minecraft.level == null || this.lastPos == null) {
@@ -443,8 +403,6 @@ public final class DebugScreenRenderer {
         }
         final LevelChunk chunk = this.serverChunk.getNow(null);
         if (chunk == null && this.serverChunk.isDone()) {
-            // The chunk was not loaded to FULL yet (e.g. right after a teleport): ask again next
-            // frame.
             this.serverChunk = null;
         }
         return chunk;

@@ -35,8 +35,6 @@ public final class DebugEntryFps implements IDebugScreenEntry {
         }
         final int framerateLimit = minecraft.options.framerateLimit;
         final Monitor monitor = minecraft.getWindow().findBestMonitor();
-        // 26.4 names the swap chain's present mode; on OpenGL VSync is FIFO and no VSync is
-        // immediate.
         displayer.addPriorityLine(
                 String.format(
                         Locale.ROOT,

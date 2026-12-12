@@ -51,10 +51,6 @@ public final class DebugGroups {
                     .withPreferredColumn(DebugColumn.EnumSide.RIGHT)
                     .build();
 
-    /**
-     * Lines other mods add to vanilla's F3 text, which only the speedrun edition shows (as they
-     * are).
-     */
     public static final DebugGroup MODS =
             DebugGroup.titled("Mods").withAccentColor(MODS_ACCENT).build();
 

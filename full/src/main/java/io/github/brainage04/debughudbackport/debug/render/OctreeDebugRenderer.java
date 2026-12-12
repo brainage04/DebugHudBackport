@@ -9,9 +9,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.AABB;
 
-/**
- * 26.4's octree only holds sections with blocks, so empty (all-air) sections are left out here too.
- */
 final class OctreeDebugRenderer implements IDebugRenderer {
 
     private static final float LABEL_SCALE = 4.8F;

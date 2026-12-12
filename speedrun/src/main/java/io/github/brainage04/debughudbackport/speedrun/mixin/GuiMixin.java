@@ -7,11 +7,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * {@code Gui.clearCache} runs every client tick while F3 is closed (it empties vanilla's F3 chunk
- * cache, which the speedrun layout reads too); the next F3 opening re-checks whether the groups
- * fit.
- */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
     @Inject(method = "clearCache", at = @At("HEAD"))

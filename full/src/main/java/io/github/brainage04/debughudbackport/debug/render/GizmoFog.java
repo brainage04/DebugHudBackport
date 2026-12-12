@@ -18,16 +18,6 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.material.FluidState;
 
-/**
- * The fog 26.4 applies to the lines and labels of the debug renderers. 26.4's line and world text
- * shaders blend the colour towards the fog colour by the larger of two ramps: the environmental one
- * over the straight distance from the camera, and the render distance one over the cylindrical
- * distance (the larger of the horizontal and the vertical distance). Quads, fans and points are not
- * fogged. The environments follow 26.4's {@code FogRenderer} setup (lava, blindness, water,
- * atmospheric with its rain and boss adjustments). 1.16.1's fixed-function fog has neither ramp,
- * and the lines are drawn in screen space, so the blend is done on the colours. The fog colour is
- * the one 1.16.1 computed for this frame.
- */
 final class GizmoFog {
 
     private static final float OVERWORLD_FOG_END = 1024.0F;
@@ -43,10 +33,6 @@ final class GizmoFog {
     private static final float RAIN_FOG_END_OFFSET = -256.0F;
     private static final float MIN_RAIN_FOG_SKY_LIGHT = 8.0F;
 
-    /**
-     * 26.4's smoothed rain fog factor; it follows the rain with a lag, so it is carried between
-     * frames.
-     */
     private static float rainFogMultiplier;
 
     private static long lastRainUpdate;
@@ -175,11 +161,6 @@ final class GizmoFog {
         return Math.max((float) Math.sqrt(x * x + z * z), Math.abs(y));
     }
 
-    /**
-     * The fog 26.4's shaders blend in, 0 (none) to 1 (fully the fog colour), for the two distances.
-     * The shaders get the distances per vertex and interpolate them across a line, so for a line
-     * they are the interpolated ones, not those of the fragment's actual position.
-     */
     float value(final float sphericalDistance, final float cylindricalDistance) {
         return Math.max(
                 linear(sphericalDistance, this.environmentalStart, this.environmentalEnd),
@@ -213,7 +194,6 @@ final class GizmoFog {
         System.arraycopy(candidates, 0, points, 1, count);
         points[count + 1] = 1.0F;
         Arrays.sort(points);
-        // The ramps can cross inside a stretch where both are linear; split there too.
         final float[] result = new float[points.length * 2];
         int resultCount = 0;
         for (int i = 0; i < points.length; i++) {

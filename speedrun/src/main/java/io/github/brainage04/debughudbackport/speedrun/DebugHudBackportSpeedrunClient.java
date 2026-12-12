@@ -21,7 +21,6 @@ public final class DebugHudBackportSpeedrunClient implements ClientModInitialize
         DebugHudBackport.LOGGER.info("Debug screen backport (speedrun edition) initialised.");
     }
 
-    /** Vanilla 1.16.1's last two F3 lines, word for word. */
     private static List<String> helpLines(final Minecraft minecraft) {
         final boolean integratedServer = minecraft.getSingleplayerServer() != null;
         return Arrays.asList(

@@ -6,7 +6,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 
 public interface IVanillaOverlay {
-    /** Vanilla's position check: a different chunk position than last time empties the cache. */
     void debughudbackport$moveTo(@Nullable ChunkPos pos);
 
     @Nullable
