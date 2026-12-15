@@ -6,7 +6,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -41,11 +42,15 @@ public final class HeightMapRenderer implements IDebugRenderer {
             final DebugFrustum frustum,
             final float partialTicks) {
         final Level level = Minecraft.getInstance().level;
-        final BlockPos playerPos = new BlockPos(camX, 0.0, camZ);
+        final int centerX = SectionPos.blockToSectionCoord(Mth.floor(camX));
+        final int centerZ = SectionPos.blockToSectionCoord(Mth.floor(camZ));
         for (int chunkX = -CHUNK_RADIUS; chunkX <= CHUNK_RADIUS; chunkX++) {
             for (int chunkZ = -CHUNK_RADIUS; chunkZ <= CHUNK_RADIUS; chunkZ++) {
                 final ChunkAccess chunk =
-                        level.getChunk(playerPos.offset(chunkX * 16, 0, chunkZ * 16));
+                        level.getChunkSource().getChunkNow(centerX + chunkX, centerZ + chunkZ);
+                if (chunk == null) {
+                    continue;
+                }
                 if (primedChunks.add(chunk)) {
                     for (Heightmap.Types type : CLIENT_ONLY_IN_26_4) {
                         final Heightmap heightmap = chunk.getOrCreateHeightmapUnprimed(type);
