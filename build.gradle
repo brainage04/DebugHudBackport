@@ -133,6 +133,9 @@ configure([project(':full'), project(':speedrun')]) {
 		from(rootProject.file("LICENSE")) {
 			rename { "${it}_${archivesName.get()}" }
 		}
+		from(rootProject.file("NOTICE.md")) {
+			rename { "NOTICE_${archivesName.get()}.md" }
+		}
 	}
 }
 
