@@ -115,8 +115,6 @@ configure([project(':full'), project(':speedrun')]) {
 			"mod_id"            : project.mod_id,
 			"mod_version"       : project.version,
 			"mod_name"          : project.mod_name,
-			"loader_version"    : project.loader_version,
-			"loader_min_version": project.findProperty("loader_min_version") ?: project.loader_version,
 			"minecraft_version" : project.minecraft_version,
 			"java_version"      : project.java_version,
 	]

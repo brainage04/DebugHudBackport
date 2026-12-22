@@ -14,7 +14,7 @@ DebugHudBackport is a client-side Fabric mod for Minecraft 1.16.1 that replaces 
 
 - Minecraft 1.16.1
 - Java 8+
-- Fabric Loader 0.19.3+ w/ [Fabric API](https://modrinth.com/mod/fabric-api)
+- Fabric Loader 0.19.5+ w/ [Fabric API](https://modrinth.com/mod/fabric-api)
 
 ## Commands/Keybinds
 
@@ -30,7 +30,7 @@ DebugHudBackport is a client-side Fabric mod for Minecraft 1.16.1 that replaces 
 
 ## Compatibility
 
-- The speedrun edition needs only Fabric Loader 0.16.0+, has no configuration file and cannot be installed together with the full edition
+- The speedrun edition needs only Fabric Loader 0.19.5+, has no configuration file and cannot be installed together with the full edition
 - The full edition declares BetterF3 as a conflict, because both own the F3 screen
 - Tested with Sodium, Starlight, Lithium, SpeedRunIGT, speedrunapi, Atum and ReplayMod, and each mod's handling is in the compatibility page
 
