@@ -22,7 +22,8 @@
 	},
 	"mixins": [
 		"debughudbackport-common.mixins.json",
-		"debughudbackport.mixins.json"
+		"debughudbackport.mixins.json",
+		"debughudbackport-sodium.mixins.json"
 	],
 	"accessWidener": "debughudbackport.accesswidener",
 	"depends": {

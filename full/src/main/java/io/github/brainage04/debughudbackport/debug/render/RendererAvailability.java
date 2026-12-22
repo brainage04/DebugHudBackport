@@ -9,18 +9,6 @@ public final class RendererAvailability {
     private RendererAvailability() {}
 
     @Nullable
-    public static String sectionGraph() {
-        final String reason = RenderedSections.unavailableReason();
-        return reason == null ? null : "not drawn: " + reason;
-    }
-
-    @Nullable
-    public static String sectionPaths() {
-        final String reason = RenderedSections.pathsUnavailableReason();
-        return reason == null ? null : "not drawn: " + reason;
-    }
-
-    @Nullable
     public static String lightSections() {
         return lightSectionStates() ? null : "not drawn: " + LIGHT_REASON;
     }
