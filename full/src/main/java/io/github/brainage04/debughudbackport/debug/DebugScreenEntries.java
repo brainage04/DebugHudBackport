@@ -106,7 +106,7 @@ public final class DebugScreenEntries {
             register(
                     "chunk_section_paths",
                     new DebugEntryRenderer(
-                            "chunk_section_paths", RendererAvailability::sectionPaths));
+                            "chunk_section_paths", RendererAvailability::sectionGraph));
     public static final ResourceLocation GPU_UTILIZATION =
             register("gpu_utilization", new DebugEntryGpuUtilization());
     public static final ResourceLocation SIMPLE_PERFORMANCE_IMPACTORS =

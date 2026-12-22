@@ -15,12 +15,6 @@ public final class RendererAvailability {
     }
 
     @Nullable
-    public static String sectionPaths() {
-        final String reason = RenderedSections.pathsUnavailableReason();
-        return reason == null ? null : "not drawn: " + reason;
-    }
-
-    @Nullable
     public static String lightSections() {
         return lightSectionStates() ? null : "not drawn: " + LIGHT_REASON;
     }

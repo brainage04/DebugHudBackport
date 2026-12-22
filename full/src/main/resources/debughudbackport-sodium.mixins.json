@@ -1,0 +1,7 @@
+{
+	"required": false,
+	"minVersion": "0.8",
+	"package": "io.github.brainage04.debughudbackport.mixin.sodium",
+	"compatibilityLevel": "JAVA_8",
+	"plugin": "io.github.brainage04.debughudbackport.debug.render.SodiumMixinPlugin"
+}
