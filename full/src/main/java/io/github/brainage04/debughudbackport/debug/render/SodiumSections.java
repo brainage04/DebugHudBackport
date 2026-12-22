@@ -1,8 +1,8 @@
 package io.github.brainage04.debughudbackport.debug.render;
 
 import io.github.brainage04.debughudbackport.mixin.sodium.IChunkGraphCullerAccessor;
-import io.github.brainage04.debughudbackport.mixin.sodium.IChunkRenderManagerAccessor;
 import io.github.brainage04.debughudbackport.mixin.sodium.IChunkRenderContainerInvoker;
+import io.github.brainage04.debughudbackport.mixin.sodium.IChunkRenderManagerAccessor;
 import io.github.brainage04.debughudbackport.mixin.sodium.ISodiumWorldRendererAccessor;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
