@@ -1,6 +1,5 @@
 package io.github.brainage04.debughudbackport.debug.render;
 
-/** Text centred on its position. */
 public final class TextStyle {
     public static final float DEFAULT_SCALE = 0.32F;
 
