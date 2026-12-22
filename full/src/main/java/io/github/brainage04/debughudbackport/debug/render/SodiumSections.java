@@ -2,7 +2,7 @@ package io.github.brainage04.debughudbackport.debug.render;
 
 import io.github.brainage04.debughudbackport.mixin.sodium.IChunkGraphCullerAccessor;
 import io.github.brainage04.debughudbackport.mixin.sodium.IChunkRenderManagerAccessor;
-import io.github.brainage04.debughudbackport.mixin.sodium.ISodiumMacContainerInvoker;
+import io.github.brainage04.debughudbackport.mixin.sodium.IChunkRenderContainerInvoker;
 import io.github.brainage04.debughudbackport.mixin.sodium.ISodiumWorldRendererAccessor;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -13,7 +13,6 @@ import me.jellysquid.mods.sodium.client.render.chunk.ChunkRenderContainer;
 import me.jellysquid.mods.sodium.client.render.chunk.ChunkRenderManager;
 import me.jellysquid.mods.sodium.client.render.chunk.cull.graph.ChunkGraphIterationQueue;
 import me.jellysquid.mods.sodium.client.render.chunk.cull.graph.ChunkGraphNode;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.chunk.VisibilitySet;
 import net.minecraft.core.BlockPos;
@@ -21,12 +20,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import org.jetbrains.annotations.Nullable;
 
-/** Sodium's render section graph. Load this class only when Sodium is installed. */
 final class SodiumSections {
     private static final int SECTION_SHIFT = 4;
     private static final int SECTIONS_HIGH = 16;
-    private static final boolean SODIUM_MAC =
-            FabricLoader.getInstance().isModLoaded(SodiumMixinPlugin.SODIUM_MAC_ID);
+    private static final boolean HAS_GRAPH_CULLER = SodiumMixinPlugin.hasGraphCuller();
 
     private static final int UNKNOWN = -1;
     private static final int IN_PROGRESS = -2;
@@ -40,10 +37,10 @@ final class SodiumSections {
         if (manager == null) {
             return;
         }
-        if (SODIUM_MAC) {
-            forEachByScan(manager, visitor);
-        } else {
+        if (HAS_GRAPH_CULLER) {
             forEachInQueue(manager, visitor);
+        } else {
+            forEachByScan(manager, visitor);
         }
     }
 
@@ -110,7 +107,6 @@ final class SodiumSections {
         }
     }
 
-    /** Sodium Mac has no queue; each of its sections remembers how it was reached. */
     private static void forEachByScan(
             final ChunkRenderManager<?> manager, final RenderedSections.IVisitor visitor) {
         final Minecraft minecraft = Minecraft.getInstance();
@@ -138,7 +134,7 @@ final class SodiumSections {
                                     y,
                                     z,
                                     container,
-                                    ((ISodiumMacContainerInvoker) container)
+                                    ((IChunkRenderContainerInvoker) container)
                                             .debughudbackport$getDirection());
                     reached.add(section);
                     byPosition.put(SectionPos.asLong(x, y, z), section);
@@ -153,7 +149,7 @@ final class SodiumSections {
                     section.z,
                     section.towardsParent,
                     stepOf(section, byPosition),
-                    ((ISodiumMacContainerInvoker) section.container)
+                    ((IChunkRenderContainerInvoker) section.container)
                             ::debughudbackport$isVisibleThrough,
                     visitor);
         }

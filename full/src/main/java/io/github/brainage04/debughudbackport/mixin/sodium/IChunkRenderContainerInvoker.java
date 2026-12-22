@@ -5,9 +5,9 @@ import net.minecraft.core.Direction;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-/** Methods that only Sodium Mac's {@link ChunkRenderContainer} has. */
+/** Sodium 2.4.1, which this compiles against, does not have these methods. */
 @Mixin(value = ChunkRenderContainer.class, remap = false)
-public interface ISodiumMacContainerInvoker {
+public interface IChunkRenderContainerInvoker {
     @Invoker("getDirection")
     Direction debughudbackport$getDirection();
 

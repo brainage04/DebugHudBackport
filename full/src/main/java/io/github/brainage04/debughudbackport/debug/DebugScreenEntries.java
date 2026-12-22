@@ -103,13 +103,19 @@ public final class DebugScreenEntries {
     public static final ResourceLocation THREE_DIMENSIONAL_CROSSHAIR =
             register("3d_crosshair", new DebugEntryNoop());
     public static final ResourceLocation CHUNK_SECTION_PATHS =
-            register("chunk_section_paths", new DebugEntryNoop());
+            register(
+                    "chunk_section_paths",
+                    new DebugEntryRenderer(
+                            "chunk_section_paths", RendererAvailability::sectionGraph));
     public static final ResourceLocation GPU_UTILIZATION =
             register("gpu_utilization", new DebugEntryGpuUtilization());
     public static final ResourceLocation SIMPLE_PERFORMANCE_IMPACTORS =
             register("simple_performance_impactors", new DebugEntrySimplePerformanceImpactors());
     public static final ResourceLocation CHUNK_SECTION_OCTREE =
-            register("chunk_section_octree", new DebugEntryNoop());
+            register(
+                    "chunk_section_octree",
+                    new DebugEntryRenderer(
+                            "chunk_section_octree", RendererAvailability::sectionGraph));
     public static final ResourceLocation VISUALIZE_WATER_LEVELS =
             register("visualize_water_levels", new DebugEntryNoop());
     public static final ResourceLocation VISUALIZE_HEIGHTMAP =
@@ -140,7 +146,10 @@ public final class DebugScreenEntries {
                     new DebugEntryRenderer(
                             "visualize_sky_light_sections", RendererAvailability::lightSections));
     public static final ResourceLocation CHUNK_SECTION_VISIBILITY =
-            register("chunk_section_visibility", new DebugEntryNoop());
+            register(
+                    "chunk_section_visibility",
+                    new DebugEntryRenderer(
+                            "chunk_section_visibility", RendererAvailability::sectionGraph));
 
     private static final Map<
                     EnumDebugScreenProfile, Map<ResourceLocation, EnumDebugScreenEntryStatus>>
