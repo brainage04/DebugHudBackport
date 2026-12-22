@@ -10,7 +10,8 @@ import org.jetbrains.annotations.Nullable;
 
 final class RenderedSections {
 
-    private static final boolean SODIUM = FabricLoader.getInstance().isModLoaded(SodiumMixinPlugin.SODIUM_ID);
+    private static final boolean SODIUM =
+            FabricLoader.getInstance().isModLoaded(SodiumMixinPlugin.SODIUM_ID);
 
     private RenderedSections() {}
 
