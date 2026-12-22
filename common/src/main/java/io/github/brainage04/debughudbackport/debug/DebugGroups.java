@@ -2,7 +2,6 @@ package io.github.brainage04.debughudbackport.debug;
 
 public final class DebugGroups {
 
-    private static final int LIGHT_ACCENT = 0xFFFF00;
     private static final int LOOKING_AT_BLOCK_ACCENT = 0xCC00FF;
     private static final int LOOKING_AT_FLUID_ACCENT = 0xFFCC00;
     private static final int LOOKING_AT_ENTITY_ACCENT = 0x00FFCC;
@@ -18,8 +17,6 @@ public final class DebugGroups {
     public static final DebugGroup HELP = DebugGroup.titled("Help").build();
     public static final DebugGroup MISC = DebugGroup.titleless().build();
     public static final DebugGroup PRIORITY = DebugGroup.titleless().build();
-    public static final DebugGroup LIGHT =
-            DebugGroup.titled("Light").withAccentColor(LIGHT_ACCENT).build();
     public static final DebugGroup LOOKING_AT_BLOCK =
             DebugGroup.titled("Looking At Block").withAccentColor(LOOKING_AT_BLOCK_ACCENT).build();
     public static final DebugGroup LOOKING_AT_FLUID =

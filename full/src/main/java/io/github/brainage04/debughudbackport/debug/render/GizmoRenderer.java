@@ -179,10 +179,7 @@ public final class GizmoRenderer {
             poseStack.mulPose(minecraft.getEntityRenderDispatcher().cameraOrientation());
             final float scale = style.scale / 16.0F;
             poseStack.scale(-scale, -scale, scale);
-            final float x =
-                    style.adjustLeft.isPresent()
-                            ? (float) -style.adjustLeft.getAsDouble() / style.scale
-                            : -font.width(text.text) / 2.0F;
+            final float x = -font.width(text.text) / 2.0F;
             final float textX = (float) (text.pos.x - camera.x);
             final float textY = (float) (text.pos.y - camera.y);
             final float textZ = (float) (text.pos.z - camera.z);
