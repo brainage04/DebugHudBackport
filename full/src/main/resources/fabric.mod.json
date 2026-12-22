@@ -3,7 +3,7 @@
 	"id": "${mod_id}",
 	"version": "${mod_version}",
 	"name": "${mod_name}",
-	"description": "Backports the grouped debug screen (F3) from Minecraft 26.4 Snapshot 2 to Minecraft 1.16.1.",
+	"description": "Backports Minecraft's 26.4 F3 debug screen to 1.16.1",
 	"authors": [
 		"brainage04"
 	],
