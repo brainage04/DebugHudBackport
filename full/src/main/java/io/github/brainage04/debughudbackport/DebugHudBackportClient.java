@@ -27,7 +27,7 @@ public final class DebugHudBackportClient implements ClientModInitializer {
         DebugHudBackport.setRenderer(
                 new DebugScreenRenderer(
                         minecraft, entries, () -> helpLines(minecraft), EnumInfoParity.MODERN));
-        DebugHudBackport.LOGGER.info("Debug screen backport initialised.");
+        DebugHudBackport.LOGGER.info("Debug screen backport initialized.");
     }
 
     public static DebugScreenEntryList entries() {

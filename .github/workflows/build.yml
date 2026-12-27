@@ -4,8 +4,15 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
+  config:
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-config.yml@v3.16.1
+
   build:
-    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-mod-build.yml@v3.11.0
+    needs: config
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-mod-build.yml@v3.16.1
+    with:
+      settings: ${{ needs.config.outputs.settings }}
