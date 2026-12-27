@@ -18,7 +18,7 @@ public final class DebugHudBackportSpeedrunClient implements ClientModInitialize
                         new SpeedrunEntries(),
                         () -> helpLines(minecraft),
                         EnumInfoParity.VANILLA));
-        DebugHudBackport.LOGGER.info("Debug screen backport (speedrun edition) initialised.");
+        DebugHudBackport.LOGGER.info("Debug screen backport (speedrun edition) initialized.");
     }
 
     private static List<String> helpLines(final Minecraft minecraft) {

@@ -327,7 +327,7 @@ public final class TestWorldClient implements ClientModInitializer {
         final Object list = client.getMethod("entries").invoke(null);
         if (list == null) {
             throw new IllegalStateException(
-                    "the full edition's debug entry list is not initialised");
+                    "the full edition's debug entry list is not initialized");
         }
         return list;
     }

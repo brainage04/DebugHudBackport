@@ -4,7 +4,7 @@ DebugHudBackport is a client-side Fabric mod for Minecraft 1.16.1 that replaces 
 
 ## Features
 
-- **Grouped layout**: information is split into titled boxes with a coloured accent stripe, drawn as `Name: value` in two columns that keep their sides between frames
+- **Grouped layout**: information is split into titled boxes with a colored accent stripe, drawn as `Name: value` in two columns that keep their sides between frames
 - **Debug Options screen**: `F3 + F6` sets each entry to `Always`, `In Overlay` or `Off`, with 26.4's default and performance profiles and its own debug GUI scale
 - **Overlay over everything**: drawn once per frame over the HUD, any open screen and the toasts, and it needs no world
 - **Debug renderers**: all 15 of 26.4's debug renderers, drawn the way 26.4 draws them
