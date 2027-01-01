@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Sì",
+  "debug.entry.overlay": "Cruscotto",
+  "debug.options.category.renderer": "Visualizzazioni diagnostiche",
+  "debug.options.category.text": "Informazioni diagnostiche",
+  "debug.options.help": "F3 + F6 = Modifica le opzioni diagnostiche",
+  "debug.options.notAllowed.tooltip": "Non visibile quando le informazioni diagnostiche sono ridotte.",
+  "debug.options.profile.default": "Profilo predefinito",
+  "debug.options.profile.performance": "Profilo prestazioni",
+  "debug.options.search": "Cerca...",
+  "debug.options.title": "Opzioni diagnostiche",
+  "debug.options.warning": "Opzioni a scopo di collaudo: potrebbero rallentare il dispositivo, far arrestare il gioco o rubarti la merenda appena ti distrai!",
+  "options.debugGuiScale.tooltip": "Imposta una scala dell'interfaccia per il cruscotto diagnostico diversa da quella del resto del gioco.",
+  "options.debugGuiScale.unchanged": "Inalterata",
+  "options.generic_value": "%s: %s"
+}

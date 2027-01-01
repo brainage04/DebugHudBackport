@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Álo",
+  "debug.entry.overlay": "Čájehusas",
+  "debug.options.category.renderer": "Sivvaohcan čájeha",
+  "debug.options.category.text": "Sivvaohcama teakstašearbma",
+  "debug.options.help": "F3 + F5 = Heivet sivvaohcama",
+  "debug.options.notAllowed.tooltip": "Ii čájehuvvo go sivvaohcandieđut leat gáržžiduvvon",
+  "debug.options.profile.default": "Dábálaš hápmi",
+  "debug.options.profile.performance": "Vuogas hápmi",
+  "debug.options.search": "Oza válljemiid",
+  "debug.options.title": "Sivvaohcama heivehusat",
+  "debug.options.warning": "Dát heivehusat leat dušše iskkama váras. Dat sáhttet njoazidit iežat dihtora, bilidit spealu, dahje cuvket du mielamiel geđggiid.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Sempre",
+  "debug.entry.overlay": "Na sobreposição",
+  "debug.options.category.renderer": "Processadores de depuração",
+  "debug.options.category.text": "Texto do ecrã de depuração",
+  "debug.options.help": "F3 + F6 = Editar opções de depuração",
+  "debug.options.notAllowed.tooltip": "Oculto com a depuração reduzida.",
+  "debug.options.profile.default": "Perfil padrão",
+  "debug.options.profile.performance": "Perfil de desempenho",
+  "debug.options.search": "Procurar...",
+  "debug.options.title": "Opções de depuração",
+  "debug.options.warning": "Estas opções servem apenas para teste. Elas podem abrandar o teu computador, fechar o jogo ou abrir um buraco negro.",
+  "options.debugGuiScale.tooltip": "Altera a sobreposição da depuração com um tamanho de interface diferente do resto do jogo.",
+  "options.debugGuiScale.unchanged": "Inalterado",
+  "options.generic_value": "%s: %s"
+}

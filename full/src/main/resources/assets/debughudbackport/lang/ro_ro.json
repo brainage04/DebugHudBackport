@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Mereu",
+  "debug.entry.overlay": "În meniu",
+  "debug.options.category.renderer": "Randări de depanare",
+  "debug.options.category.text": "Text din meniul de depanare",
+  "debug.options.help": "F3 + F6 = Modifică opțiunile de depanare",
+  "debug.options.notAllowed.tooltip": "Nu este vizibil când informațiile de depanare sunt reduse.",
+  "debug.options.profile.default": "Profil implicit",
+  "debug.options.profile.performance": "Profil de performanță",
+  "debug.options.search": "Caută opțiuni…",
+  "debug.options.title": "Opțiuni de depanare",
+  "debug.options.warning": "Aceste opțiuni sunt doar pentru testare. Acestea îți pot încetini computerul, pot cauza un crash sau să se transforme într-un vampir.",
+  "options.debugGuiScale.tooltip": "Mărimea interfeței a meniul de depanare va fi diferită de cea a restului jocului.",
+  "options.debugGuiScale.unchanged": "Neschimbată",
+  "options.generic_value": "%s: %s"
+}

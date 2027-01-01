@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "I gcónaí",
+  "debug.entry.overlay": "San fhorleagan",
+  "debug.options.category.renderer": "Rindreálaithe Dífhabhtaithe",
+  "debug.options.category.text": "Téacs an Scáileáin Dífhabhtaithe",
+  "debug.options.help": "F3 + F6 = Cuir na roghanna dífhabhtaithe in eagar",
+  "debug.options.notAllowed.tooltip": "Ní féidir a fheiceáil agus dífhabhtú laghdaithe i bhfeidhm",
+  "debug.options.profile.default": "Próifíl réamhshocraithe",
+  "debug.options.profile.performance": "Próifíl feidhmíochta",
+  "debug.options.search": "Cuardaigh",
+  "debug.options.title": "Roghanna Dífhabhtaithe",
+  "debug.options.warning": "Is ar mhaithe le tástáil amháin a chuirtear na roghanna seo ar fáil. Is féidir go gcuirfidh siad moill ar do ríomhaire, nó go gclisfidh ar an gcluiche.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
+}

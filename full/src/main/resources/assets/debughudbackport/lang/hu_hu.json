@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Mindig",
+  "debug.entry.overlay": "A debugfelületen",
+  "debug.options.category.renderer": "Debugmegjelenítők",
+  "debug.options.category.text": "Debug-képernyőszöveg",
+  "debug.options.help": "F3 + F6 = Debug-beállítások módosítása",
+  "debug.options.notAllowed.tooltip": "Kevesebb Debuginformáció módban nem megjeleníthető",
+  "debug.options.profile.default": "Alapértelmezett mérés",
+  "debug.options.profile.performance": "Teljesítménymérés",
+  "debug.options.search": "Beállítások keresése",
+  "debug.options.title": "Debug-beállítások",
+  "debug.options.warning": "Ezek a beállítások csak Tesztelési okokból használhatóak. Lelassíthatják a számítógépedet, lefagyaszthatják a játékot és megihatnak három liter tejet a híd alatt.",
+  "options.debugGuiScale.tooltip": "A debugképernyő eltérő méretben való megjelenítése a játék többi részében látható GUI-tól",
+  "options.debugGuiScale.unchanged": "Változatlan",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Atav",
+  "debug.entry.overlay": "In Overlay",
+  "debug.options.category.renderer": "Kefluskerioù tretañ difaziañ",
+  "debug.options.category.text": "Testenn ar skramm difaziañ",
+  "debug.options.help": "F3 + F5 = Kemmañ an arventennoù difaziañ",
+  "debug.options.notAllowed.tooltip": "Kuzhet pa vez bihanaet an titouroù difaziañ",
+  "debug.options.profile.default": "Profil dre ziouer",
+  "debug.options.profile.performance": "Dielfennañ an efedusted",
+  "debug.options.search": "Klask",
+  "debug.options.title": "Arventennoù difaziañ",
+  "debug.options.warning": "An arventennoù-mañ a servij da arnodiñ hepken. Ar re-mañ a c'hall gorrekaat hoc'h urzhiataer, sac'hañ ar c'hoari... pe laerezh ho merenn-vihan.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Digemm",
+  "options.generic_value": "%s: %s"
+}

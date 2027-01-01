@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "תמיד",
+  "debug.entry.overlay": "בשכבת העל",
+  "debug.options.category.renderer": "דיבוג רינדור",
+  "debug.options.category.text": "דיבוג טקסט מסך",
+  "debug.options.help": "F3 + F6 = עריכת אפשרויות דיבוג",
+  "debug.options.notAllowed.tooltip": "לא גלוי כאשר מידע על הדיבוג מצומצם",
+  "debug.options.profile.default": "פרופיל ברירת מחדל",
+  "debug.options.profile.performance": "פרופיל ביצועים",
+  "debug.options.search": "חיפוש...",
+  "debug.options.title": "אפשרויות דיבוג",
+  "debug.options.warning": "אפשרויות אלו הן למטרות בדיקה בלבד. הן עלולות להאט את המחשב שלך, לגרום למשחק לקרוס, או לאכול את אבן המחמד שלך.",
+  "options.debugGuiScale.tooltip": "מגדיר את גודל הטקסט בשכבת העל לדיבוג לערך שונה משאר המשחק",
+  "options.debugGuiScale.unchanged": "לא שונה",
+  "options.generic_value": "%s: %s"
+}

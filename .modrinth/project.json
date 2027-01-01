@@ -1,0 +1,12 @@
+{
+  "categories": [
+    "utility"
+  ],
+  "additional_categories": [],
+  "dependency_overrides": {
+    "fabric-resource-loader-v0": {
+      "project_slug": "fabric-api"
+    }
+  },
+  "wiki_url": "https://github.com/brainage04/DebugHudBackport#readme"
+}

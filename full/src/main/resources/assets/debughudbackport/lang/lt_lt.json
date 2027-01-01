@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Visada",
+  "debug.entry.overlay": "Perdangoje",
+  "debug.options.category.renderer": "Derinimo piešimo varikliai",
+  "debug.options.category.text": "Derinimo ekrano tekstas",
+  "debug.options.help": "F3 + F5 = Redaguoti derinimo nustatymus",
+  "debug.options.notAllowed.tooltip": "Nematoma, kai derinimo informacija sumažinta",
+  "debug.options.profile.default": "Numatytasis profilis",
+  "debug.options.profile.performance": "Našumo profilis",
+  "debug.options.search": "Ieškoti nustatymų",
+  "debug.options.title": "Derinimo nustatymai",
+  "debug.options.warning": "Šie nustatymai skirti tik testavimui. Jie gali sulėtinti kompiuterį, sukelti žaidimo strigimus arba priversti kompiuterį kalbėtis su šaldytuvu.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
+}

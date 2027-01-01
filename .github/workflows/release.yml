@@ -1,0 +1,33 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    permissions:
+      contents: write
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-release-prepare.yml@v3.16.1
+    with:
+      resolve_release_notes_with_gradle: false
+      additional_artifact_pattern: 'debughudbackport-speedrun-[0-9]*.jar'
+    secrets:
+      release_token: ${{ secrets.GITHUB_TOKEN }}
+
+  github:
+    needs: prepare
+    permissions:
+      contents: write
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-publish-github.yml@v3.16.1
+    with:
+      artifact_file: ${{ needs.prepare.outputs.artifact_file }}
+      additional_artifact_file: ${{ needs.prepare.outputs.additional_artifact_file }}
+      release_body: ${{ needs.prepare.outputs.release_body }}
+      publish_with_gradle: false
+    secrets:
+      release_token: ${{ secrets.GITHUB_TOKEN }}

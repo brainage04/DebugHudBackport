@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Alltid",
+  "debug.entry.overlay": "I overlag",
+  "debug.options.category.renderer": "Feilsøk skildrere (renderers)",
+  "debug.options.category.text": "Feilsøk skjermtekst",
+  "debug.options.help": "F3 + F6 = Tilpass feilsøking",
+  "debug.options.notAllowed.tooltip": "Ikke synlig når feilsøkingsinfo er minsket",
+  "debug.options.profile.default": "Forvalgt profil",
+  "debug.options.profile.performance": "Ytelsesprofil",
+  "debug.options.search": "Søk...",
+  "debug.options.title": "Feilsøkingsvalg",
+  "debug.options.warning": "Disse valgene er kun til testformål. De kan sakke ned datamaskinen din, kræsje spillet eller spise steinkjæledyret ditt.",
+  "options.debugGuiScale.tooltip": "Overstyrer feilsøkingsoverlaget med en annen GUI-størrelse for resten av spillet",
+  "options.debugGuiScale.unchanged": "Utilpasset",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "მუდამ",
+  "debug.entry.overlay": "ასახვა",
+  "debug.options.category.renderer": "რენდერირების სწორება",
+  "debug.options.category.text": "ტექსტი სწორების ერკანზე",
+  "debug.options.help": "F3 + F6 = სწორების პარამეტრების რედაქტირება",
+  "debug.options.notAllowed.tooltip": "არ ისახება შემცირებული სწორების ინფორმაციისას",
+  "debug.options.profile.default": "პროფილი გაჩუმებით",
+  "debug.options.profile.performance": "წარმადობის პროფილი",
+  "debug.options.search": "ძიება...",
+  "debug.options.title": "სწორების პარამეტრები",
+  "debug.options.warning": "ეს პარამეტრები მხოლოდ ტესტირებისთვისაა. მათ გამო შესაძლოა კომპიუტერის ნაყოფიერების შემცირება, თამაშში ხარვეზების შექმნა და თქვენი შინაური ქვის შეჭმა.",
+  "options.debugGuiScale.tooltip": "ცვლის ცალკე სწორების ეკრანის ინტერფეისის ზომას",
+  "options.debugGuiScale.unchanged": "უცვლელი",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Alltaf",
+  "debug.entry.overlay": "Í yfirlögn",
+  "debug.options.category.renderer": "Debug Renderers",
+  "debug.options.category.text": "Debug Screen Text",
+  "debug.options.help": "F3 + F5 = Breyta villuleitarvalkostum",
+  "debug.options.notAllowed.tooltip": "Ekki sýnilegt þegar upplýsingar um villuleit eru minnkaðar",
+  "debug.options.profile.default": "Sjálfgefið mat",
+  "debug.options.profile.performance": "Afkastamat",
+  "debug.options.search": "Leita...",
+  "debug.options.title": "Valkostir villugreiningar",
+  "debug.options.warning": "Þessir valkostir eru eingöngu ætlaðir í tilraunaskyni. Þeir gætu hægt á tölvunni þinni, látið leikinn frjósa eða étið eftirlætissteininn þinn.",
+  "options.debugGuiScale.tooltip": "Breytir villuleitaryfirlögninni með notendaviðmótskvarða sem er frábrugðinn öðru í leiknum",
+  "options.debugGuiScale.unchanged": "Óbreyttur",
+  "options.generic_value": "%s: %s"
+}

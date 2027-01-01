@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Palagi",
+  "debug.entry.overlay": "Nasa Takob",
+  "debug.options.category.renderer": "Mga Ganapan ng Pagdalisay",
+  "debug.options.category.text": "Lamandiwa ng Tabing ng Pagdalisay",
+  "debug.options.help": "F3 + F6 = Baguhin ang mga pagpipilian sa pagdalisay",
+  "debug.options.notAllowed.tooltip": "Hindi pinapapakita kapag binawasan ang kaalaman ng pagdalisay.",
+  "debug.options.profile.default": "Panimulang kalap",
+  "debug.options.profile.performance": "Pangkabilisang kalap",
+  "debug.options.search": "Maghanap...",
+  "debug.options.title": "Mga Pagpipilian sa Pagdalisay",
+  "debug.options.warning": "Sa pagsusuri lamang ang mga pagpipiliang ito. Maaaring makapapabagabal sa panuos, makapapabagsak sa laro, o makapagpapalipad sa tsinelas mo.",
+  "options.debugGuiScale.tooltip": "Gagamit ng sariling laki ng GUI ang takob ng pagdalisay kung ihahambing sa ibang bahagi ng laro.",
+  "options.debugGuiScale.unchanged": "Pinabayaan",
+  "options.generic_value": "%s: %s"
+}

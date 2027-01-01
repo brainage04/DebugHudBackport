@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Zawsze",
+  "debug.entry.overlay": "W nakładce",
+  "debug.options.category.renderer": "Renderery do debugowania",
+  "debug.options.category.text": "Tekst ekranu debugowania",
+  "debug.options.help": "F3 + F6 = Edytuj opcje debugowania",
+  "debug.options.notAllowed.tooltip": "Niewidoczne, gdy informacje debugowania są ograniczone.",
+  "debug.options.profile.default": "Profil domyślny",
+  "debug.options.profile.performance": "Profil wydajności",
+  "debug.options.search": "Szukaj…",
+  "debug.options.title": "Opcje debugowania",
+  "debug.options.warning": "Te opcje służą wyłącznie do celów testowych. Mogą one zamulić komputer, wykrzaczyć grę lub zjeść twoją pracę domową.",
+  "options.debugGuiScale.tooltip": "Zastępuje domyślną skalę GUI nakładki debugowania wartością niezależną od globalnych ustawień gry.",
+  "options.debugGuiScale.unchanged": "Bez zmian",
+  "options.generic_value": "%s: %s"
+}

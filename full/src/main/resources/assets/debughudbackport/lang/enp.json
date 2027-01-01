@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Always",
+  "debug.entry.overlay": "In Overlay",
+  "debug.options.category.renderer": "Unbug Drawers",
+  "debug.options.category.text": "Unbug Shirm Writ",
+  "debug.options.help": "F3 + F6 = Tweak unbug kires",
+  "debug.options.notAllowed.tooltip": "Not seenly when unbug ken is lessened.",
+  "debug.options.profile.default": "Stock layout",
+  "debug.options.profile.performance": "Speed layout",
+  "debug.options.search": "Seek...",
+  "debug.options.title": "Unbug Kires",
+  "debug.options.warning": "These kires are for fanding grounds only. They may slow down your reckoner, crash the game or further the reach of loanwords until a new tongue is crafted.",
+  "options.debugGuiScale.tooltip": "Overrides the unbug overlay with a sunder BBB meter than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Unwended",
+  "options.generic_value": "%s: %s"
+}

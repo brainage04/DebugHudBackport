@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Dejjem",
+  "debug.entry.overlay": "Interfaċċja",
+  "debug.options.category.renderer": "Viżwalizzazzjonijiet Dijanjostiċi",
+  "debug.options.category.text": "Informazzjoni Dijanjostika",
+  "debug.options.help": "F3 + F6 = Editja l-għażliet dijanjostiċi",
+  "debug.options.notAllowed.tooltip": "Mhux viżibbli meta l-informazzjoni dijanjostika hija mnaqqsa",
+  "debug.options.profile.default": "Profil predefinit",
+  "debug.options.profile.performance": "Profil tal-prestazzjoni",
+  "debug.options.search": "Fittex...",
+  "debug.options.title": "Għażliet Dijanjostiċi",
+  "debug.options.warning": "Dawn l-għażliet huma għal skopijiet ta' testjar biss. Jistgħu jdewmu il-kompjuter tiegħek, iġiegħlu l-logħba tieqaf taħdem, jew jieklulek il-pastizzi meta ma tkunx qed tħares.",
+  "options.debugGuiScale.tooltip": "Tuża skala tal-GUI differenti għall-interfaċċja dijanjostika mill-bqija tal-logħba",
+  "options.debugGuiScale.unchanged": "Bla Bdil",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Әрқашан",
+  "debug.entry.overlay": "Оверлей режимінде",
+  "debug.options.category.renderer": "Бейнелеуіш оңдау",
+  "debug.options.category.text": "Оңдау терезесіндегі мәтін",
+  "debug.options.help": "F3 + F6 = Оңдау опциясын өңдеу",
+  "debug.options.notAllowed.tooltip": "Оңдау ақпары ықшамдалғанда көрінбес",
+  "debug.options.profile.default": "Әдепкі профиль",
+  "debug.options.profile.performance": "Өнімділік профилі",
+  "debug.options.search": "Іздеу...",
+  "debug.options.title": "Оңдау опциясы",
+  "debug.options.warning": "Бұл баптау сынап көруге ғана арналған. Ол компьютеріңді баяулатып, ойыннан шығарып жіберіп, тақияңды жеп қоюы мүмкін.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "sʎɐʍꞁⱯ",
+  "debug.entry.overlay": "ʎɐꞁɹǝʌO uI",
+  "debug.options.category.renderer": "sɹǝɹǝpuǝᴚ ᵷnqǝᗡ",
+  "debug.options.category.text": "ʇxǝ⟘ uǝǝɹɔS ᵷnqǝᗡ",
+  "debug.options.help": "suoᴉʇdo ᵷnqǝp ʇᴉpƎ = 9Ⅎ + ƐℲ",
+  "debug.options.notAllowed.tooltip": "˙pǝɔnpǝɹ sᴉ oɟuᴉ ᵷnqǝp uǝɥʍ ǝꞁqᴉsᴉʌ ʇoN",
+  "debug.options.profile.default": "ǝꞁᴉɟoɹd ʇꞁnɐɟǝᗡ",
+  "debug.options.profile.performance": "ǝꞁᴉɟoɹd ǝɔuɐɯɹoɟɹǝԀ",
+  "debug.options.search": "˙˙˙ɥɔɹɐǝS",
+  "debug.options.title": "suoᴉʇdO ᵷnqǝᗡ",
+  "debug.options.warning": "˙ʇsǝʇoɹd uᴉ uᵷᴉsǝɹ oʇ ɹǝʞɔǝɥɔꞁꞁǝds ɹnoʎ ǝsnɐɔ ɹo ǝɯɐᵷ ǝɥʇ ɥsɐɹɔ 'ɹǝʇndɯoɔ ɹnoʎ uʍop ʍoꞁs ʎɐɯ ʎǝɥ⟘ ˙ʎꞁuo sǝsodɹnd ᵷuᴉʇsǝʇ ɹoɟ ǝɹɐ suoᴉʇdo ǝsǝɥ⟘",
+  "options.debugGuiScale.tooltip": "˙ǝɯɐᵷ ǝɥʇ ɟo ʇsǝɹ ǝɥʇ uɐɥʇ ǝꞁɐɔs I∩⅁ ʇuǝɹǝɟɟᴉp ɐ ɥʇᴉʍ ʎɐꞁɹǝʌo ᵷnqǝp ǝɥʇ sǝpᴉɹɹǝʌO",
+  "options.debugGuiScale.unchanged": "pǝᵷuɐɥɔu∩",
+  "options.generic_value": "%2$s :%1$s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Zowdy",
+  "debug.entry.overlay": "We worstwie",
+  "debug.options.category.renderer": "Renderery debugowanio",
+  "debug.options.category.text": "Tekst ykranu debugowanio",
+  "debug.options.help": "F3 + F6 = Edytuj nasztalowania debugowanio",
+  "debug.options.notAllowed.tooltip": "Niywidoczne, kej informacyje debugowanio sōm zmyńszōne",
+  "debug.options.profile.default": "Wychodny profil",
+  "debug.options.profile.performance": "Profil skutności",
+  "debug.options.search": "Szukej…",
+  "debug.options.title": "Nasztalowania debugowanio",
+  "debug.options.warning": "Te nasztalowania sōm yno ku prifōngōm skirz tego, co śmiōm ci uniyskorzić kōmputer, zasmolić gry a narobić machōw.",
+  "options.debugGuiScale.tooltip": "Zastępuje domyślną skalę GUI nakładki debugowania wartością niezależną od globalnych ustawień gry.",
+  "options.debugGuiScale.unchanged": "Bez zmian",
+  "options.generic_value": "%s: %s"
+}

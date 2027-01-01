@@ -1,0 +1,16 @@
+accessWidener v1 named
+
+accessible field net/minecraft/client/Minecraft fps I
+
+accessible field net/minecraft/client/particle/ParticleEngine particles Ljava/util/Map;
+accessible field net/minecraft/client/particle/ParticleEngine RENDER_ORDER Ljava/util/List;
+
+accessible field net/minecraft/client/renderer/LevelRenderer viewArea Lnet/minecraft/client/renderer/ViewArea;
+
+accessible field net/minecraft/server/level/ServerLevel entitiesById Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
+
+accessible field net/minecraft/client/sounds/SoundManager soundEngine Lnet/minecraft/client/sounds/SoundEngine;
+accessible field net/minecraft/client/sounds/SoundEngine library Lcom/mojang/blaze3d/audio/Library;
+accessible class com/mojang/blaze3d/audio/Library$ChannelPool
+accessible field com/mojang/blaze3d/audio/Library staticChannels Lcom/mojang/blaze3d/audio/Library$ChannelPool;
+accessible field com/mojang/blaze3d/audio/Library streamingChannels Lcom/mojang/blaze3d/audio/Library$ChannelPool;

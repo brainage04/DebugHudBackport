@@ -1,0 +1,160 @@
+plugins {
+	id 'base'
+	id 'io.github.brainage04.java-quality-conventions' version "${minecraftmodconventions_version}"
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+}
+
+apply plugin: 'com.diffplug.spotless'
+
+repositories {
+	mavenCentral()
+}
+
+spotless {
+	java {
+		target 'common/src/main/java/**/*.java'
+		googleJavaFormat('1.36.1').aosp()
+		removeUnusedImports()
+		trimTrailingWhitespace()
+		endWithNewline()
+	}
+}
+
+def strictQuality = !providers.gradleProperty('strictQuality').map { it.equalsIgnoreCase('false') }.getOrElse(false)
+tasks.matching { it.name.startsWith('spotless') && it.name.endsWith('Check') }.configureEach {
+	onlyIf { strictQuality }
+}
+
+subprojects {
+	tasks.withType(Checkstyle).configureEach {
+		javaLauncher = javaToolchains.launcherFor {
+			languageVersion = JavaLanguageVersion.of(25)
+		}
+	}
+}
+
+configure([project(':full'), project(':speedrun')]) {
+	apply plugin: 'net.fabricmc.fabric-loom-remap'
+
+	version = project.mod_version
+	group = project.maven_group
+
+	base {
+		archivesName = project.archives_base_name
+	}
+
+	repositories {
+		maven {
+			url = 'https://libraries.minecraft.net'
+			content {
+				includeGroup 'com.mojang'
+			}
+		}
+	}
+
+	sourceSets.main {
+		java.srcDir rootProject.file('common/src/main/java')
+		resources.srcDir rootProject.file('common/src/main/resources')
+	}
+
+	dependencies {
+		minecraft "com.mojang:minecraft:${project.minecraft_version}"
+		mappings loom.officialMojangMappings()
+		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		compileOnly "org.jetbrains:annotations:24.1.0"
+	}
+
+	def accessWidenerName = 'debughudbackport.accesswidener'
+	def generatedResources = file('.gradle/generated/accesswidener')
+	def accessWidener = new File(generatedResources, accessWidenerName)
+	def editionAccessWidener = file(accessWidenerName)
+	generatedResources.mkdirs()
+	accessWidener.text = rootProject.file("common/${accessWidenerName}").text +
+			(editionAccessWidener.exists() ? editionAccessWidener.text : '')
+	sourceSets.main.resources.srcDir generatedResources
+
+	loom {
+		accessWidenerPath = accessWidener
+		runs {
+			client {
+				runDir = "run/client"
+			}
+			remove server
+		}
+	}
+
+	java {
+		toolchain {
+			languageVersion = JavaLanguageVersion.of(Integer.parseInt(project.java_version))
+		}
+		withSourcesJar()
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		options.encoding = "UTF-8"
+	}
+
+	tasks.named("runClient", JavaExec) {
+		javaLauncher = javaToolchains.launcherFor {
+			languageVersion = JavaLanguageVersion.of(17)
+		}
+	}
+
+	tasks.register("runProductionClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+		group = "fabric"
+		description = "Runs the release JAR in a production Fabric client."
+		mods.from(tasks.named("remapJar").flatMap { it.archiveFile })
+		runDir = layout.projectDirectory.dir(providers.gradleProperty("productionRunDir").orElse("run/production-client"))
+		useXVFB = false
+		javaLauncher = javaToolchains.launcherFor {
+			languageVersion = JavaLanguageVersion.of(Integer.parseInt(project.java_version))
+		}
+	}
+
+	def fabricModJsonProperties = [
+			"mod_id"            : project.mod_id,
+			"mod_version"       : project.version,
+			"mod_name"          : project.mod_name,
+			"minecraft_version" : project.minecraft_version,
+			"java_version"      : project.java_version,
+	]
+
+	processResources {
+		inputs.properties fabricModJsonProperties
+		filesMatching("fabric.mod.json") {
+			expand fabricModJsonProperties
+		}
+	}
+
+	jar {
+		def archivesName = base.archivesName
+		from(rootProject.file("LICENSE")) {
+			rename { "${it}_${archivesName.get()}" }
+		}
+		from(rootProject.file("NOTICE.md")) {
+			rename { "NOTICE_${archivesName.get()}.md" }
+		}
+	}
+}
+
+tasks.register('collectReleaseArtifacts', Sync) {
+	from project(':full').tasks.named('remapJar').flatMap { it.archiveFile }
+	from project(':speedrun').tasks.named('remapJar').flatMap { it.archiveFile }
+	into layout.buildDirectory.dir('libs')
+}
+
+tasks.named('build') {
+	dependsOn tasks.named('collectReleaseArtifacts')
+}
+
+tasks.register('checkFooterLabels', Exec) {
+	group = 'verification'
+	description = 'Fails if a debug options footer label does not fit its button in a shipped language.'
+	commandLine 'python3', '.gridlines/check-labels.py', '--loom-cache', "${gradle.gradleUserHomeDir}/caches/fabric-loom"
+}
+
+tasks.named('check') {
+	dependsOn tasks.named('checkFooterLabels')
+}
+
+apply from: 'gradle/test-instances.gradle'

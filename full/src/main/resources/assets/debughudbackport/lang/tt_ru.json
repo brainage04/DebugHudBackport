@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Һәрвакыт",
+  "debug.entry.overlay": "Капламдагы",
+  "debug.options.category.renderer": "Төзәтү күрсәткечләре",
+  "debug.options.category.text": "Төзәтү экран тексты",
+  "debug.options.help": "F3 + F6 = Төзәтү көйләүләре",
+  "debug.options.notAllowed.tooltip": "Not visible when debug info is reduced.",
+  "debug.options.profile.default": "Беренчел профиль",
+  "debug.options.profile.performance": "Җитештерүчәнлек профиле",
+  "debug.options.search": "Эзләү...",
+  "debug.options.title": "Төзәтү көйләүләре",
+  "debug.options.warning": "These options are for testing purposes only. They may slow down your computer, crash the game, or eat your pet rock.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Үзгәртелмәгән",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,178 @@
+{
+  "_comment": "Scenarios of ./gradlew compareWithSnapshot (gradle/compare.gradle). pose is [x, y, z, yRot, xRot] of the player's feet (eyes are 1.62 above) in `dimension`; yRot 0 faces south (+Z), 90 west, -90 east. Every scenario is captured twice per version: a baseline (debug none, overlay off) and the scenario state. alwaysOn / inOverlay list debug entry ids (a @group expands to groups below); everything else is never. gamemode survival puts the player on the ground, which the supporting block visualizer needs (entities the client does not move have no supporting block). settle is the seconds the game gets to draw the new state before the screenshot (default: defaults.settle).",
+  "defaults": {
+    "dimension": "minecraft:overworld",
+    "gamemode": "spectator",
+    "overlay": false,
+    "settle": 2.5,
+    "hold": 4
+  },
+  "groups": {
+    "text": [
+      "minecraft:game_version", "minecraft:fps", "minecraft:tps", "minecraft:memory", "minecraft:detailed_memory",
+      "minecraft:system_specs", "minecraft:looking_at_block_state", "minecraft:looking_at_block_tags",
+      "minecraft:looking_at_fluid_state", "minecraft:looking_at_fluid_tags", "minecraft:looking_at_entity",
+      "minecraft:looking_at_entity_tags", "minecraft:chunk_render_stats", "minecraft:chunk_generation_stats",
+      "minecraft:entity_render_stats", "minecraft:particle_render_stats", "minecraft:chunk_source_stats",
+      "minecraft:player_position", "minecraft:player_section_position", "minecraft:player_speed",
+      "minecraft:light_levels", "minecraft:heightmap", "minecraft:biome", "minecraft:local_difficulty",
+      "minecraft:day_count", "minecraft:entity_spawn_counts", "minecraft:sound_mood", "minecraft:sound_cache",
+      "minecraft:post_effects", "minecraft:gpu_utilization", "minecraft:simple_performance_impactors"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "text-entries",
+      "pose": [0.5, 4.0, 0.5, -21.8, 19.5],
+      "overlay": true,
+      "inOverlay": ["@text"],
+      "settle": 3.5
+    },
+    {
+      "name": "3d_crosshair",
+      "gamemode": "creative",
+      "pose": [0.5, 4.0, 0.5, -21.8, 19.5],
+      "alwaysOn": ["minecraft:3d_crosshair"]
+    },
+    {
+      "name": "3d_crosshair_lava",
+      "gamemode": "creative",
+      "pose": [82.5, 128.0, 82.5, 37.0, 23.0],
+      "alwaysOn": ["minecraft:3d_crosshair"],
+      "commands": ["fill 78 127 78 86 127 86 minecraft:stone", "fill 78 128 78 86 133 86 minecraft:lava"],
+      "cleanup": ["fill 78 127 78 86 133 86 minecraft:air"]
+    },
+    {
+      "name": "3d_crosshair_speed",
+      "gamemode": "creative",
+      "pose": [0.5, 4.0, 0.5, -21.8, 19.5],
+      "alwaysOn": ["minecraft:3d_crosshair"],
+      "commands": ["effect give @s speed 300 3 true"],
+      "cleanup": ["effect clear @s"]
+    },
+    {
+      "name": "chunk_borders",
+      "pose": [0.5, 9.5, -7.0, 0.0, 20.0],
+      "alwaysOn": ["minecraft:chunk_borders"]
+    },
+    {
+      "name": "chunk_borders_fog",
+      "pose": [0.5, 64.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"]
+    },
+    {
+      "name": "chunk_borders_fog_mid",
+      "pose": [0.5, 128.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"]
+    },
+    {
+      "name": "chunk_borders_blindness_y64",
+      "pose": [0.5, 64.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"],
+      "commands": ["effect give @s blindness 60 0 true"],
+      "cleanup": ["effect clear @s"]
+    },
+    {
+      "name": "chunk_borders_blindness_y128",
+      "pose": [0.5, 128.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"],
+      "commands": ["effect give @s blindness 60 0 true"],
+      "cleanup": ["effect clear @s"]
+    },
+    {
+      "name": "chunk_borders_water",
+      "pose": [0.5, 80.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"],
+      "commands": ["fill -6 74 -6 6 90 6 minecraft:water"],
+      "cleanup": ["fill -6 74 -6 6 90 6 minecraft:air"]
+    },
+    {
+      "name": "chunk_borders_lava",
+      "pose": [0.5, 80.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"],
+      "commands": ["fill -6 74 -6 6 90 6 minecraft:lava"],
+      "cleanup": ["fill -6 74 -6 6 90 6 minecraft:air"]
+    },
+    {
+      "name": "chunk_borders_rain",
+      "pose": [0.5, 128.0, 0.5, 45.0, 10.0],
+      "alwaysOn": ["minecraft:chunk_borders"],
+      "settle": 8,
+      "commands": ["weather rain 1000"],
+      "cleanup": ["weather clear 1000"]
+    },
+    {
+      "name": "chunk_borders_nether",
+      "dimension": "minecraft:the_nether",
+      "pose": [0.5, 64.0, 0.5, 45.0, 10.0],
+      "settle": 8,
+      "alwaysOn": ["minecraft:chunk_borders"]
+    },
+    {
+      "name": "chunk_section_octree",
+      "pose": [0.5, 9.5, -7.0, 0.0, 20.0],
+      "alwaysOn": ["minecraft:chunk_section_octree"]
+    },
+    {
+      "name": "chunk_section_paths",
+      "pose": [0.5, 9.5, -7.0, 0.0, 20.0],
+      "alwaysOn": ["minecraft:chunk_section_paths"]
+    },
+    {
+      "name": "chunk_section_visibility",
+      "pose": [0.5, 9.5, -7.0, 0.0, 20.0],
+      "alwaysOn": ["minecraft:chunk_section_visibility"]
+    },
+    {
+      "name": "entity_hitboxes",
+      "pose": [0.5, 4.0, -1.0, 0.0, 5.0],
+      "alwaysOn": ["minecraft:entity_hitboxes"]
+    },
+    {
+      "name": "visualize_block_light_levels",
+      "pose": [5.5, 4.5, 7.5, 0.0, 15.0],
+      "alwaysOn": ["minecraft:visualize_block_light_levels"]
+    },
+    {
+      "name": "visualize_chunks_on_server",
+      "pose": [0.5, 9.5, -7.0, 0.0, 20.0],
+      "alwaysOn": ["minecraft:visualize_chunks_on_server"]
+    },
+    {
+      "name": "visualize_collision_boxes",
+      "pose": [0.5, 4.0, 0.5, 0.0, 15.0],
+      "alwaysOn": ["minecraft:visualize_collision_boxes"]
+    },
+    {
+      "name": "visualize_entity_supporting_blocks",
+      "gamemode": "survival",
+      "pose": [0.5, 4.0, -1.0, 0.0, 60.0],
+      "alwaysOn": ["minecraft:visualize_entity_supporting_blocks"]
+    },
+    {
+      "name": "visualize_heightmap",
+      "pose": [0.5, 7.0, 6.0, 0.0, 10.0],
+      "alwaysOn": ["minecraft:visualize_heightmap"]
+    },
+    {
+      "name": "visualize_sky_light_levels",
+      "pose": [0.5, 5.0, 9.0, 0.0, 15.0],
+      "alwaysOn": ["minecraft:visualize_sky_light_levels"]
+    },
+    {
+      "name": "visualize_sky_light_sections",
+      "pose": [0.5, 9.5, -7.0, 0.0, 20.0],
+      "alwaysOn": ["minecraft:visualize_sky_light_sections"]
+    },
+    {
+      "name": "visualize_solid_faces",
+      "pose": [0.5, 5.0, 6.5, 0.0, 25.0],
+      "alwaysOn": ["minecraft:visualize_solid_faces"]
+    },
+    {
+      "name": "visualize_water_levels",
+      "pose": [3.0, 5.5, 2.5, 0.0, 30.0],
+      "alwaysOn": ["minecraft:visualize_water_levels"]
+    }
+  ]
+}

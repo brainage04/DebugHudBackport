@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Çiempre",
+  "debug.entry.overlay": "En çuperpoçiçión",
+  "debug.options.category.renderer": "Renderiçadorê de depuraçión",
+  "debug.options.category.text": "Têtto de pantaya de depuraçión",
+  "debug.options.help": "F3 + F5 = Editâh ôççionê de depuraçión",
+  "debug.options.notAllowed.tooltip": "No êh biçible cuando la informaçión de depuraçión êttá reduçida",
+  "debug.options.profile.default": "Perfîh por defêtto",
+  "debug.options.profile.performance": "Perfîh de rendimiento",
+  "debug.options.search": "Bûccâh ôççionê",
+  "debug.options.title": "Ôççionê de deçarroyo",
+  "debug.options.warning": "Êttâ ôççionê êttán dêttinâh pa finê de prueba. Podrían ralentiçâh tu ordenadôh, açêh que er huego dehe de funçionâh... o abrîh un aguhero negro.",
+  "options.debugGuiScale.tooltip": "Sobrescribe la superposición de depuración con un tamaño de interfaz distinto al resto del juego.",
+  "options.debugGuiScale.unchanged": "Sin cambiar",
+  "options.generic_value": "%s: %s"
+}

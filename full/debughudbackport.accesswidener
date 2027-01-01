@@ -1,0 +1,26 @@
+accessible field net/minecraft/client/Minecraft fpsPieResults Lnet/minecraft/util/profiling/ProfileResults;
+accessible field net/minecraft/client/Minecraft debugPath Ljava/lang/String;
+accessible method net/minecraft/client/Minecraft debugFpsMeterKeyPress (I)V
+
+accessible method net/minecraft/world/level/chunk/ChunkGenerator codec ()Lcom/mojang/serialization/Codec;
+accessible method net/minecraft/world/level/biome/BiomeSource codec ()Lcom/mojang/serialization/Codec;
+accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource temperatureNoise Lnet/minecraft/world/level/levelgen/synth/NormalNoise;
+accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource humidityNoise Lnet/minecraft/world/level/levelgen/synth/NormalNoise;
+accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource altitudeNoise Lnet/minecraft/world/level/levelgen/synth/NormalNoise;
+accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource weirdnessNoise Lnet/minecraft/world/level/levelgen/synth/NormalNoise;
+accessible field net/minecraft/world/level/biome/MultiNoiseBiomeSource useY Z
+
+accessible field net/minecraft/client/sounds/SoundEngine soundBuffers Lnet/minecraft/client/sounds/SoundBufferLibrary;
+accessible field net/minecraft/client/sounds/SoundBufferLibrary cache Ljava/util/Map;
+
+accessible field net/minecraft/client/renderer/LevelRenderer renderChunks Lit/unimi/dsi/fastutil/objects/ObjectList;
+accessible class net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo
+accessible field net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo chunk Lnet/minecraft/client/renderer/chunk/ChunkRenderDispatcher$RenderChunk;
+accessible field net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo sourceDirection Lnet/minecraft/core/Direction;
+accessible field net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo step I
+accessible method net/minecraft/server/level/ChunkMap getVisibleChunkIfPresent (J)Lnet/minecraft/server/level/ChunkHolder;
+accessible field net/minecraft/client/gui/screens/LevelLoadingScreen COLORS Lit/unimi/dsi/fastutil/objects/Object2IntMap;
+
+accessible field net/minecraft/client/renderer/FogRenderer fogRed F
+accessible field net/minecraft/client/renderer/FogRenderer fogGreen F
+accessible field net/minecraft/client/renderer/FogRenderer fogBlue F

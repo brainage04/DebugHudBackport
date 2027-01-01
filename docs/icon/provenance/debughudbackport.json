@@ -1,0 +1,11 @@
+{
+  "custom": {
+    "minecraft:fps": "alwaysOn",
+    "minecraft:game_version": "alwaysOn",
+    "minecraft:chunk_source_stats": "alwaysOn",
+    "minecraft:particle_render_stats": "alwaysOn",
+    "minecraft:simple_performance_impactors": "alwaysOn",
+    "minecraft:memory": "alwaysOn",
+    "minecraft:system_specs": "alwaysOn"
+  }
+}

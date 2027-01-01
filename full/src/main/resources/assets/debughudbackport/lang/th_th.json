@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "แสดงเสมอ",
+  "debug.entry.overlay": "ในโอเวอร์เลย์",
+  "debug.options.category.renderer": "ตัวเร็นเดอร์ดีบั๊ก",
+  "debug.options.category.text": "ข้อความหน้าจอดีบั๊ก",
+  "debug.options.help": "F3 + F6 = แก้ไขตัวเลือกดีบั๊ก",
+  "debug.options.notAllowed.tooltip": "จะไม่ปรากฏเมื่อลดการแสดงข้อมูลดีบั๊ก",
+  "debug.options.profile.default": "โปรไฟล์ค่าเริ่มต้น",
+  "debug.options.profile.performance": "โปรไฟล์เน้นประสิทธิภาพ",
+  "debug.options.search": "ค้นหา...",
+  "debug.options.title": "ตัวเลือกดีบั๊ก",
+  "debug.options.warning": "ตัวเลือกเหล่านี้มีไว้สำหรับการทดสอบเท่านั้น อาจทำให้คอมพิวเตอร์ของคุณช้าลง เกมแครช หรือโลกแตกได้",
+  "options.debugGuiScale.tooltip": "แทนที่โอเวอร์เลย์ดีบั๊กด้วยมาตรส่วน GUI ที่แตกต่างจากส่วนอื่น ๆ ของเกม",
+  "options.debugGuiScale.unchanged": "ไม่เปลี่ยนแปลง",
+  "options.generic_value": "%s: %s"
+}

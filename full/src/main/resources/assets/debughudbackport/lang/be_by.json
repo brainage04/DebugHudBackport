@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Заўжды",
+  "debug.entry.overlay": "У аверлэі",
+  "debug.options.category.renderer": "Адладачныя рэндары",
+  "debug.options.category.text": "Тэкст экрана адладкі",
+  "debug.options.help": "F3 + F6 = Змяніць налады адладкі",
+  "debug.options.notAllowed.tooltip": "Не бачна, калі інфармацыя адладкі скарочана",
+  "debug.options.profile.default": "Профіль па змаўчанні",
+  "debug.options.profile.performance": "Профіль прадукцыйнасці",
+  "debug.options.search": "Пошук…",
+  "debug.options.title": "Налады адладкі",
+  "debug.options.warning": "Гэтыя налады прызначаны толькі для тэставання. Яны могуць запаволіць працу вашага камп’ютара, выклікаць збой гульні або з'есці ваш халаднік.",
+  "options.debugGuiScale.tooltip": "Задае асобны маштаб графічнага інтэрфейсу для адладачнага аверлэю",
+  "options.debugGuiScale.unchanged": "Без змен",
+  "options.generic_value": "%s: %s"
+}

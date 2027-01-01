@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Гел",
+  "debug.entry.overlay": "In Overlay",
+  "debug.options.category.renderer": "Төҙәтеү күрһәткестәре",
+  "debug.options.category.text": "Төҙәтеү экран яҙыуы",
+  "debug.options.help": "F3 + F5 = Төҙәтеү көйләүҙәре көйләү",
+  "debug.options.notAllowed.tooltip": "Not visible when debug info is reduced.",
+  "debug.options.profile.default": "Default profile",
+  "debug.options.profile.performance": "Performance profile",
+  "debug.options.search": "Опциялар эҙләү",
+  "debug.options.title": "Тикшереү опциялары",
+  "debug.options.warning": "Был опциялар тик тикшереү өсөн генә. Улар уйынды боҙор йәки ат ҡолонлатып эшләргә мөмкин.",
+  "options.debugGuiScale.tooltip": "Төҙәтеү экраны өсөн интерфейс масштабын айырым үҙгәртә",
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
+}

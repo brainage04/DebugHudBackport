@@ -1,0 +1,25 @@
+repositories {
+	exclusiveContent {
+		forRepository {
+			ivy {
+				name = 'speedrunLegalMods'
+				url = 'https://raw.githubusercontent.com/Minecraft-Java-Edition-Speedrunning/legal-mods/3204449aec5d1453c2f126841d4d6a2ebed58b82/legal-mods'
+				patternLayout {
+					artifact '[module]/1.16.1/[module]-[revision].[ext]'
+				}
+				metadataSources {
+					artifact()
+				}
+			}
+		}
+		filter {
+			includeGroup 'speedrun.legalmods'
+		}
+	}
+}
+
+dependencies {
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	modCompileOnly "speedrun.legalmods:sodium:${project.sodium_version}"
+}

@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${mod_version}",
+	"name": "${mod_name}",
+	"description": "Backports Minecraft's 26.4 F3 debug screen to 1.16.1",
+	"authors": [
+		"brainage04"
+	],
+	"contact": {
+		"homepage": "https://github.com/brainage04/DebugHudBackport",
+		"sources": "https://github.com/brainage04/DebugHudBackport",
+		"issues": "https://github.com/brainage04/DebugHudBackport/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/debughudbackport/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.brainage04.debughudbackport.DebugHudBackportClient"
+		]
+	},
+	"mixins": [
+		"debughudbackport-common.mixins.json",
+		"debughudbackport.mixins.json",
+		"debughudbackport-sodium.mixins.json"
+	],
+	"accessWidener": "debughudbackport.accesswidener",
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "${minecraft_version}",
+		"java": ">=${java_version}",
+		"fabric-resource-loader-v0": "*"
+	},
+	"conflicts": {
+		"betterf3": "*"
+	}
+}

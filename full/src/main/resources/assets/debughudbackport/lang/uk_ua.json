@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Завжди",
+  "debug.entry.overlay": "У накладенні",
+  "debug.options.category.renderer": "Рендерери налагодження",
+  "debug.options.category.text": "Текст екрана налагодження",
+  "debug.options.help": "F3 + F6 = Редагувати налаштування налагодження",
+  "debug.options.notAllowed.tooltip": "Не видно, коли інформація налагодження скорочена.",
+  "debug.options.profile.default": "Усталений профіль",
+  "debug.options.profile.performance": "Профіль продуктивности",
+  "debug.options.search": "Пошук…",
+  "debug.options.title": "Налаштування налагодження",
+  "debug.options.warning": "Ці налаштування призначені тільки з метою тестування. Вони можуть уповільнити ваш комп’ютер, призвести до збою гри або з’їсти вашого камінчика-улюбленця.",
+  "options.debugGuiScale.tooltip": "Замінює накладку для налагодження з іншим масштабом графічного інтерфейсу, ніж у решті гри",
+  "options.debugGuiScale.unchanged": "Без змін",
+  "options.generic_value": "%s: %s"
+}

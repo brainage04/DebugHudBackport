@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Altid",
+  "debug.entry.overlay": "I overlay",
+  "debug.options.category.renderer": "Fejlfindingsrenderere",
+  "debug.options.category.text": "Fejlfindingsskærmtekst",
+  "debug.options.help": "F3 + F6 = Rediger fejlfindingsindstillinger",
+  "debug.options.notAllowed.tooltip": "Ikke synlig når fejlfindingsinformationen er reduceret",
+  "debug.options.profile.default": "Standardprofil",
+  "debug.options.profile.performance": "Ydelsesprofil",
+  "debug.options.search": "Søg...",
+  "debug.options.title": "Fejlfindingsindstillinger",
+  "debug.options.warning": "Disse muligheder er kun til testformål. De kan gøre din computer langsommere, få spillet til at nedbryde eller spise din kæledyrssten.",
+  "options.debugGuiScale.tooltip": "Overskriver fejlfindingsoverlayet med en anden GUI-skala end resten af spillet.",
+  "options.debugGuiScale.unchanged": "Uændret",
+  "options.generic_value": "%s: %s"
+}

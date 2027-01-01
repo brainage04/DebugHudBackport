@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Πάντα",
+  "debug.entry.overlay": "Στο Επίστρωμα Επικάλυψης",
+  "debug.options.category.renderer": "Απόδοση Αποσφαλμάτωσης",
+  "debug.options.category.text": "Κείμενο Οθόνης Αποσφαλμάτωσης",
+  "debug.options.help": "F3 + F6 = Επεξεργασία επιλογών αποσφαλμάτωσης",
+  "debug.options.notAllowed.tooltip": "Δεν είναι ορατή όταν οι πληροφορίες αποσφαλμάτωσης είναι μειωμένες.",
+  "debug.options.profile.default": "Προεπιλεγμένο Προφίλ",
+  "debug.options.profile.performance": "Προφίλ Απόδοσης",
+  "debug.options.search": "Αναζήτηση...",
+  "debug.options.title": "Επιλογές Αποσφαλμάτωσης",
+  "debug.options.warning": "Αυτές οι επιλογές είναι για δοκιμαστικούς σκοπούς μόνο. Μπορεί να επιβαρύνουν τον υπολογιστή σου, να κρασάρουν το παιχνίδι, ή να καλέσουν τον Herobrine.",
+  "options.debugGuiScale.tooltip": "Παρακάμπτει το επίστρωμα επικάλυψης αποσφαλμάτωσης με μια διαφορετική κλίμακα GUI από το υπόλοιπο παιχνίδι",
+  "options.debugGuiScale.unchanged": "Ίδια",
+  "options.generic_value": "%s: %s"
+}

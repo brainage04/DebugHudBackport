@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Միշտ",
+  "debug.entry.overlay": "Overlay-ում",
+  "debug.options.category.renderer": "Վրիպազերծման արտածիչներ",
+  "debug.options.category.text": "Վրիպազերծման էկրանի տեքստ",
+  "debug.options.help": "F3 + F5 = Խմբագրել վրիպազերծման ընտրանքները",
+  "debug.options.notAllowed.tooltip": "Չի ցուցադրվում կրճատված վրիպազերծման էկրանին",
+  "debug.options.profile.default": "Լռելյայն տեսք",
+  "debug.options.profile.performance": "Արդյունավետ տեսք",
+  "debug.options.search": "Փնտրել կարգավորումներ",
+  "debug.options.title": "Վրիպազերծման գործառույթներ",
+  "debug.options.warning": "Այս գործառույթները միայն փորձարկման համար են։ Նրանք կարող են դանդաղեցնել ձեր համակարգիչը, խափանել խաղը կամ խառնել ձեր տոլման։",
+  "options.debugGuiScale.tooltip": "Փոխում է վրիպազերծման էկրանի ինտերֆեյսի չափսը՝ անկախ խաղի ինտերֆեյսի չափսից",
+  "options.debugGuiScale.unchanged": "Անփոփոխ",
+  "options.generic_value": "%s: %s"
+}

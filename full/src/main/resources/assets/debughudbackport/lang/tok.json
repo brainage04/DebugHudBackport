@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "tenpo ale",
+  "debug.entry.overlay": "In Overlay",
+  "debug.options.category.renderer": "nasin lukin pi sona namako",
+  "debug.options.category.text": "toki pi lipu F3",
+  "debug.options.help": "F3 + F6 = o ante e nasin pi sona F3",
+  "debug.options.notAllowed.tooltip": "sina lili e sona F3 la sina ken ala lukin",
+  "debug.options.profile.default": "nasin open",
+  "debug.options.profile.performance": "nasin pi pali wawa",
+  "debug.options.search": "o alasa...",
+  "debug.options.title": "nasin pi sona F3",
+  "debug.options.warning": "ante ni ken li tawa ni taso: jan li ken sona e pona ona e ike ona. ona li pini ala. ona li ken kepeken tenpo suli, li ken pakala e musi, li ken moku e kala pona sina kin a.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
+}

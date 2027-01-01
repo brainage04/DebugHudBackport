@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "常に表示",
+  "debug.entry.overlay": "オーバーレイ上",
+  "debug.options.category.renderer": "デバッグ用レンダラー",
+  "debug.options.category.text": "デバッグ画面のテキスト",
+  "debug.options.help": "F3 + F6 = デバッグ設定を編集",
+  "debug.options.notAllowed.tooltip": "デバッグ情報が制限されている状態では表示できません。",
+  "debug.options.profile.default": "デフォルトの設定",
+  "debug.options.profile.performance": "パフォーマンス確認用設定",
+  "debug.options.search": "検索…",
+  "debug.options.title": "デバッグ設定",
+  "debug.options.warning": "これらの設定はあくまでテスト目的のものです。処理速度の低下やゲームのクラッシュ、その他予期せぬ問題を引き起こすおそれがあります。",
+  "options.debugGuiScale.tooltip": "デバッグオーバーレイ限定でGUIのサイズを変更します",
+  "options.debugGuiScale.unchanged": "変更なし",
+  "options.generic_value": "%s：%s"
+}

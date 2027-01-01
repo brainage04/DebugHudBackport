@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Всегда",
+  "debug.entry.overlay": "Въ отладкѣ",
+  "debug.options.category.renderer": "Визуальная отладка",
+  "debug.options.category.text": "Текстъ экрана отладки",
+  "debug.options.help": "F3 + F6 = Редактировать настройки отладки",
+  "debug.options.notAllowed.tooltip": "Не отображается при урѣзанномъ экранѣ отладки",
+  "debug.options.profile.default": "По умолчанію",
+  "debug.options.profile.performance": "Отладка быстродѣйствія",
+  "debug.options.search": "Поискъ...",
+  "debug.options.title": "Настройки отладки",
+  "debug.options.warning": "Сіи настройки предназначены только для отладки. Ихъ измѣненіе можетъ привести къ сбою игры, замедленію вычислителя или съѣденію ковра на стѣнѣ.",
+  "options.debugGuiScale.tooltip": "Мѣняетъ размѣръ только для экрана отладки",
+  "options.debugGuiScale.unchanged": "Безъ измѣненій",
+  "options.generic_value": "%s: %s"
+}

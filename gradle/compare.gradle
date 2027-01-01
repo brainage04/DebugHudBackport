@@ -1,0 +1,538 @@
+// ./gradlew compareWithSnapshot: compares the full edition (Fabric 1.16.1) with vanilla 26.4-snapshot-2
+// by screenshots. Applied by gradle/test-instances.gradle, whose helpers it reuses.
+//
+// It starts a private Xvfb display, launches both games on it side by side (full on the left, 26.4 on
+// the right, same window size, deterministic options), and runs the scenarios of
+// gradle/compare-scenarios.json through the games' command bridges. Every scenario is captured in both
+// games twice, as a baseline (debug none, overlay off) and in its own state, and the images are compared
+// with ImageMagick. The whole run is recorded with ffmpeg. Output (build/compare):
+//
+//   <scenario>/{full,snapshot}-{base,on}.png   the game frames
+//   <scenario>/diff.png                        full-on vs snapshot-on, differing pixels in red
+//   <scenario>/pair.png                        full-on and snapshot-on side by side
+//   <scenario>/isolated/                       what each version changed relative to its own baseline
+//   report.md, report.json                     per-scenario metrics
+//   recording.mp4                              both windows for the whole run, scenario names burned in
+//
+//   -Pscenario=<name>[,<name>...]   run only these scenarios
+//   -PcompareWidth= / -PcompareHeight=   size of each game window (default 960x540)
+//   -PcompareFuzz= / -PcompareMaskFuzz=  colour tolerance of the diffs (default 4%) and of the
+//                                         "this pixel changed against the baseline" test (default 6%)
+//
+// Needs Xvfb and xdotool on PATH (or Nix), ffmpeg with x11grab, ImageMagick and portablemc (taken from
+// PATH, otherwise from Nix). The 1.16.1 game's launch command is recorded by captureCompareLaunch (the
+// full edition's production run, with a launcher that only writes down its arguments) and then run here,
+// so Loom's prepare code is reused and the game still gets its own display.
+import groovy.json.JsonBuilder
+import groovy.json.JsonSlurper
+import java.util.concurrent.Callable
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
+import org.gradle.api.file.RegularFile
+import org.gradle.jvm.toolchain.JavaInstallationMetadata
+import org.gradle.jvm.toolchain.JavaLauncher
+
+// Loom runs <script> instead of java; the script records the java it would have run and its arguments.
+class RecordingLauncher implements JavaLauncher {
+	JavaInstallationMetadata metadata
+	RegularFile executablePath
+}
+
+def ti = rootProject.ext.testInstances
+def testWorldName = ti.testWorldName
+def testUsername = ti.testUsername
+def snapshotVersion = ti.snapshotVersion
+def instancesDir = ti.instancesDir as File
+def bridge = ti.bridge
+def findGamePid = ti.findGamePid
+def onPath = ti.onPath
+
+def compareDirs = [full: new File(instancesDir, 'compare-full'), snapshot: new File(instancesDir, 'compare-snapshot')]
+def launchRecord = new File(instancesDir, '.compare/full-launch.txt')
+def captureScript = new File(instancesDir, '.compare/capture-launch.sh')
+def scenariosFile = file('gradle/compare-scenarios.json')
+def outDir = layout.buildDirectory.dir('compare').get().asFile
+
+def labels = [full: 'DebugHudBackport full (Fabric 1.16.1)', snapshot: "vanilla ${snapshotVersion}"]
+
+// 1.16.1 launches through its production run: the task below records the command line Loom would run.
+ti.registerFabricRun(project(':full'), 'captureCompareLaunch',
+		'Records how compareWithSnapshot launches the full edition (starts no game).', compareDirs.full) { task ->
+	def java = ti.toolchains.launcherFor { languageVersion = JavaLanguageVersion.of(Integer.parseInt(java_version)) }
+			.get().executablePath.asFile
+	project.delete(launchRecord)
+	captureScript.parentFile.mkdirs()
+	captureScript.text = "#!/bin/sh\n{ printf '%s\\n' '${java.path}'; pwd; printf '%s\\n' \"\$@\"; } > '${launchRecord.path}'\n"
+	captureScript.executable = true
+}
+project(':full').tasks.named('captureCompareLaunch') {
+	outputs.file(launchRecord)
+	javaLauncher = project(':full').javaToolchains.launcherFor {
+		languageVersion = JavaLanguageVersion.of(Integer.parseInt(java_version))
+	}.map { real ->
+		new RecordingLauncher(metadata: real.metadata, executablePath: layout.projectDirectory.file(captureScript.path))
+	}
+}
+
+// ---- options: the same settings in each version's own keys ----------------------------------------
+
+// Fixed field of view 70, GUI scale 2, render distance 8, no clouds, view bobbing, entity shadows or
+// vsync, minimal particles, windowed, fancy graphics with smooth lighting, no narrator, tutorial done,
+// music and sound off, chat hidden (command feedback would cover the frame).
+def options1161 = [
+		'version:2567', 'autoJump:false', 'chatVisibility:2', 'enableVsync:false', 'entityShadows:false',
+		'fullscreen:false', 'bobView:false', 'fov:0.0', 'gamma:0.5', 'renderDistance:8', 'entityDistanceScaling:1.0',
+		'guiScale:2', 'particles:2', 'maxFps:260', 'graphicsMode:1', 'ao:2', 'biomeBlendRadius:2',
+		'renderClouds:false', 'pauseOnLostFocus:false', 'mipmapLevels:4', 'narrator:0', 'tutorialStep:none',
+		'skipMultiplayerWarning:true', 'showSubtitles:false', 'forceUnicodeFont:false', 'reducedDebugInfo:false',
+		'snooperEnabled:false', 'lang:en_us', 'soundCategory_master:0.0', 'soundCategory_music:0.0',
+]
+// 26.4 adds simulation distance, a graphics preset (custom, so the lines below apply), cutout leaves,
+// a vignette, section fade-in (off, it animates) and an inactivity fps limit (only when minimised).
+// debugGuiScale (the debug overlay's own GUI scale) stays at its default.
+def optionsSnapshot = [
+		'version:5120', 'autoJump:false', 'chatVisibility:2', 'enableVsync:false', 'entityShadows:false',
+		'fullscreen:false', 'bobView:false', 'fov:0.0', 'fovEffectScale:1.0', 'gamma:0.5', 'renderDistance:8',
+		'simulationDistance:8', 'entityDistanceScaling:1.0', 'guiScale:2', 'particles:2', 'maxFps:260',
+		'graphicsPreset:"custom"', 'ao:true', 'biomeBlendRadius:2', 'cutoutLeaves:true', 'improvedTransparency:false',
+		'vignette:true', 'chunkSectionFadeInTime:0.0', 'inactivityFpsLimit:"minimized"', 'renderClouds:"false"',
+		'pauseOnLostFocus:false', 'mipmapLevels:4', 'narrator:0', 'tutorialStep:none', 'onboardAccessibility:false',
+		'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'telemetryOptInExtra:false', 'showSubtitles:false',
+		'forceUnicodeFont:false', 'reducedDebugInfo:false', 'lang:en_us', 'soundCategory_master:0.0',
+		'soundCategory_music:0.0',
+]
+
+// ---- process helpers ------------------------------------------------------------------------------
+
+def runProcess = { List<String> command, Map<String, String> env = [:] ->
+	def builder = new ProcessBuilder(command*.toString()).redirectErrorStream(true)
+	builder.environment().putAll(env)
+	def process = builder.start()
+	process.outputStream.close()
+	def output = process.inputStream.getText('UTF-8')
+	process.waitFor()
+	[exit: process.exitValue(), output: output]
+}
+
+def startProcess = { List<String> command, File dir, Map<String, String> env, File log ->
+	def builder = new ProcessBuilder(command*.toString()).redirectErrorStream(true)
+	if (dir != null) {
+		builder.directory(dir)
+	}
+	builder.environment().remove('WAYLAND_DISPLAY')
+	builder.environment().putAll(env)
+	log.parentFile.mkdirs()
+	builder.redirectOutput(log)
+	builder.start()
+}
+
+// Stops the process and everything it started (portablemc runs the game as a child).
+def stopProcess = { Process process ->
+	if (process == null) {
+		return
+	}
+	def handles = [process.toHandle()] + process.toHandle().descendants().toList()
+	handles.reverse().each { it.destroy() }
+	def deadline = System.nanoTime() + 15_000_000_000L
+	while (handles.any { it.isAlive() } && System.nanoTime() < deadline) {
+		sleep(200)
+	}
+	handles.each { if (it.isAlive()) { it.destroyForcibly() } }
+}
+
+def nixTool = { String exe, String nixPackage ->
+	def result = runProcess(['nix', 'shell', "nixpkgs#${nixPackage}", '-c', 'sh', '-c', "command -v ${exe}"])
+	def path = result.output.readLines().findAll { it.startsWith('/') }.with { it.isEmpty() ? null : it.last() }
+	if (result.exit != 0 || path == null) {
+		throw new GradleException("${exe} is not on PATH and 'nix shell nixpkgs#${nixPackage}' did not provide it:\n${result.output}")
+	}
+	path
+}
+def toolOrNix = { String exe, String nixPackage -> onPath(exe) ? exe : nixTool(exe, nixPackage) }
+
+def scenarioFilter = providers.gradleProperty('scenario')
+def compareWidth = (providers.gradleProperty('compareWidth').orNull ?: '960') as int
+def compareHeight = (providers.gradleProperty('compareHeight').orNull ?: '540') as int
+def compareFuzz = providers.gradleProperty('compareFuzz').orNull ?: '4%'
+def maskFuzz = providers.gradleProperty('compareMaskFuzz').orNull ?: '6%'
+// Below the two game windows: a band the recording uses for the scenario name.
+def captionHeight = 72
+
+tasks.register('compareWithSnapshot') {
+	group = 'test instances'
+	description = 'Compares the full edition with vanilla 26.4 by screenshots and records both side by side (-Pscenario=<name> runs one).'
+	dependsOn ':full:captureCompareLaunch', 'generateTestWorld1161', 'generateTestWorldSnapshot', ':testworld:jar'
+	doLast {
+		def spec = new JsonSlurper().parse(scenariosFile)
+		def defaults = spec.defaults
+		def scenarios = spec.scenarios
+		if (scenarioFilter.isPresent()) {
+			def wanted = scenarioFilter.get().split(',')*.trim() as List
+			def unknown = wanted - scenarios*.name
+			if (!unknown.isEmpty()) {
+				throw new GradleException("Unknown scenario ${unknown.join(', ')}; the scenarios are ${scenarios*.name.join(', ')}")
+			}
+			scenarios = scenarios.findAll { wanted.contains(it.name) }
+		}
+
+		def ffmpeg = (onPath('ffmpeg') && runProcess(['ffmpeg', '-hide_banner', '-formats']).output.contains('x11grab'))
+				? 'ffmpeg' : nixTool('ffmpeg', 'ffmpeg-full')
+		def magick = toolOrNix('magick', 'imagemagick')
+		def xvfb = toolOrNix('Xvfb', 'xvfb')
+		def xdotool = toolOrNix('xdotool', 'xdotool')
+		def portablemc = onPath('portablemc') || providers.gradleProperty('portablemc').isPresent()
+				? ti.portablemcCommand : [nixTool('portablemc', 'portablemc')]
+		def fontFile = onPath('fc-match') ? runProcess(['fc-match', '-f', '%{file}', 'DejaVu Sans:bold']).output.trim() : null
+		if (fontFile != null && !new File(fontFile).isFile()) {
+			fontFile = null
+		}
+
+		if (!launchRecord.isFile()) {
+			throw new GradleException("captureCompareLaunch did not write ${launchRecord}")
+		}
+		def launch = launchRecord.readLines()
+		def realJava = launch[0]
+		def gameWorkDir = new File(launch[1])
+		def gameArgs = launch.drop(2)
+		def agentJar = project(':testworld').tasks.named('jar').flatMap { it.archiveFile }.get().asFile
+
+		project.delete(outDir)
+		outDir.mkdirs()
+		def logs = new File(outDir, 'logs')
+
+		// Fresh game directories: the world, deterministic options, no debug settings left over.
+		[full: [ti.world1161, options1161], snapshot: [ti.worldSnapshot, optionsSnapshot]].each { name, setup ->
+			def dir = compareDirs[name]
+			ti.copyWorld(dir, setup[0])
+			new File(dir, 'options.txt').text = setup[1].join('\n') + '\n'
+			project.delete(new File(dir, 'debug-profile.json'), new File(dir, 'config/debughudbackport.json'),
+					new File(dir, 'command_history.txt'), new File(dir, 'test-instance-bridge.port'))
+		}
+
+		def display = (120..199).find { !new File("/tmp/.X${it}-lock").exists() && !new File("/tmp/.X11-unix/X${it}").exists() }
+		if (display == null) {
+			throw new GradleException('No free X display between :120 and :199')
+		}
+		def screenWidth = compareWidth * 2
+		def screenHeight = compareHeight + captionHeight
+		def env = [DISPLAY: ":${display}".toString(), SDL_VIDEODRIVER: 'x11', XDG_SESSION_TYPE: 'x11',
+		           LIBGL_ALWAYS_SOFTWARE: '1']
+
+		Process xvfbProcess = null
+		Process ffmpegProcess = null
+		def games = [:]
+		def pool = Executors.newFixedThreadPool(2)
+		def hook = new Thread({
+			stopProcess(ffmpegProcess)
+			games.values().each { stopProcess(it) }
+			stopProcess(xvfbProcess)
+		})
+		Runtime.runtime.addShutdownHook(hook)
+
+		// Runs the work for both games at once (they must show the same moment in the recording).
+		def both = { Closure work ->
+			def futures = ['full', 'snapshot'].collect { name -> pool.submit({ work(name) } as Callable) }
+			futures.collect { future ->
+				try {
+					future.get()
+				} catch (ExecutionException e) {
+					throw e.cause
+				}
+			}
+		}
+		def send = { String name, String request, int timeout = 15000 ->
+			bridge(name, compareDirs[name], request, timeout)
+		}
+
+		def recordingStart = 0L
+		def timeline = []
+		def results = []
+		def warnings = new LinkedHashSet<String>()
+		try {
+			xvfbProcess = startProcess([xvfb, ":${display}", '-screen', '0', "${screenWidth}x${screenHeight}x24", '-nolisten', 'tcp'],
+					null, [:], new File(logs, 'xvfb.log'))
+			for (int i = 0; i < 50 && !new File("/tmp/.X11-unix/X${display}").exists(); i++) {
+				sleep(200)
+			}
+			if (!new File("/tmp/.X11-unix/X${display}").exists() || !xvfbProcess.alive) {
+				throw new GradleException("Xvfb did not start on :${display}; see ${new File(logs, 'xvfb.log')}")
+			}
+			logger.lifecycle("Xvfb on :${display} (${screenWidth}x${screenHeight})")
+
+			games.full = startProcess([realJava] + gameArgs + ['--width', "${compareWidth}", '--height', "${compareHeight}"],
+					gameWorkDir, env, new File(logs, 'full.log'))
+			games.snapshot = startProcess(portablemc + [
+					'start', snapshotVersion,
+					'--main-dir', new File(instancesDir, '.portablemc').path,
+					'--mc-dir', compareDirs.snapshot.path,
+					'--username', testUsername,
+					'--join-world', testWorldName,
+					'--resolution', "${compareWidth}x${compareHeight}",
+					"--jvm-arg=-javaagent:${agentJar.path}=${compareDirs.snapshot.path}".toString(),
+			], null, env, new File(logs, 'snapshot.log'))
+
+			// Both games are up once their bridges answer from inside the world.
+			def deadline = System.nanoTime() + 300_000_000_000L
+			games.each { name, process ->
+				while (true) {
+					if (!process.alive) {
+						throw new GradleException("The ${name} game exited (code ${process.exitValue()}) before it joined the world; see ${new File(logs, name + '.log')}")
+					}
+					if (new File(compareDirs[name], 'test-instance-bridge.port').isFile()) {
+						try {
+							send(name, 'where', 5000)
+							break
+						} catch (Exception ignored) {
+							// not in the world yet
+						}
+					}
+					if (System.nanoTime() > deadline) {
+						throw new GradleException("The ${name} game did not join the world within 5 minutes; see ${new File(logs, name + '.log')}")
+					}
+					sleep(1000)
+				}
+				logger.lifecycle("The ${name} game is in the world")
+			}
+
+			// Bare Xvfb has no window manager: place the windows ourselves, full on the left.
+			['full', 'snapshot'].eachWithIndex { name, index ->
+				def pid = findGamePid(compareDirs[name])
+				def ids = []
+				for (int i = 0; i < 50 && ids.isEmpty(); i++) {
+					ids = runProcess([xdotool, 'search', '--pid', "${pid}".toString()], env).output.readLines().findAll { it.isLong() }
+					if (ids.isEmpty()) {
+						sleep(200)
+					}
+				}
+				if (ids.isEmpty()) {
+					throw new GradleException("No X window found for the ${name} game (pid ${pid})")
+				}
+				ids.each { id ->
+					runProcess([xdotool, 'windowsize', id, "${compareWidth}", "${compareHeight}", 'windowmove', id, "${index * compareWidth}", '0'], env)
+				}
+			}
+			sleep(12000) // chunks and lighting around the spawn
+
+			// Recording: x11grab of the whole display, scenario names are burned in afterwards.
+			def rawRecording = new File(outDir, 'recording-raw.mkv')
+			ffmpegProcess = startProcess([ffmpeg, '-y', '-loglevel', 'error', '-f', 'x11grab', '-framerate', '15',
+			                              '-video_size', "${screenWidth}x${screenHeight}", '-i', ":${display}.0",
+			                              '-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'ultrafast',
+			                              '-crf', '18', '-pix_fmt', 'yuv420p', rawRecording.path],
+					null, env, new File(logs, 'ffmpeg.log'))
+			sleep(1500)
+			if (!ffmpegProcess.alive) {
+				throw new GradleException("ffmpeg could not record :${display}; see ${new File(logs, 'ffmpeg.log')}")
+			}
+			recordingStart = System.nanoTime()
+			def now = { (System.nanoTime() - recordingStart) / 1e9d }
+
+			// One game's setup lines, then both screenshots; shot() waits for each file.
+			def setState = { String name, Map sc, boolean on ->
+				if (!on) {
+					send(name, 'debug none')
+					send(name, 'overlay off')
+					return
+				}
+				def entries = [:]
+				['inOverlay', 'alwaysOn'].each { status ->
+					(sc[status] ?: []).each { id ->
+						(id.startsWith('@') ? spec.groups[id.substring(1)] : [id]).each { entries[it] = status }
+					}
+				}
+				send(name, 'debug none')
+				entries.each { id, status ->
+					def answer = send(name, "debug set ${id} ${status}")
+					if (answer == 'unregistered') {
+						warnings << "${labels[name]} has no debug entry ${id}".toString()
+					}
+				}
+				send(name, "overlay ${sc.overlay ? 'on' : 'off'}")
+			}
+
+			scenarios.each { raw ->
+				def sc = [:] + defaults + raw
+				def dir = new File(outDir, sc.name)
+				dir.mkdirs()
+				def segmentStart = now()
+				logger.lifecycle("Scenario ${sc.name}")
+				def pose = sc.pose.collect { it.toString() }
+				def poses = both { name ->
+					send(name, "run /gamemode ${sc.gamemode}")
+					send(name, "run /execute in ${sc.dimension} run tp @s ${pose.join(' ')}")
+					(sc.commands ?: []).each { command -> send(name, "run /${command}") }
+					setState(name, sc, false)
+					null
+				}
+				sleep((long) (sc.settle * 1000))
+				both { name -> send(name, "screenshot ${new File(dir, name + '-base.png').absolutePath}", 40000) }
+
+				def onApplied = now()
+				both { name -> setState(name, sc, true) }
+				sleep((long) (sc.settle * 1000))
+				both { name -> send(name, "screenshot ${new File(dir, name + '-on.png').absolutePath}", 40000) }
+				def wait = sc.hold - (now() - onApplied)
+				if (wait > 0) {
+					sleep((long) (wait * 1000))
+				}
+
+				// Same camera in both versions? ("<dimension> <x> <y> <z> <yRot> <xRot>")
+				def where = both { name -> send(name, 'where') }
+				def a = where[0].split(' ')
+				def b = where[1].split(' ')
+				def poseDiffers = a[0] != b[0] || (1..5).any { Math.abs(a[it] as double - (b[it] as double)) > 0.01 }
+				if (poseDiffers) {
+					warnings << "${sc.name}: the cameras differ (full ${where[0]}, snapshot ${where[1]})".toString()
+				}
+				both { name -> (sc.cleanup ?: []).each { command -> send(name, "run /${command}") } }
+				timeline << [name: sc.name, start: segmentStart, end: now()]
+				results << [scenario: sc, dir: dir, poseFull: where[0], poseSnapshot: where[1]]
+			}
+		} finally {
+			Runtime.runtime.removeShutdownHook(hook)
+			pool.shutdownNow()
+			if (ffmpegProcess != null && ffmpegProcess.alive) {
+				try {
+					ffmpegProcess.outputStream.write('q\n'.bytes)
+					ffmpegProcess.outputStream.flush()
+				} catch (IOException ignored) {
+					// ffmpeg already exited
+				}
+				if (!ffmpegProcess.waitFor(20, java.util.concurrent.TimeUnit.SECONDS)) {
+					stopProcess(ffmpegProcess)
+				}
+			}
+			games.values().each { stopProcess(it) }
+			stopProcess(xvfbProcess)
+			new File("/tmp/.X${display}-lock").delete()
+		}
+
+		// ---- image comparison ----------------------------------------------------------------------
+		def im = { List<String> args ->
+			def result = runProcess([magick] + args)
+			if (result.exit > 1 || result.output.toLowerCase().contains('error')) {
+				throw new GradleException("magick ${args.join(' ')} failed:\n${result.output}")
+			}
+			result.output.trim()
+		}
+		def number = { String text -> (text =~ /^[0-9.eE+-]+/)[0] as double }
+		def fraction = { String text -> ((text =~ /\(([0-9.eE+-]+)\)/)[0][1]) as double }
+
+		def rows = []
+		results.each { result ->
+			def sc = result.scenario
+			def dir = result.dir
+			def file = { String n -> new File(dir, n).path }
+			def isolated = new File(dir, 'isolated')
+			isolated.mkdirs()
+			def (width, height) = im(['identify', '-format', '%w %h', file('full-on.png')]).split(' ').collect { it as int }
+			def total = (long) width * height
+			// All four frames at the size of the first, in case the windows differ by a pixel.
+			['full-base', 'snapshot-base', 'snapshot-on'].each { n ->
+				def size = im(['identify', '-format', '%wx%h', file(n + '.png')])
+				if (size != "${width}x${height}") {
+					warnings << "${sc.name}: ${n}.png is ${size}, not ${width}x${height}; resized".toString()
+					im([file(n + '.png'), '-resize', "${width}x${height}!", file(n + '.png')])
+				}
+			}
+
+			// Pixels of a that differ from b by more than the fuzz, written to maskFile (white). ImageMagick 7's
+			// AE metric under -fuzz is not a whole pixel count, so count the mask instead.
+			def countDiff = { String a, String b, String fuzz, File maskFile ->
+				im(['compare', '-metric', 'AE', '-fuzz', fuzz, '-compose', 'Src', '-highlight-color', 'white',
+				    '-lowlight-color', 'black', a, b, maskFile.path])
+				Math.round(number(im([maskFile.path, '-colorspace', 'Gray', '-format', '%[fx:mean*w*h]', 'info:'])))
+			}
+
+			// Raw: the two scenario frames against each other (diff.png: the differences in red over the frame).
+			im(['compare', '-metric', 'AE', '-fuzz', compareFuzz, file('full-on.png'), file('snapshot-on.png'), file('diff.png')])
+			def rawDiff = countDiff(file('full-on.png'), file('snapshot-on.png'), compareFuzz, new File(isolated, 'raw-mask.png'))
+			// The versions already differ without a renderer (sky, textures, hands): the baselines against each other.
+			def baselineDiff = countDiff(file('full-base.png'), file('snapshot-base.png'), compareFuzz, new File(isolated, 'baseline-mask.png'))
+			def rmse = fraction(im(['compare', '-metric', 'RMSE', file('full-on.png'), file('snapshot-on.png'), 'null:']))
+
+			// Overlay-isolated: only what each version changed against its own baseline, compared between them.
+			def changed = [:]
+			['full', 'snapshot'].each { name ->
+				changed[name] = countDiff(file(name + '-on.png'), file(name + '-base.png'), maskFuzz, new File(isolated, name + '-mask.png'))
+				im([file(name + '-on.png'), '-alpha', 'off', new File(isolated, name + '-mask.png').path, '-compose', 'multiply', '-composite',
+				    new File(isolated, name + '.png').path])
+			}
+			def isolatedDiff = countDiff(new File(isolated, 'full.png').path, new File(isolated, 'snapshot.png').path, compareFuzz,
+					new File(isolated, 'diff.png'))
+			def union = Math.round(number(im([new File(isolated, 'full-mask.png').path, new File(isolated, 'snapshot-mask.png').path,
+			                                  '-compose', 'lighten', '-composite', '-colorspace', 'Gray',
+			                                  '-format', '%[fx:mean*w*h]', 'info:'])))
+
+			def label = { String text ->
+				['(', file(text == labels.full ? 'full-on.png' : 'snapshot-on.png'), '-background', '#1c1c1c', '-fill', 'white'] +
+						(fontFile != null ? ['-font', fontFile] : []) +
+						['-pointsize', '20', '-gravity', 'north', '-splice', '0x30', '-annotate', '+0+5', text, ')']
+			}
+			im(label(labels.full) + label(labels.snapshot) + ['+append', file('pair.png')])
+
+			rows << [scenario: sc.name, baselineDiffPercent: baselineDiff * 100 / total, rawDiffPercent: rawDiff * 100 / total, isolatedDiffPercent: isolatedDiff * 100 / total,
+			         rmse: rmse, changedPixelsFull: changed.full as long, changedPixelsSnapshot: changed.snapshot as long,
+			         changedPixelsUnion: union, width: width, height: height, poseFull: result.poseFull,
+			         poseSnapshot: result.poseSnapshot]
+		}
+
+		// ---- recording: burn the scenario names into the band under the windows --------------------
+		def recording = new File(outDir, 'recording.mp4')
+		def rawRecording = new File(outDir, 'recording-raw.mkv')
+		if (rawRecording.isFile()) {
+			def escape = { String text -> text.replace('\\', '\\\\').replace(':', '\\:').replace("'", '') }
+			def font = fontFile != null ? ":fontfile='${fontFile}'" : ''
+			def common = "${font}:fontcolor=white:fontsize=22"
+			def filters = ["drawtext=text='${escape(labels.full)}'${common}:x=12:y=${compareHeight}+8".toString(),
+			               "drawtext=text='${escape(labels.snapshot)}'${common}:x=${compareWidth}+12:y=${compareHeight}+8".toString()]
+			timeline.each { t ->
+				filters << "drawtext=text='${escape(t.name)}'${common}:fontcolor=yellow:x=(w-text_w)/2:y=${compareHeight}+38:enable='between(t,${t.start},${t.end})'".toString()
+			}
+			def encode = runProcess([ffmpeg, '-y', '-loglevel', 'error', '-i', rawRecording.path,
+			                         '-vf', fontFile != null ? filters.join(',') : 'null', '-c:v', 'libx264', '-preset', 'veryfast',
+			                         '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', recording.path])
+			if (encode.exit != 0) {
+				throw new GradleException("ffmpeg could not write ${recording}:\n${encode.output}")
+			}
+			rawRecording.delete()
+		} else {
+			warnings << 'No recording was made'.toString()
+		}
+
+		// ---- report ---------------------------------------------------------------------------------
+		def clock = { double seconds -> String.format('%d:%05.2f', (int) (seconds / 60), seconds % 60) }
+		def table = rows.collect { r ->
+			def t = timeline.find { it.name == r.scenario }
+			String.format('| %s | %.2f | %.2f | %.2f | %.4f | %d / %d | %s |', r.scenario, r.baselineDiffPercent, r.rawDiffPercent, r.isolatedDiffPercent, r.rmse,
+					r.changedPixelsFull, r.changedPixelsSnapshot, "${clock(t.start)} - ${clock(t.end)}")
+		}
+		new File(outDir, 'report.md').text = ([
+				'# compareWithSnapshot',
+				'',
+				"${labels.full} (left) against ${labels.snapshot} (right), ${compareWidth}x${compareHeight} each, " +
+						"${new Date().format('yyyy-MM-dd HH:mm')}. Colour tolerance ${compareFuzz}; a pixel counts as changed against " +
+						"its own baseline above ${maskFuzz}.",
+				'',
+				'  - **Baseline**: pixels that differ between the two baseline frames (`full-base.png` and `snapshot-base.png`), the floor of the other columns: the versions render the sky, grass, hands and skins differently.',
+				'  - **Raw**: pixels that differ between the two scenario frames (`full-on.png` and `snapshot-on.png`), as a share of the frame. `diff.png` shows them in red.',
+				'  - **Overlay-isolated**: only the pixels each version changed against its own baseline (`isolated/`), compared between the versions. Pixels one version changed and the other did not count as differing.',
+				'  - **RMSE**: root mean square error of the two scenario frames, 0 to 1.',
+				'  - **Changed px**: pixels each version changed against its baseline (full / 26.4).',
+				'  - Water and lava animate and the fps, memory and time lines differ on every frame, so identical renderers still show a few percent.',
+				'',
+				'| Scenario | Baseline diff % | Raw diff % | Overlay-isolated diff % | RMSE | Changed px (full / 26.4) | Recording |',
+				'|---|---:|---:|---:|---:|---|---|',
+		] + table + [''] + (warnings.isEmpty() ? [] : ['Warnings:', ''] + warnings.collect { "  - ${it}".toString() } + ['']) +
+				['Per scenario: `<scenario>/{full,snapshot}-{base,on}.png`, `diff.png`, `pair.png`, `isolated/`. Recording: `recording.mp4`.', '']).join('\n')
+		new File(outDir, 'report.json').text = new JsonBuilder([
+				fuzz: compareFuzz, maskFuzz: maskFuzz, width: compareWidth, height: compareHeight, warnings: warnings as List,
+				scenarios: rows.collect { r ->
+					def t = timeline.find { it.name == r.scenario }
+					r + [recordingStart: t.start, recordingEnd: t.end]
+				},
+		]).toPrettyString()
+		logger.lifecycle(new File(outDir, 'report.md').text)
+		logger.lifecycle("Report: ${new File(outDir, 'report.md')}")
+	}
+}

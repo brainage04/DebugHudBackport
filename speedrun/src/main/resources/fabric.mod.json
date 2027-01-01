@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${mod_version}",
+	"name": "${mod_name}",
+	"description": "Shows exactly what Minecraft 1.16.1's debug screen (F3) shows, in the grouped layout of Minecraft 26.4 Snapshot 2. No Fabric API, no configuration, no extra information.",
+	"authors": [
+		"brainage04"
+	],
+	"contact": {
+		"homepage": "https://github.com/brainage04/DebugHudBackport",
+		"sources": "https://github.com/brainage04/DebugHudBackport",
+		"issues": "https://github.com/brainage04/DebugHudBackport/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/debughudbackport/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.brainage04.debughudbackport.speedrun.DebugHudBackportSpeedrunClient"
+		]
+	},
+	"mixins": [
+		"debughudbackport-common.mixins.json",
+		"debughudbackport-speedrun.mixins.json"
+	],
+	"accessWidener": "debughudbackport.accesswidener",
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "${minecraft_version}",
+		"java": ">=${java_version}"
+	},
+	"breaks": {
+		"debughudbackport": "*"
+	}
+}

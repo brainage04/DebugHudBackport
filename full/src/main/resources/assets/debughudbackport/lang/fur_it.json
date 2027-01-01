@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Simpri",
+  "debug.entry.overlay": "Cruscot",
+  "debug.options.category.renderer": "Visualizadôr di debug",
+  "debug.options.category.text": "Informazions te videade di debug",
+  "debug.options.help": "F3 + F6 = Modifiche lis opzions di debug",
+  "debug.options.notAllowed.tooltip": "No visibil cuant che lis informazions di debug e son diminuidis",
+  "debug.options.profile.default": "Profîl predefinît",
+  "debug.options.profile.performance": "Profîl prestazions",
+  "debug.options.search": "Cîr...",
+  "debug.options.title": "Opzions di debug",
+  "debug.options.warning": "Chestis opzions a son disponibii a fin di test. A podaresin intardâ il to computer, colassâ il zûc o robâti la mirinde.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
+}

@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Винаги",
+  "debug.entry.overlay": "В наслагване",
+  "debug.options.category.renderer": "Отстраняването на грешки в рендърите",
+  "debug.options.category.text": "Текст на екрана за отстраняване на грешки",
+  "debug.options.help": "F3 + F5 = Редактиране на опциите за отстраняване на грешки",
+  "debug.options.notAllowed.tooltip": "Не се вижда, когато информацията за отстраняване на грешки е намалена",
+  "debug.options.profile.default": "Профил по подразбиране",
+  "debug.options.profile.performance": "Профил на изпълнение",
+  "debug.options.search": "Tърсене на опции",
+  "debug.options.title": "Опции за отстраняване на грешки",
+  "debug.options.warning": "Тези опции са само за тестови цели. Те могат да забавят компютъра ви, да сринат играта или да изядат домашния ви любимец камък.",
+  "options.debugGuiScale.tooltip": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+  "options.debugGuiScale.unchanged": "Unchanged",
+  "options.generic_value": "%s: %s"
+}

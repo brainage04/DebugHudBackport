@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Palagi",
+  "debug.entry.overlay": "Nasa Overlay",
+  "debug.options.category.renderer": "Mga Debug Renderer",
+  "debug.options.category.text": "Teksto ng Screen ng Pagdebug",
+  "debug.options.help": "F3 + F6 = I-edit ang mga opsiyon ng pag-debug",
+  "debug.options.notAllowed.tooltip": "Hindi kita kapag pinaikli ang impormasyong pang-debug",
+  "debug.options.profile.default": "Panimulang profile",
+  "debug.options.profile.performance": "Performance profile",
+  "debug.options.search": "Maghanap...",
+  "debug.options.title": "Mga Opsiyon sa Pag-debug",
+  "debug.options.warning": "Para sa pagsusuri lamang ang mga pagpipiliang ito. Mapapabagal ito ng takbo ng kompiyuter mo, mai-crash ang laro, o puputi ang iyong alagang uwak.",
+  "options.debugGuiScale.tooltip": "Ino-override nito ang iba-ibang laki ng GUI para sa debug overlay kumpara sa iba pang bahagi ng laro.",
+  "options.debugGuiScale.unchanged": "Di-binago",
+  "options.generic_value": "%s: %s"
+}

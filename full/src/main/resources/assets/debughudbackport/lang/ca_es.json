@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Sempre",
+  "debug.entry.overlay": "En superposició",
+  "debug.options.category.renderer": "Renderitzadors de debug",
+  "debug.options.category.text": "Pantalla de text de debug",
+  "debug.options.help": "F3 + F5 = Modificar opcions de debug",
+  "debug.options.notAllowed.tooltip": "No visible amb les opcions de debug reduïdes",
+  "debug.options.profile.default": "Perfil de debug",
+  "debug.options.profile.performance": "Perfil de rendiment",
+  "debug.options.search": "Buscar...",
+  "debug.options.title": "Opcions de debug",
+  "debug.options.warning": "Aquestes opcions són només per a proves. Poden alentir l’ordinador, tancar el joc o fer que el caganer faci de les seves.",
+  "options.debugGuiScale.tooltip": "Sobreescriu la sobreposició de depuració amb una mida d'interfície diferent de la resta del joc",
+  "options.debugGuiScale.unchanged": "Sense canvis",
+  "options.generic_value": "%s: %s"
+}

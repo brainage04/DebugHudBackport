@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Beti",
+  "debug.entry.overlay": "Gainjartzean",
+  "debug.options.category.renderer": "Arazketa-errendatzaileak",
+  "debug.options.category.text": "Arazketa-pantaila testua",
+  "debug.options.help": "F3 + F6 = Arazketa-ezarpenak editatu",
+  "debug.options.notAllowed.tooltip": "Ez da ikusgai arazketa-informazioa murriztuta dagoenean",
+  "debug.options.profile.default": "Profil lehenetsia",
+  "debug.options.profile.performance": "Errendimendu profila",
+  "debug.options.search": "Bilatu...",
+  "debug.options.title": "Arazketa-ezarpenak",
+  "debug.options.warning": "Aukera hauek proba-helburuetarako bakarrik dira. Baliteke zure ordenagailua moteltzea, jokoa kraskatzea edo... txerriak hegan egiten hastea.",
+  "options.debugGuiScale.tooltip": "Arazketa-gainjarapena jokoaren gainerako zatiaz bestelako interfaze-eskala (GUI eskala) batekin baliogabetzen du.",
+  "options.debugGuiScale.unchanged": "Aldatu gabe",
+  "options.generic_value": "%s: %s"
+}

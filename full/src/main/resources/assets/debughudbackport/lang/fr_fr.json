@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Toujours",
+  "debug.entry.overlay": "Overlay",
+  "debug.options.category.renderer": "Moteurs de rendu de débogage",
+  "debug.options.category.text": "Texte de l'écran de débogage",
+  "debug.options.help": "F3 + F6 = Modifier les paramètres de débogage",
+  "debug.options.notAllowed.tooltip": "Non visible lorsque l'information de débogage est réduite.",
+  "debug.options.profile.default": "Profil par défaut",
+  "debug.options.profile.performance": "Profil de performance",
+  "debug.options.search": "Rechercher...",
+  "debug.options.title": "Paramètres de débogage",
+  "debug.options.warning": "Ces paramètres ne sont proposés qu'à des fins de test. Ils sont susceptibles de ralentir votre ordinateur, faire planter le jeu ou voler votre goûter.",
+  "options.debugGuiScale.tooltip": "Modifie uniquement la taille de l'interface de l'overlay de débogage.",
+  "options.debugGuiScale.unchanged": "Inchangée",
+  "options.generic_value": "%s : %s"
+}

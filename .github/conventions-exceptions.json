@@ -1,0 +1,4 @@
+{
+  ".github/workflows/build.yml": "builds bespoke Minecraft 1.16.1 Java 8 full and speedrun variants",
+  ".github/workflows/release.yml": "publishes bespoke Minecraft 1.16.1 Java 8 full and speedrun variants"
+}

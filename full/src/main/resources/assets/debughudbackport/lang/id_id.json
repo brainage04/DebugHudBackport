@@ -1,0 +1,16 @@
+{
+  "debug.entry.always": "Selalu",
+  "debug.entry.overlay": "Paparan",
+  "debug.options.category.renderer": "Pembuat Render Awakutu",
+  "debug.options.category.text": "Teks Layar Awakutu",
+  "debug.options.help": "F3 + F6 = Ubah opsi awakutu",
+  "debug.options.notAllowed.tooltip": "Tidak tampak ketika info awakutu dikurangi.",
+  "debug.options.profile.default": "Profil bawaan",
+  "debug.options.profile.performance": "Profil Kinerja",
+  "debug.options.search": "Cari...",
+  "debug.options.title": "Opsi Awakutu",
+  "debug.options.warning": "Opsi ini hanya untuk tujuan pengujian dan dapat memperlambat komputer Anda atau memogokkan permainan, dan tidak dapat merakit PC baru untuk Anda.",
+  "options.debugGuiScale.tooltip": "Paparan awakutu menggunakan skala GUI yang berbeda dari yang lain.",
+  "options.debugGuiScale.unchanged": "Tidak Berubah",
+  "options.generic_value": "%s: %s"
+}
