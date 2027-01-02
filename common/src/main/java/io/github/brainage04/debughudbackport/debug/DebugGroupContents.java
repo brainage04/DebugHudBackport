@@ -62,6 +62,9 @@ public final class DebugGroupContents {
 
     public int height(final Font font) {
         int fullHeight = (this.lines.size() + this.factNames.size()) * LINE_HEIGHT;
+        if (!this.factNames.isEmpty() && !this.lines.isEmpty()) {
+            fullHeight += FACTS_LINES_GAP;
+        }
         if (font.width(this.group.title()) > 0) {
             fullHeight += LINE_HEIGHT;
         }

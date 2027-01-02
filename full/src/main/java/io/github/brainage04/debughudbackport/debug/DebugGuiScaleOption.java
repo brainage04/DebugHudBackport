@@ -19,8 +19,12 @@ public final class DebugGuiScaleOption {
     }
 
     public static void load(final String serialized) {
+        if (serialized == null) {
+            value = DebugOverlayScale.AUTO;
+            return;
+        }
         try {
-            value = Math.max(DebugOverlayScale.UNCHANGED, Integer.parseInt(serialized));
+            value = Math.max(DebugOverlayScale.UNCHANGED, Integer.parseInt(serialized.trim()));
         } catch (NumberFormatException ignored) {
             value = DebugOverlayScale.AUTO;
         }

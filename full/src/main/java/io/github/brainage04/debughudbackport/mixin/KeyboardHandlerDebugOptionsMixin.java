@@ -38,7 +38,11 @@ public abstract class KeyboardHandlerDebugOptionsMixin {
             return;
         }
         if (key == GLFW.GLFW_KEY_F3) {
-            DebugModifier.set(action != GLFW.GLFW_RELEASE);
+            if (action == GLFW.GLFW_PRESS) {
+                DebugModifier.set(true);
+            } else if (action == GLFW.GLFW_RELEASE) {
+                DebugModifier.set(false);
+            }
             return;
         }
         if (key != GLFW.GLFW_KEY_F6
