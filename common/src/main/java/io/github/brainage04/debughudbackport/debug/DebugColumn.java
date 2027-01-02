@@ -26,6 +26,9 @@ public final class DebugColumn {
     public void clear() {
         this.previousGroups = new ArrayList<>();
         this.currentGroups = new ArrayList<>();
+        this.heightSoFar = MARGIN_TOP;
+        this.widest = 0;
+        this.boxes = null;
     }
 
     public void newFrame() {
@@ -65,13 +68,16 @@ public final class DebugColumn {
 
     public static DebugColumn measuring(final DebugColumn source) {
         final DebugColumn column = new DebugColumn(source.side);
-        column.previousGroups = source.previousGroups;
+        column.previousGroups = source.currentGroups;
         column.heightSoFar = MARGIN_TOP;
         column.boxes = new ArrayList<>();
         return column;
     }
 
     public boolean overlaps(final int x0, final int y0, final int x1, final int y1) {
+        if (this.boxes == null) {
+            return false;
+        }
         for (int[] box : this.boxes) {
             if (box[0] < x1 && x0 < box[2] && box[1] < y1 && y0 < box[BOX_MAX_Y_INDEX]) {
                 return true;

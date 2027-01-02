@@ -47,7 +47,7 @@ public final class DebugScreenEntryList implements IDebugEntrySelection {
             final JsonObject json = GSON.fromJson(reader, JsonObject.class);
             if (json != null && json.has("profile")) {
                 final EnumDebugScreenProfile savedProfile =
-                        EnumDebugScreenProfile.bySerializedName(json.get("profile").getAsString());
+                        EnumDebugScreenProfile.bySerializedName(readName(json.get("profile")));
                 if (savedProfile == null) {
                     throw new JsonParseException("Unknown debug profile " + json.get("profile"));
                 }
@@ -58,8 +58,7 @@ public final class DebugScreenEntryList implements IDebugEntrySelection {
                 for (Map.Entry<String, JsonElement> entry :
                         json.getAsJsonObject("custom").entrySet()) {
                     final EnumDebugScreenEntryStatus status =
-                            EnumDebugScreenEntryStatus.bySerializedName(
-                                    entry.getValue().getAsString());
+                            EnumDebugScreenEntryStatus.bySerializedName(readName(entry.getValue()));
                     if (status == null) {
                         throw new JsonParseException(
                                 "Unknown status " + entry.getValue() + " for " + entry.getKey());
@@ -78,6 +77,14 @@ public final class DebugScreenEntryList implements IDebugEntrySelection {
         }
     }
 
+    private static String readName(final JsonElement value) {
+        // Gson also coerces a single-element array into a string.
+        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) {
+            throw new JsonParseException("Expected a debug profile or status name");
+        }
+        return value.getAsString();
+    }
+
     public void save() {
         final JsonObject json = new JsonObject();
         if (this.profile != null) {
@@ -91,7 +98,10 @@ public final class DebugScreenEntryList implements IDebugEntrySelection {
             json.add("custom", custom);
         }
         try {
-            Files.createDirectories(this.file.getParent());
+            final Path parent = this.file.getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
             try (Writer writer = Files.newBufferedWriter(this.file, StandardCharsets.UTF_8)) {
                 GSON.toJson(json, writer);
             }
@@ -128,19 +138,22 @@ public final class DebugScreenEntryList implements IDebugEntrySelection {
     }
 
     public boolean toggleStatus(final ResourceLocation id) {
-        final EnumDebugScreenEntryStatus status = this.allStatuses.get(id);
-        final boolean overlay = this.isOverlayVisible();
+        final EnumDebugScreenEntryStatus next =
+                toggledStatus(this.getStatus(id), this.isOverlayVisible());
+        this.setStatus(id, next);
+        return next != EnumDebugScreenEntryStatus.NEVER;
+    }
+
+    static EnumDebugScreenEntryStatus toggledStatus(
+            final EnumDebugScreenEntryStatus status, final boolean overlayVisible) {
         if (status == EnumDebugScreenEntryStatus.ALWAYS_ON
-                || status == EnumDebugScreenEntryStatus.IN_OVERLAY && overlay) {
-            this.setStatus(id, EnumDebugScreenEntryStatus.NEVER);
-            return false;
+                || status == EnumDebugScreenEntryStatus.IN_OVERLAY && overlayVisible) {
+            return EnumDebugScreenEntryStatus.NEVER;
         }
-        if (status == EnumDebugScreenEntryStatus.NEVER && overlay) {
-            this.setStatus(id, EnumDebugScreenEntryStatus.IN_OVERLAY);
-        } else {
-            this.setStatus(id, EnumDebugScreenEntryStatus.ALWAYS_ON);
+        if (status == EnumDebugScreenEntryStatus.NEVER && overlayVisible) {
+            return EnumDebugScreenEntryStatus.IN_OVERLAY;
         }
-        return true;
+        return EnumDebugScreenEntryStatus.ALWAYS_ON;
     }
 
     public boolean isOverlayVisible() {

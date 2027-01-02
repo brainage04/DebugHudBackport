@@ -60,10 +60,8 @@ public abstract class KeyboardHandlerMixin {
                                     .toggleStatus(DebugScreenEntries.ENTITY_HITBOXES);
                     this.debugFeedbackTranslated(
                             shown ? "debug.show_hitboxes.on" : "debug.show_hitboxes.off");
-                    cir.setReturnValue(true);
-                } else {
-                    cir.setReturnValue(false);
                 }
+                cir.setReturnValue(true);
                 break;
             case GLFW.GLFW_KEY_G:
                 if (this.minecraft.player != null && !this.minecraft.player.isReducedDebugInfo()) {
@@ -72,10 +70,8 @@ public abstract class KeyboardHandlerMixin {
                                     .toggleStatus(DebugScreenEntries.CHUNK_BORDERS);
                     this.debugFeedbackTranslated(
                             shown ? "debug.chunk_boundaries.on" : "debug.chunk_boundaries.off");
-                    cir.setReturnValue(true);
-                } else {
-                    cir.setReturnValue(false);
                 }
+                cir.setReturnValue(true);
                 break;
             default:
                 break;

@@ -39,6 +39,9 @@ public final class DebugScreenRenderer {
     private boolean vanillaLayout;
     private int vanillaLayoutWidth = -1;
     private int vanillaLayoutHeight = -1;
+    private int vanillaLayoutWindowWidth = -1;
+    private int vanillaLayoutWindowHeight = -1;
+    private double vanillaLayoutGuiScale = -1.0;
 
     public DebugScreenRenderer(
             final Minecraft minecraft,
@@ -124,6 +127,7 @@ public final class DebugScreenRenderer {
             final Entity camera = this.minecraft.getCameraEntity();
             if (!this.minecraft.showOnlyReducedInfo()
                     && camera != null
+                    && this.minecraft.level != null
                     && this.minecraft.level.hasChunkAt(camera.blockPosition())) {
                 client = vanillaCache.debughudbackport$clientChunk();
                 if (client != null && !client.isEmpty()) {
@@ -156,13 +160,13 @@ public final class DebugScreenRenderer {
         }
 
         groups.values().removeIf(DebugGroupContents::isEmpty);
-        this.leftColumn.newFrame();
-        this.rightColumn.newFrame();
         if (this.chunkCaching == EnumInfoParity.VANILLA
                 && this.useVanillaLayout(leftPriority, rightPriority, groups)) {
             this.minecraft.getProfiler().pop();
             return false;
         }
+        this.leftColumn.newFrame();
+        this.rightColumn.newFrame();
         DebugOverlayScale.push();
         this.layout(
                 this.leftColumn,
@@ -186,10 +190,20 @@ public final class DebugScreenRenderer {
         final Window window = this.minecraft.getWindow();
         final int width = window.getGuiScaledWidth();
         final int height = window.getGuiScaledHeight();
-        if (width != this.vanillaLayoutWidth || height != this.vanillaLayoutHeight) {
+        final int windowWidth = window.getWidth();
+        final int windowHeight = window.getHeight();
+        final double guiScale = window.getGuiScale();
+        if (width != this.vanillaLayoutWidth
+                || height != this.vanillaLayoutHeight
+                || windowWidth != this.vanillaLayoutWindowWidth
+                || windowHeight != this.vanillaLayoutWindowHeight
+                || Double.compare(guiScale, this.vanillaLayoutGuiScale) != 0) {
             this.vanillaLayout = false;
             this.vanillaLayoutWidth = width;
             this.vanillaLayoutHeight = height;
+            this.vanillaLayoutWindowWidth = windowWidth;
+            this.vanillaLayoutWindowHeight = windowHeight;
+            this.vanillaLayoutGuiScale = guiScale;
         }
         if (!this.vanillaLayout) {
             final DebugColumn left = DebugColumn.measuring(this.leftColumn);
@@ -201,7 +215,7 @@ public final class DebugScreenRenderer {
                     !placedAll
                             || left.getBottom() > height
                             || right.getBottom() > height
-                            || left.getWidest() + right.getWidest() + COLUMN_GAP > width
+                            || columnsCollide(left.getWidest(), right.getWidest(), width)
                             || this.coversVanillaCharts(left, width, height)
                             || this.coversVanillaCharts(right, width, height);
         }
@@ -243,6 +257,17 @@ public final class DebugScreenRenderer {
             }
         }
         return false;
+    }
+
+    static boolean columnsCollide(
+            final int leftWidest, final int rightWidest, final int screenWidth) {
+        final int leftOuterRight = DebugGroupContents.MARGIN + leftWidest + 1;
+        final int rightOuterLeft = screenWidth - DebugGroupContents.MARGIN - rightWidest - 1;
+        if (leftWidest > 0 && rightWidest > 0 && leftOuterRight + COLUMN_GAP > rightOuterLeft) {
+            return true;
+        }
+        return (leftWidest > 0 && leftOuterRight > screenWidth)
+                || (rightWidest > 0 && rightOuterLeft < 0);
     }
 
     private static int tallestBar(
@@ -399,7 +424,8 @@ public final class DebugScreenRenderer {
                             .thenApply(
                                     result ->
                                             result.map(
-                                                    chunk -> (LevelChunk) chunk, failure -> null));
+                                                    chunk -> (LevelChunk) chunk, failure -> null))
+                            .exceptionally(ignored -> null);
         }
         final LevelChunk chunk = this.serverChunk.getNow(null);
         if (chunk == null && this.serverChunk.isDone()) {

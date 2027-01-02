@@ -62,6 +62,8 @@ configure([project(':full'), project(':speedrun')]) {
 		mappings loom.officialMojangMappings()
 		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 		compileOnly "org.jetbrains:annotations:24.1.0"
+		testImplementation "org.junit.jupiter:junit-jupiter:5.10.3"
+		testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.3"
 	}
 
 	def accessWidenerName = 'debughudbackport.accesswidener'
@@ -88,6 +90,10 @@ configure([project(':full'), project(':speedrun')]) {
 			languageVersion = JavaLanguageVersion.of(Integer.parseInt(project.java_version))
 		}
 		withSourcesJar()
+	}
+
+	tasks.named("test") {
+		useJUnitPlatform()
 	}
 
 	tasks.withType(JavaCompile).configureEach {

@@ -11,14 +11,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin {
-    @Inject(method = "keyPressed", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void debughudbackport$passDebugKeysOn(
             final int key,
             final int scancode,
             final int mods,
             final CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValueZ()
-                && DebugModifier.isDown()
+        if (DebugModifier.isDown()
                 && ScreenDebugKeys.isCombinationKey(key)
                 && !Minecraft.getInstance().options.keyInventory.matches(key, scancode)) {
             cir.setReturnValue(false);

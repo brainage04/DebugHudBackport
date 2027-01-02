@@ -22,6 +22,9 @@ public final class DebugEntrySoundCache implements IDebugScreenEntry {
         long size = 0;
         for (CompletableFuture<SoundBuffer> future :
                 Minecraft.getInstance().getSoundManager().soundEngine.soundBuffers.cache.values()) {
+            if (future.isCompletedExceptionally() || future.isCancelled()) {
+                continue;
+            }
             final SoundBuffer buffer = future.getNow(null);
             if (buffer != null && ((ISoundBufferInfo) buffer).debughudbackport$isValid()) {
                 count++;
