@@ -1,8 +1,8 @@
 // ./gradlew compareWithSnapshot: compares the full edition (Fabric 1.16.1) with vanilla 26.4-snapshot-2
 // by screenshots. Applied by gradle/test-instances.gradle, whose helpers it reuses.
 //
-// It starts a private Xvfb display, launches both games on it side by side (full on the left, 26.4 on
-// the right, same window size, deterministic options), and runs the scenarios of
+// It uses a dedicated X display backed by the graphics card, launches both games on it side by side
+// (full on the left, 26.4 on the right, same window size, deterministic options), and runs the scenarios of
 // gradle/compare-scenarios.json through the games' command bridges. Every scenario is captured in both
 // games twice, as a baseline (debug none, overlay off) and in its own state, and the images are compared
 // with ImageMagick. The whole run is recorded with ffmpeg. Output (build/compare):
@@ -19,10 +19,11 @@
 //   -PcompareFuzz= / -PcompareMaskFuzz=  colour tolerance of the diffs (default 4%) and of the
 //                                         "this pixel changed against the baseline" test (default 6%)
 //
-// Needs Xvfb and xdotool on PATH (or Nix), ffmpeg with x11grab, ImageMagick and portablemc (taken from
-// PATH, otherwise from Nix). The 1.16.1 game's launch command is recorded by captureCompareLaunch (the
-// full edition's production run, with a launcher that only writes down its arguments) and then run here,
-// so Loom's prepare code is reused and the game still gets its own display.
+// Needs a graphics-card X display (-PcompareDisplay=:1, GTR_RECORDING_DISPLAY=:1 or /etc/gametest-recording-display),
+// glxinfo, xdpyinfo and xdotool on PATH (or Nix), ffmpeg with x11grab, ImageMagick and portablemc (taken from
+// PATH, otherwise from Nix). There is no Xvfb or software-rendering fallback. The 1.16.1 game's launch command is
+// recorded by captureCompareLaunch (the full edition's production run, with a launcher that only writes down its
+// arguments) and then run here, so Loom's prepare code is reused and the game still uses the card's display.
 import groovy.json.JsonBuilder
 import groovy.json.JsonSlurper
 import java.util.concurrent.Callable
@@ -120,6 +121,10 @@ def startProcess = { List<String> command, File dir, Map<String, String> env, Fi
 		builder.directory(dir)
 	}
 	builder.environment().remove('WAYLAND_DISPLAY')
+	for (String variable : ['LIBGL_ALWAYS_SOFTWARE', 'GALLIUM_DRIVER', 'MESA_LOADER_DRIVER_OVERRIDE',
+			'LIBGL_DRIVERS_PATH', 'LP_NUM_THREADS', '__GLX_VENDOR_LIBRARY_NAME']) {
+		builder.environment().remove(variable)
+	}
 	builder.environment().putAll(env)
 	log.parentFile.mkdirs()
 	builder.redirectOutput(log)
@@ -178,7 +183,8 @@ tasks.register('compareWithSnapshot') {
 		def ffmpeg = (onPath('ffmpeg') && runProcess(['ffmpeg', '-hide_banner', '-formats']).output.contains('x11grab'))
 				? 'ffmpeg' : nixTool('ffmpeg', 'ffmpeg-full')
 		def magick = toolOrNix('magick', 'imagemagick')
-		def xvfb = toolOrNix('Xvfb', 'xvfb')
+		def xdpyinfo = toolOrNix('xdpyinfo', 'xorg.xdpyinfo')
+		def glxinfo = toolOrNix('glxinfo', 'mesa-demos')
 		def xdotool = toolOrNix('xdotool', 'xdotool')
 		def portablemc = onPath('portablemc') || providers.gradleProperty('portablemc').isPresent()
 				? ti.portablemcCommand : [nixTool('portablemc', 'portablemc')]
@@ -209,23 +215,95 @@ tasks.register('compareWithSnapshot') {
 					new File(dir, 'command_history.txt'), new File(dir, 'test-instance-bridge.port'))
 		}
 
-		def display = (120..199).find { !new File("/tmp/.X${it}-lock").exists() && !new File("/tmp/.X11-unix/X${it}").exists() }
-		if (display == null) {
-			throw new GradleException('No free X display between :120 and :199')
+		def requestedDisplay = providers.gradleProperty('compareDisplay')
+				.orElse(providers.environmentVariable('GTR_RECORDING_DISPLAY')).orNull
+		def expectedRenderer = ''
+		if (requestedDisplay == null || requestedDisplay.trim().isEmpty()) {
+			def displayFile = new File(providers.environmentVariable('GAMETEST_RECORDING_DISPLAY_FILE')
+					.orElse('/etc/gametest-recording-display').get())
+			if (displayFile.isFile()) {
+				def line = displayFile.readLines().collect { it.trim() }.find { !it.isEmpty() && !it.startsWith('#') }
+				if (line != null) {
+					def tokens = line.split(/\s+/, 2)
+					requestedDisplay = tokens[0]
+					expectedRenderer = tokens.length > 1 ? tokens[1].trim() : ''
+				}
+			}
 		}
+		if (requestedDisplay == null || requestedDisplay.trim().isEmpty()) {
+			throw new GradleException('compareWithSnapshot needs a graphics card display, and none is configured. '
+					+ 'Set -PcompareDisplay=:1 or GTR_RECORDING_DISPLAY=:1 (server2\'s NVIDIA headless display), or write '
+					+ '\'<display> [expected renderer]\' to /etc/gametest-recording-display. There is no Xvfb or '
+					+ 'software-rendering fallback.')
+		}
+		def displayName = requestedDisplay.trim()
+		if (displayName.endsWith('.0')) {
+			displayName = displayName.substring(0, displayName.length() - 2)
+		}
+		if (!displayName.startsWith(':')) {
+			displayName = ':' + displayName
+		}
+		if (!(displayName ==~ /:[0-9]+/)) {
+			throw new GradleException("The recording display '${requestedDisplay}' is not a local X display like :1")
+		}
+		if (displayName == ':0') {
+			throw new GradleException('Refusing display :0: it is the live desktop. Use a dedicated graphics-card display such as :1.')
+		}
+		def displayNumber = displayName.substring(1)
 		def screenWidth = compareWidth * 2
 		def screenHeight = compareHeight + captionHeight
-		def env = [DISPLAY: ":${display}".toString(), SDL_VIDEODRIVER: 'x11', XDG_SESSION_TYPE: 'x11',
-		           LIBGL_ALWAYS_SOFTWARE: '1']
+		def displayInfo = runProcess([xdpyinfo, '-display', displayName], [DISPLAY: displayName])
+		if (displayInfo.exit != 0) {
+			throw new GradleException("The recording display ${displayName} does not answer:\n${displayInfo.output}")
+		}
+		def dimensions = (displayInfo.output =~ /dimensions:\s+([0-9]+)x([0-9]+)\s+pixels/)
+		if (!dimensions.find()) {
+			throw new GradleException("Cannot read the size of the recording display ${displayName}:\n${displayInfo.output}")
+		}
+		if ((dimensions.group(1) as int) < screenWidth || (dimensions.group(2) as int) < screenHeight) {
+			throw new GradleException("The recording display ${displayName} is ${dimensions.group(1)}x${dimensions.group(2)}, "
+					+ "smaller than the ${screenWidth}x${screenHeight} this comparison records. Use a larger graphics-card display.")
+		}
+		def rendererInfo = runProcess([glxinfo, '-B'], [DISPLAY: displayName])
+		if (rendererInfo.exit != 0) {
+			throw new GradleException("glxinfo failed on the recording display ${displayName}:\n${rendererInfo.output}")
+		}
+		def rendererMatch = (rendererInfo.output =~ /(?m)^\s*OpenGL renderer string:\s*(.+?)\s*$/)
+		if (!rendererMatch.find()) {
+			throw new GradleException("The recording display ${displayName} named no OpenGL renderer; a graphics-card driver is required.")
+		}
+		def renderer = rendererMatch.group(1).trim()
+		def softwareTerms = ['llvmpipe', 'lavapipe', 'mesa offscreen', 'softpipe', 'swrast', 'swiftshader',
+				'software rasterizer', 'microsoft basic render']
+		if (softwareTerms.any { renderer.toLowerCase().contains(it) }) {
+			throw new GradleException("The recording display ${displayName} draws with ${renderer}, a software rasterizer; "
+					+ "use a graphics-card display. There is no software-rendering fallback.")
+		}
+		if (!expectedRenderer.isEmpty() && !renderer.toLowerCase().contains(expectedRenderer.toLowerCase())) {
+			throw new GradleException("The recording display ${displayName} draws with ${renderer} instead of ${expectedRenderer}")
+		}
+		logger.lifecycle("Recording display ${displayName} (${renderer}), using ${screenWidth}x${screenHeight}")
+		def displayLockFile = new File("/tmp/.gtr-recording-display-${displayNumber}.lock")
+		def displayLockChannel = java.nio.channels.FileChannel.open(displayLockFile.toPath(),
+				java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.WRITE)
+		def displayLock = displayLockChannel.tryLock()
+		if (displayLock == null) {
+			displayLockChannel.close()
+			throw new GradleException("The recording display ${displayName} is already recording (its lock ${displayLockFile} is held).")
+		}
+		def releaseDisplayLock = {
+			try { displayLock.release() } catch (Exception ignored) { }
+			try { displayLockChannel.close() } catch (Exception ignored) { }
+		}
+		def env = [DISPLAY: displayName, SDL_VIDEODRIVER: 'x11', XDG_SESSION_TYPE: 'x11']
 
-		Process xvfbProcess = null
 		Process ffmpegProcess = null
 		def games = [:]
 		def pool = Executors.newFixedThreadPool(2)
 		def hook = new Thread({
 			stopProcess(ffmpegProcess)
 			games.values().each { stopProcess(it) }
-			stopProcess(xvfbProcess)
+			releaseDisplayLock()
 		})
 		Runtime.runtime.addShutdownHook(hook)
 
@@ -249,16 +327,6 @@ tasks.register('compareWithSnapshot') {
 		def results = []
 		def warnings = new LinkedHashSet<String>()
 		try {
-			xvfbProcess = startProcess([xvfb, ":${display}", '-screen', '0', "${screenWidth}x${screenHeight}x24", '-nolisten', 'tcp'],
-					null, [:], new File(logs, 'xvfb.log'))
-			for (int i = 0; i < 50 && !new File("/tmp/.X11-unix/X${display}").exists(); i++) {
-				sleep(200)
-			}
-			if (!new File("/tmp/.X11-unix/X${display}").exists() || !xvfbProcess.alive) {
-				throw new GradleException("Xvfb did not start on :${display}; see ${new File(logs, 'xvfb.log')}")
-			}
-			logger.lifecycle("Xvfb on :${display} (${screenWidth}x${screenHeight})")
-
 			games.full = startProcess([realJava] + gameArgs + ['--width', "${compareWidth}", '--height', "${compareHeight}"],
 					gameWorkDir, env, new File(logs, 'full.log'))
 			games.snapshot = startProcess(portablemc + [
@@ -294,7 +362,7 @@ tasks.register('compareWithSnapshot') {
 				logger.lifecycle("The ${name} game is in the world")
 			}
 
-			// Bare Xvfb has no window manager: place the windows ourselves, full on the left.
+			// The dedicated display has no window manager: place the windows ourselves, full on the left.
 			['full', 'snapshot'].eachWithIndex { name, index ->
 				def pid = findGamePid(compareDirs[name])
 				def ids = []
@@ -315,14 +383,14 @@ tasks.register('compareWithSnapshot') {
 
 			// Recording: x11grab of the whole display, scenario names are burned in afterwards.
 			def rawRecording = new File(outDir, 'recording-raw.mkv')
-			ffmpegProcess = startProcess([ffmpeg, '-y', '-loglevel', 'error', '-f', 'x11grab', '-framerate', '15',
-			                              '-video_size', "${screenWidth}x${screenHeight}", '-i', ":${display}.0",
+				ffmpegProcess = startProcess([ffmpeg, '-y', '-loglevel', 'error', '-f', 'x11grab', '-framerate', '15',
+				                              '-video_size', "${screenWidth}x${screenHeight}", '-i', "${displayName}.0+0,0",
 			                              '-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'ultrafast',
 			                              '-crf', '18', '-pix_fmt', 'yuv420p', rawRecording.path],
 					null, env, new File(logs, 'ffmpeg.log'))
 			sleep(1500)
 			if (!ffmpegProcess.alive) {
-				throw new GradleException("ffmpeg could not record :${display}; see ${new File(logs, 'ffmpeg.log')}")
+				throw new GradleException("ffmpeg could not record ${displayName}; see ${new File(logs, 'ffmpeg.log')}")
 			}
 			recordingStart = System.nanoTime()
 			def now = { (System.nanoTime() - recordingStart) / 1e9d }
@@ -403,8 +471,7 @@ tasks.register('compareWithSnapshot') {
 				}
 			}
 			games.values().each { stopProcess(it) }
-			stopProcess(xvfbProcess)
-			new File("/tmp/.X${display}-lock").delete()
+			releaseDisplayLock()
 		}
 
 		// ---- image comparison ----------------------------------------------------------------------
